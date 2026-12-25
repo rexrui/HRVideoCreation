@@ -135,6 +135,34 @@ jobs:
           path: coverage/
           retention-days: 14
 
+  # ── @hrvs/core 项目级覆盖率门控（甲SA G1 PR#18 §I1，P1 限期）────────
+  # 根 `pnpm test:unit` 走 vitest workspace 合并覆盖率，per-project
+  # thresholds 在 workspace 模式不求值；本 job 用包目录 project 级调用，
+  # 使 packages/core/vitest.config.ts 内 COVERAGE_GATE=true 的硬阈值
+  # （lines/statements/functions 80、branches 75）真实阻断。
+  # constants（阈值 90 已写定，COVERAGE_GATE 暂 false）同法出覆盖率报告，
+  # 待其包内开关翻转即自动按 90 阻断，无需再改本 job。
+  unit-core-coverage:
+    name: unit-core-coverage
+    needs: install
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: '@hrvs/core coverage gate (lines/statements/functions 80, branches 75)'
+        run: pnpm --filter @hrvs/core exec vitest run --coverage
+      - name: '@hrvs/constants coverage (90 thresholds armed in package config; gate switch pending)'
+        run: pnpm --filter @hrvs/constants exec vitest run --coverage
+
   build:
     name: build
     needs: install
