@@ -2,7 +2,7 @@
 
 | 项       | 内容                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 版本     | v2.4（**DEV5-01 M0 实物评审通过、无 P0**，甲SA commit acc78c2：dnd-kit×React19 四环证据关闭 ADR-0005 待复核（R-P1-008 开放：真实拖拽归 DEV2-02、dnd-probe 其后移除）；prettier 流程警示；3 unknown 许可证 P2（SA-04 登记/licenses:check M1 首周 CI）；vendor-react 余量 2.74KB 预警；L187 endMs−startMs 残留已同步绝对值口径。**DEV5-02 已派 ctx_bcb90b7aeac3**：首次入库+推 m0-baseline 开 PR（Owner 授权、禁 main/禁合并）+十检查绿+11+1 红 run+分支保护+三 job 耗时=M0 出口硬条件；**QA-1 已派 ctx_356953dfa5b4（第 5 名）执行 QA1-01/02 合并任务**；QA-2 待计划框架派 QA2-01，错峰=1。v2.3 及之前继续有效） |
+| 版本     | v3.3（**甲SA PM-03 有条件放行 4167c73**：无 P0；C1=30 已评审文件入库复绿（DEV-5 推送 m0-baseline）；3 订正入 PM03 v2（11 张 TSR 含 TSR-5 且硬时点拆分：TSR-5 先 B4/B5、TSR-4 B3、TSR-3 B7 前、L7 DEV1-02 同 PR 翻 80%；B2 DEV1-02 D5 与 B1 并行不硬等壳；目录主权成文）；M1 G1 12 条红线；等 C1 复绿+五方签署+Owner 批准，B1/B2 同日 D5 启动。v3.2 及之前继续有效） |
 | 作者     | PM                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | 日期     | 2026-12-25                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | 配套文档 | `P1-视频编辑-需求文档.md` v1.0（待 PDM-01 升 v1.1）、`P1-进度看板.md`；**本文件附录 A 是 12 条裁决的唯一执行清单**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -234,27 +234,35 @@
 - 验收证据：m0-baseline PR 链接（十检查绿）、红 run 记录、分支保护截图/清单、三 job 耗时；无这些证据不开 M0 出口评审。
 - 约束段：WBS §9.0 固定写入边界（仅仓库+系统临时目录；禁写 `~/.claude/`、`docs/owner-review/`）。
 
-#### QA1-01　测试策略与计划
+#### QA1-01/02　测试策略+会签 / 媒体基线+fixture（合并任务，已完成）
 
-- 负责：QA-1｜依赖：PDM-02｜里程碑：M0｜预估：6h｜评审：**Owner**
-- 描述：测试分层（纯函数单测/组件测试/E2E/人工走查）、用例编号规则、缺陷分级与流转、进出场准入标准、与 AC 的追溯矩阵模板。
-- 交付物：`docs/qa/P1-测试计划.md`。
-- 验收证据：Owner 通过；DEV 知晓提测标准。
+- 负责：QA-1（dispatch `ctx_356953dfa5b4`，第 5 名进场）｜里程碑：M0｜合计 12h｜评审：**Owner（已通过，2026-12-25；0 Owner 决策项）**
+- 交付物：`docs/qa/P1-测试计划.md`、`docs/qa/QA1-01-验收单会签意见.md`（116 条逐条会签，Q1-Q7）、`docs/qa/P1-媒体质量基线与fixture基线.md`（容器×编码矩阵，12 TSR）、27 个 fixture 共 5.16MB 入仓（MANIFEST ffprobe/SHA-256；1GB/30min 由 `scripts/fetch-fixtures.mjs --generate` 外置，TSR-7 归 DEV-5）。
+- 遗留归属：12 TSR 见看板专表与本节末「TSR 任务挂载」（M1 提测前全关，TSR-9 M0 出口必关）；Q1-Q7 随 PDM v1.4 关闭。
+- 后续：QA1-03（与 M1 并行）出 data-testid 选择器契约清单（TSR-5）、锁 golden（TSR-11）。
 
-#### QA1-02　媒体质量基线与 fixture 集
+#### QA2-01　自动化框架搭建与冒烟（含 TSR-9 首验，进行中）
 
-- 负责：QA-1｜依赖：PDM-02、DEV5-01｜里程碑：M0｜预估：6h｜评审：Owner
-- 描述：①**先出一页「容器×编码×Chrome/Edge 可解码性矩阵」**（H.264/H.265/VP9/AV1 与 mp4/mov/webm/m4v/avi/mkv），经 SA 会签后再据此造数，避免造完不可播；②按 FR-03/FR-08 与 NFR-PERF 准备标准 fixture：时长未知/损坏文件、多音轨/无音轨、小体积功能用例集；≥1GB 大文件与 30 分钟长视频**一律不入 git**，提供 `scripts/fetch-fixtures.*` 下载脚本 + SHA-256 校验和 + 来源/许可登记；③固化性能期望指标。
-- 交付物：解码矩阵（`docs/qa/`）、`fixtures/`（仅小文件）、外置下载脚本+校验和、指标基线文档。
-- 验收证据：所有 DEV/QA 可一键获取 fixture 并校验完整性；矩阵与基线表 Owner 确认；仓库无 ≥50MB 二进制。
-
-#### QA2-01　自动化框架搭建与冒烟
-
-- 负责：QA-2｜依赖：DEV5-01｜里程碑：M0｜预估：6h｜评审：Owner（实用性）/ 甲SA（流水线）
-- 描述：按 SA-03 方案与甲SA 76fde65 裁决落地 Playwright：三 project（chromium ubuntu 全量承担覆盖面；**chrome/msedge 仅 @p0**，matrix 一行可升全量；出现 Edge 专属逃逸即升）、文件上传与拖拽封装（OS drop 走原生、内部排序用 dnd-kit 传感器）、**IndexedDB 读写/断言工具（非 localStorage）**、视频播放等待工具；3 条冒烟（启动/空态/导入一个 fixture）；playwright.config 完整规格（use.channel/@p0 grep 标题约定/webServer cwd/port/retries/win 缓存路径）；接入 CI（与 DEV5-02 对接）。
-- 交付物：`e2e/` 骨架与冒烟用例、完整 config。
-- 验收证据：本地与 CI 均稳定通过 3 连跑（三 project）。
+- 负责：QA-2（dispatch `ctx_7400aaf66bff`，第 6 名进场，2026-12-25）｜依赖：DEV5-01（已完成）｜里程碑：M0｜预估：6h｜评审：Owner（实用性）/ 甲SA（流水线）
+- **最高优先（M0 出口准入）= TSR-9**：首验 e2e-chromium（ubuntu CI）H.264 冒烟；若内置 Chromium 不支持（本机 Chromium 134 实测无 H.264/265），**QA2 只出证据与配置 diff 建议，按 SA-03 §9.1 把 chrome channel 升全量（matrix 一行），Edge @p0 不变；配置变更由甲SA 裁决，QA/DEV 不得自行改 ci.yml**（Owner 原则：H.264 E2E 覆盖一条不砍）。
+- 描述：按 SA-03 方案与甲SA 76fde65 裁决落地 Playwright：三 project（chromium ubuntu 全量承担覆盖面；**chrome/msedge 仅 @p0**，matrix 一行可升全量；出现 Edge 专属逃逸即升）、文件上传与拖拽封装（OS drop 走原生、内部排序用 dnd-kit 传感器）、**IndexedDB 读写/断言+种子工具（非 localStorage；TSR-10 奇数片段 7001ms 种子）**、视频播放等待工具；3 条冒烟（启动/空态/导入一个 fixture）；playwright.config 完整规格（use.channel/@p0 grep 标题约定/webServer cwd/port/retries/win 缓存路径）；配合 DEV5-02 双 webServer（TSR-4：生产 preview+`VITE_TEST_HOOKS=1` 测试 preview）；接入 CI。
+- 交付物：`e2e/` 骨架与冒烟用例、完整 config、**TSR-9 结论（支持证据或 channel 升全量 diff 建议）**。
+- 验收证据：本地与 CI 均稳定通过 3 连跑（三 project）；TSR-9 结论已送 PM/甲SA；三连跑绿为 M0 出口硬条件。
 - 约束段：写入范围限仓库工作目录与系统临时目录；禁写 `~/.claude/`、`docs/owner-review/`（WBS §9.0 固定约束段）。
+
+#### TSR 任务挂载（M1 提测前全关；TSR-9 M0 出口必关）
+
+| TSR | 挂载任务 | 关键内容 |
+| --- | --- | --- |
+| 1/2/12 | DEV4-01（+SA 口径） | slow 桩 ~2200ms 延迟语义、probeActivity 计数（测试构建）、超时常量两构建可分（生产 10000/测试 200） |
+| 3 | SA 裁决 + DEV4-03 | deleteProject 测试入口；故障注入 addInitScript 包装 IDB put 或官方 seam 二选一 |
+| 4/7 | DEV5-02（+QA2-01 对接） | 双 webServer 测试构建变体；fetch-fixtures `--generate` 分支 |
+| 5 | QA1-03 出单 → DEV2-01/DEV3-*/DEV4-02/DEV5-03 落地 | data-testid 选择器契约清单 |
+| 6 | QA2-02 封装 + DEV3-04 守 AudioContextFactory seam | 音频 E2E 注入断言 |
+| 8 | QA2-03 spike → 必要时 SA/DEV4-01 | CDP getEventListeners 僵尸监听器取证 |
+| 9 | **QA2-01（M0 出口必关）** | ubuntu CI H.264 首验，配置变更甲SA 裁决 |
+| 10 | DEV1-02 单测 + QA2-01 种子 | 7001ms 奇数片段验 floor 3500/3501 |
+| 11 | DEV3-02 供版 + QA1-03 锁版 | 花字/比例 golden（固定 chromium、computed style 为主） |
 
 ---
 
@@ -408,7 +416,7 @@
 #### PM-03 / PM-04　M0、M1 出口评审组织
 
 - 负责：PM｜预估：各 2h｜描述：门禁核对、评审会、打回项跟踪至关闭、看板归档。
-- **PM-03（M0 出口，D4，组织中）准入清单**：PRD v1.3（PDM-08 merchant 示例同步不阻塞 M0 会、M1 开发前成文）、SA-02 契约放行（263df5e+ff77c04，3 条 P1 全关）、11 份 ADR（含 ADR-0009 L49 修订、ADR-0003 §2.7-4 probeState 旧句修正）、DEV5-01 脚手架 M0 实物评审通过且 CI 全绿（dnd-kit peer 结论/SA-03 §8.3 全套 pnpm 命令/真实冒烟+故意失败 3 条举证）、QA 基线（QA1-01/02 解码矩阵与 fixture、QA2-01 冒烟三连跑）、**`docs/adr/SA02-骨架todo-DEV任务映射.md`（53 it.todo+12 notImplemented，无孤儿；PM 持摘要，派 DEV 任务书按名下 todo 列验收）**。全过 D5 统一放 DEV1～4；任一缺失不开 M1。
+- **PM-03（M0 出口，D4，组织中）准入清单**：PRD v1.4（Q1/Q2 产品语义/Q3/Q4/Q7+PDM-08 merchant 同步；不阻塞开会但 M1 开发前成文）、SA-02 契约放行（263df5e+ff77c04，3 条 P1 全关；Q2 取整规则契约补条随 SA-04 或 SA 小改）、11 份 ADR（含 ADR-0009 L49 修订、ADR-0003 §2.7-4 probeState 旧句修正）、DEV5-01 M0 实物评审通过（acc78c2）且 **DEV5-02 远端 PR 证据齐**（m0-baseline 十检查绿+11+1 红 run+分支保护+三 job 耗时；含 TSR-4 双 webServer/TSR-7 --generate）、QA 基线齐（QA1-01/02 已过；**QA2-01 三连跑绿+TSR-9 CI 编解码结论**——H.264 不支持则甲SA 裁 chrome channel 升全量）、**12 TSR 有主无孤儿（TSR-9 会前必关，其余 M1 提测前关）**、**53 todo 映射表无孤儿**。全过 D5 统一放 DEV1～4；任一缺失不开 M1。
 
 ---
 
