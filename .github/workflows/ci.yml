@@ -110,6 +110,29 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:deps
 
+  # ── 许可证合规（DEV5-02 遗留 / M1 支持队列②；SA-04 口径）──────────
+  # check-licenses.mjs：forbidden（GPL/AGPL/SSPL/BUSL 等）退出 1 即红；
+  # unknown（当前 3 项构建期 devDeps 传递依赖，见
+  # docs/adr/SA04-输入-许可证登记.md）仅列示、退出 0，SA-04 走查后再定
+  # 是否升级为阻断；本 job 暂不进 required-checks 十项。
+  licenses:
+    name: licenses
+    needs: install
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm licenses:check
+
   unit:
     name: unit
     needs: install
