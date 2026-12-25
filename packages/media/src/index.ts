@@ -1,13 +1,14 @@
 /**
  * @hrvs/media —— 媒体运行时（DEV4-01；契约 §5/§9.2/§9.7/§11/§12，TSR-1/2/12）。
  *
- * 本 PR（拆分 1/2：probe/seam）交付探测子系统：
+ * 探测子系统（拆分 1/2：probe/seam）：
  * - 唯一取整/四态归类边界 classifyProbeMetadata（§5.4，ε 素材 7.9997s→8000ms）；
  * - ProbeMediaDriver：并发 4 信号量 + 可注入超时（生产 10000/测试 200）+ probeActivity 计数；
  * - BrowserMediaProbeDriver：core MediaProbeDriver 的真实 loadedmetadata 实现（video/URL 经 seam）；
  * - 五档 ScriptedProbeDriver + TSR-1 SlowProbeDriver(real+2200ms) + §12.3 白名单解析工厂。
  *
- * ObjectURL 引用计数注册表（红线 #5）在同任务拆分 2/2 的 object-url-registry.ts 导出。
+ * ObjectURL 注册表（拆分 2/2，红线 #5）：ObjectUrlRegistry 引用计数/undo 窗口 Blob 保留/
+ * withTempUrl/pagehide 清理 + BrowserObjectUrlFactory（全仓唯一全局 URL 调用收口）。
  *
  * 纪律：零 React、零业务 DOM 逻辑；平台 API 仅出现在 domVideoElementFactory.ts 与
  * object-url-registry.ts 两个收口文件；运行时依赖仅 @hrvs/core + @hrvs/constants。
@@ -61,3 +62,17 @@ export type { CreateOverrideDriverOptions } from './probe/override';
 // 测试钩子绑定（TSR-2/12）
 export { createProbeDebugBindings } from './probe/probeDebug';
 export type { ProbeDebugBindings } from './probe/probeDebug';
+
+// ObjectURL 引用计数注册表 + 浏览器 URL 工厂（拆分 2/2；红线 #5 唯一 URL 收口）
+export {
+  BrowserObjectUrlFactory,
+  ObjectUrlRegistry,
+} from './object-url-registry';
+export type {
+  ObjectUrlRegistryOptions,
+  UnloadEventTarget,
+} from './object-url-registry';
+
+// 浏览器探测运行时默认组合工厂（DEV5-04 bootstrap 装配）
+export { createBrowserProbeMediaDriver } from './createBrowserProbeMediaDriver';
+export type { CreateBrowserProbeOptions } from './createBrowserProbeMediaDriver';
