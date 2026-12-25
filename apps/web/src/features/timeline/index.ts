@@ -9,6 +9,26 @@ export type {
   TimelineOpenTab,
 } from './Timeline';
 
+export { CutPanel } from './CutPanel';
+export type { CutPanelProps } from './CutPanel';
+
+export type { TimelinePlaybackSeam } from './playbackSeam';
+
+export {
+  STUDIO_CLIP_MIME,
+  STUDIO_MATERIAL_MIME,
+  TIMELINE_DND_ACTIVATION_DISTANCE_PX,
+  classifyTrackDrop,
+  resolveInsertIndexByX,
+  rulerClientXToMs,
+} from './dndModel';
+export type { TrackDropKind, HorizontalRect } from './dndModel';
+
+export {
+  resolveSplitRequestedSourceMs,
+  defaultCreateTimelineClipId,
+} from './timelineCommands';
+
 export {
   TimelineKernel,
   useKernelSessionSelector,
