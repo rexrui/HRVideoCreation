@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { JSX } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -164,5 +164,78 @@ describe('DEV5-04 集成主线：导入→选中→分割→删除→undo（真�
     });
     expect(renderCount).toBe(2);
     expect(screen.getByTestId('probe-clip-count')).toHaveTextContent('1');
+  });
+});
+
+describe('P1-missing/TC-PER-017：bootRestore 快照 → TL-11/LIB-16 → 同 id 重导恢复', () => {
+  it('缺失集合驱动黄标/卡片态；经唯一 file input 重导同 mediaId 后标记消失、可播放源恢复且不新增片段', async () => {
+    const user = userEvent.setup();
+    const kernel = createEditorKernel();
+    const clip: Clip = {
+      id: CLIP_ID,
+      kind: 'video',
+      name: 'lost.mp4',
+      trim: { sourceStartMs: 0, sourceEndMs: 4000 },
+      mediaId: MEDIA_ID,
+      aiPrompt: null,
+      trimState: 'confirmed',
+      trimAdjustedByProbe: false,
+    };
+    const addClip = createAddClipsCommand([clip]);
+    if (!addClip.ok) {
+      throw new Error(addClip.reason);
+    }
+    act(() => kernel.dispatch(addClip.command));
+
+    const services = createDefaultServices({
+      attachDebugSurface: false,
+      driver: readyDriver(8000),
+      registry: fakeRegistry(),
+      kernel,
+      // Q1-03 v1.1 裁决④：启动恢复快照是唯一 missing 源（等价 bootDefaultServices）。
+      bootRestore: { missingMediaIds: new Set([MEDIA_ID]) },
+    });
+    renderEditor(services);
+
+    // TL-11：时间轴片段黄标 + S1（非交互块），clip 根 missing 状态。
+    const timelineClip = screen.getByTestId('studio-clip');
+    expect(timelineClip).toHaveAttribute('data-clip-id', CLIP_ID);
+    expect(timelineClip).toHaveAttribute('data-asset-state', 'missing');
+    expect(timelineClip).toHaveAttribute('data-media-id', MEDIA_ID);
+    const clipMarker = within(timelineClip).getByTestId('studio-clip-missing');
+    expect(clipMarker).toBeInTheDocument();
+    expect(clipMarker.querySelector('button')).toBeNull();
+
+    // LIB-16：素材卡 missing 容器（S1）+ 重导按钮。
+    const card = screen.getByTestId('studio-media-card');
+    expect(card).toHaveAttribute('data-media-id', MEDIA_ID);
+    expect(card).toHaveAttribute('data-asset-state', 'missing');
+    expect(
+      within(card).getByTestId('studio-material-missing'),
+    ).toHaveTextContent('素材未完成本地保存，请重新导入');
+    const reimportButton = within(card).getByTestId('studio-reimport-button');
+
+    // 点击武装一次性重导目标并复用 SHELL-15 input；直接 upload 模拟选择文件。
+    await user.click(reimportButton);
+    const input = screen.getByTestId('studio-file-input') as HTMLInputElement;
+    await user.upload(
+      input,
+      new File(['fixture-bytes'], 'found.mp4', { type: 'video/mp4' }),
+    );
+
+    // 恢复：黄标/卡片缺失态消失，片段仍为同一条，ObjectURL 以同一 mediaId 重建。
+    await vi.waitFor(() =>
+      expect(screen.queryByTestId('studio-clip-missing')).toBeNull(),
+    );
+    expect(screen.getByTestId('studio-clip')).toHaveAttribute(
+      'data-asset-state',
+      'present',
+    );
+    expect(screen.queryByTestId('studio-material-missing')).toBeNull();
+    expect(screen.queryByTestId('studio-reimport-button')).toBeNull();
+    expect(screen.getAllByTestId('studio-media-card')).toHaveLength(1);
+    expect(services.kernel.getDocument().clips).toHaveLength(1);
+    expect(services.kernel.getDocument().clips[0]?.mediaId).toBe(MEDIA_ID);
+    expect(services.urlRegistry.getUrl(MEDIA_ID)).toBeDefined();
   });
 });

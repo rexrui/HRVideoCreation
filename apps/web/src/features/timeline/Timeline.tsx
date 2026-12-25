@@ -20,7 +20,13 @@ import {
   selectVisibleTicks,
   totalMs,
 } from '@hrvs/core';
-import type { ClipId, EditorKernel, ProbeState, Project } from '@hrvs/core';
+import type {
+  ClipId,
+  EditorKernel,
+  MediaId,
+  ProbeState,
+  Project,
+} from '@hrvs/core';
 
 import { KernelPlayhead, PlayheadLayer } from './PlayheadLayer';
 import { RulerLayer } from './RulerLayer';
@@ -55,6 +61,8 @@ export interface TimelineViewProps extends TimelineCommandSeams {
   readonly labels?: TimelineLabelDictionary | undefined;
   /** 片段探测态只读投影（clipId → probeState），由工厂经 media 通道构造。 */
   readonly probeStates?: ReadonlyMap<ClipId, ProbeState> | undefined;
+  /** TL-11：启动恢复缺失的 mediaId 集合（restore.missingMediaIds 同源）。 */
+  readonly missingMediaIds?: ReadonlySet<MediaId> | undefined;
   /** DEV2-02 视频轨 dragover 高亮（data-drop-active）。 */
   readonly videoDropActive?: boolean | undefined;
   readonly onZoomChange?: ((zoom: number) => void) | undefined;
@@ -85,6 +93,7 @@ export function TimelineView({
   kernel,
   labels,
   probeStates,
+  missingMediaIds,
   videoDropActive = false,
   onZoomChange,
   onSelectClip,
@@ -169,6 +178,7 @@ export function TimelineView({
               viewportWidthMs={viewportWidthMs}
               selectedClipId={selectedClipId}
               probeStateByClip={probeStates}
+              missingMediaIds={missingMediaIds}
               onSelectClip={onSelectClip}
               onRequestImport={onRequestImport}
               dropActive={videoDropActive}

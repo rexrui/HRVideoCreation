@@ -1,7 +1,8 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, JSX } from 'react';
 
 import { createSetProjectNameCommand } from '@hrvs/core';
+import type { MediaId } from '@hrvs/core';
 import { FX_STYLES, MUSIC_TRACKS } from '@hrvs/constants';
 
 import { useToast } from '../../components/ui/Toast';
@@ -80,6 +81,28 @@ export function EditorShell({
   const [activeTab, setActiveTab] = useState<ShellTabId>(initialTab);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // P1-missing/TC-PER-017（Q1-03 v1.1 裁决④）：唯一启动源是
+  // services.bootRestore.missingMediaIds（bootDefaultServices 挂的 reconcile
+  // 快照）；本地集合是其运行时可恢复副本，LIB-16 重导成功后移除对应 mediaId，
+  // 时间轴黄标/素材卡 missing 态随之消失。
+  const [missingMediaIds, setMissingMediaIds] = useState<ReadonlySet<MediaId>>(
+    () => new Set(services.bootRestore.missingMediaIds),
+  );
+  // 重导不产生 doc 变更，Player 不会自行重新绑源；恢复成功后递增 key 重挂宿主。
+  const [playerEpoch, setPlayerEpoch] = useState(0);
+  // SHELL-15 全页唯一 input 的一次性重导目标；null = 常规多选导入。
+  const reimportTargetRef = useRef<MediaId | null>(null);
+  const reimportCancelTimer = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (reimportCancelTimer.current !== null) {
+        window.clearTimeout(reimportCancelTimer.current);
+      }
+    },
+    [],
+  );
+
   // F-1：原始值 selector + Object.is；作品名/片段数变化才重渲壳，
   // 播放头高频更新走 TimelineKernel 内部叶子订阅，不进本组件。
   const projectName = useKernelDocumentSelector(kernel, (doc) => doc.name);
@@ -108,6 +131,23 @@ export function EditorShell({
     fileInputRef.current?.click();
   }, []);
 
+  // LIB-16/P1-missing：素材卡「重新导入」复用 SHELL-15 全页唯一 input，先武装
+  // 一次性 mediaId 目标再打开文件选择器；替换语义在 LibraryImportController。
+  const handleReimportMedia = useCallback((mediaId: MediaId): void => {
+    reimportTargetRef.current = mediaId;
+    // 用户取消选择器时 change 不触发：窗口重新聚焦（真实浏览器中 change 先于
+    // focus）后清掉目标，避免取消后的下一次普通导入被误路由为重导。
+    const handleWindowFocus = (): void => {
+      window.removeEventListener('focus', handleWindowFocus);
+      reimportCancelTimer.current = window.setTimeout(() => {
+        reimportTargetRef.current = null;
+        reimportCancelTimer.current = null;
+      }, 0);
+    };
+    window.addEventListener('focus', handleWindowFocus);
+    fileInputRef.current?.click();
+  }, []);
+
   const handleSelectTab = useCallback((id: ShellTabId): void => {
     setActiveTab(id);
     // FR-02-2 / TC-SHL-001：「视频拼接」切换同时打开本地文件选择器。
@@ -131,6 +171,41 @@ export function EditorShell({
       if (files.length === 0) {
         return;
       }
+
+      // LIB-16 重导路由：目标由素材卡按钮一次性武装；同 mediaId 替换，不新增片段。
+      const reimportTarget = reimportTargetRef.current;
+      reimportTargetRef.current = null;
+      if (reimportTarget !== null) {
+        const reimportFile = files[0];
+        if (reimportFile === undefined) {
+          return;
+        }
+        try {
+          const result = await services.library.reimportMedia(
+            reimportTarget,
+            reimportFile,
+          );
+          if (result.ok) {
+            // 移除缺失标记：TL-11 黄标与 LIB-16 卡片态随同一 Set 重渲染消失。
+            setMissingMediaIds((prev) => {
+              if (!prev.has(reimportTarget)) {
+                return prev;
+              }
+              const next = new Set(prev);
+              next.delete(reimportTarget);
+              return next;
+            });
+            // 重导不改变 doc 引用，重挂 Player 宿主让控制器以新 ObjectURL 重新绑源。
+            setPlayerEpoch((epoch) => epoch + 1);
+          } else {
+            toast.warning('请选择有效的视频文件');
+          }
+        } catch {
+          toast.error('导入失败，请重试');
+        }
+        return;
+      }
+
       if (onImportFiles) {
         onImportFiles(files);
         return;
@@ -255,13 +330,16 @@ export function EditorShell({
           kernel={kernel}
           controller={services.library}
           activeTab={activeTab}
+          missingMediaIds={missingMediaIds}
           onRequestImport={requestImport}
+          onReimportMedia={handleReimportMedia}
           functionPanel={
             <FunctionPanelHost activeTab={activeTab} kernel={kernel} />
           }
         />
         <div className={shellStyles.right}>
           <PlayerKernelHost
+            key={playerEpoch}
             kernel={kernel}
             urlRegistry={services.urlRegistry}
             onRequestImport={requestImport}
@@ -273,6 +351,7 @@ export function EditorShell({
               kernel={kernel}
               labels={timelineLabels}
               playback={playback}
+              missingMediaIds={missingMediaIds}
               onRequestImport={requestImport}
               onOpenTab={handleOpenTabFromTrack}
               onSplit={handleSplit}

@@ -32,6 +32,7 @@ import type {
 } from '@hrvs/core';
 
 import { ToastProvider } from '../../components/ui';
+import { MATERIAL_MISSING_TEXT } from './LibraryCard';
 import { LibraryPanel } from './LibraryPanel';
 import {
   STUDIO_CLIP_MIME,
@@ -453,35 +454,77 @@ describe('LIB-12/FR-04-4 卡片 + 按钮与点击选中（TC-IMP-003/010）', ()
     expect(kernel.getSession().selectedClipId).toBe('clip_card_0');
   });
 
-  it('LIB-16 缺失资产：渲染重新导入按钮，点击回调该 mediaId', () => {
+  it('LIB-16/Q1-03 v1.1：缺失容器 S1+studio-reimport-button，点击回调；恢复后消失', () => {
     const onReimport = vi.fn();
     renderSeeded([{ mediaId: 'media_missing_1', state: 'failed' }]);
-    // renderSeeded 不支持回调，改用直接渲染校验缺省回退；这里先验节点存在
-    const card = cardByMedia('media_missing_1');
-    expect(card).toHaveAttribute('data-asset-state', 'present');
+    // 探测失败（红）不等于资产缺失（黄）：failed 卡不挂缺失容器/重导按钮。
+    const failedCard = cardByMedia('media_missing_1');
+    expect(failedCard).toHaveAttribute('data-asset-state', 'present');
+    expect(
+      within(failedCard).queryByTestId('studio-material-missing'),
+    ).toBeNull();
+    expect(
+      within(failedCard).queryByTestId('studio-reimport-button'),
+    ).toBeNull();
 
+    const mediaId = 'media_lost_1' as MediaId;
     const kernel = createEditorKernel({
-      doc: makeDoc([makeClip('media_lost_1' as MediaId, 0)]),
+      doc: makeDoc([makeClip(mediaId, 0)]),
     });
     const urls = new FakeUrlRegistry();
-    urls.retain('media_lost_1' as MediaId, mp4('lost.mp4'));
-    render(
+    const view = render(
       <ToastProvider>
         <LibraryPanel
           kernel={kernel}
           services={{ probe: new ImmediateProbe(), urls, ids: sequentialIds() }}
           activeTab="materials"
-          missingMediaIds={new Set(['media_lost_1' as MediaId])}
+          missingMediaIds={new Set([mediaId])}
           onReimportMedia={onReimport}
         />
       </ToastProvider>,
     );
-    const lostCard = cardByMedia('media_lost_1');
+    const lostCard = cardByMedia(mediaId);
     expect(lostCard).toHaveAttribute('data-asset-state', 'missing');
-    fireEvent.click(
-      within(lostCard).getByTestId('studio-media-reimport-button'),
+    // v1.1 §2.2：studio-material-missing 是含 S1 冻结句的可见容器。
+    const missingBlock = within(lostCard).getByTestId(
+      'studio-material-missing',
     );
-    expect(onReimport).toHaveBeenCalledWith('media_lost_1');
+    expect(missingBlock).toBeVisible();
+    expect(missingBlock).toHaveTextContent(MATERIAL_MISSING_TEXT);
+    // v1.1 §2.3：按钮更名 studio-reimport-button（旧名不长期双挂）。
+    const reimportButton = within(lostCard).getByTestId(
+      'studio-reimport-button',
+    );
+    expect(reimportButton).toBeVisible();
+    expect(reimportButton).toHaveTextContent('重新导入');
+    expect(reimportButton).toHaveAttribute('data-media-id', mediaId);
+    expect(
+      within(lostCard).queryByTestId('studio-media-reimport-button'),
+    ).toBeNull();
+
+    fireEvent.click(reimportButton);
+    expect(onReimport).toHaveBeenCalledWith(mediaId);
+
+    // missing → 恢复：shell 重导成功后以移除该 id 的集合重渲染，黄态/容器/按钮消失。
+    view.rerender(
+      <ToastProvider>
+        <LibraryPanel
+          kernel={kernel}
+          services={{ probe: new ImmediateProbe(), urls, ids: sequentialIds() }}
+          activeTab="materials"
+          missingMediaIds={new Set<MediaId>()}
+          onReimportMedia={onReimport}
+        />
+      </ToastProvider>,
+    );
+    const recoveredCard = cardByMedia(mediaId);
+    expect(recoveredCard).toHaveAttribute('data-asset-state', 'present');
+    expect(
+      within(recoveredCard).queryByTestId('studio-material-missing'),
+    ).toBeNull();
+    expect(
+      within(recoveredCard).queryByTestId('studio-reimport-button'),
+    ).toBeNull();
   });
 });
 

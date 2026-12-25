@@ -14,6 +14,7 @@ describe('createDefaultServices（DEV5-04 真实装配）', () => {
       [
         'ai',
         'audio',
+        'bootRestore',
         'deleteSelected',
         'dispose',
         'importFiles',

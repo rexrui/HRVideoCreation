@@ -151,6 +151,12 @@
   box-shadow: 0 0 0 1px var(--ed-blue-border-hover);
 }
 
+/* LIB-16/P1-missing：缺失资产卡黄框（与时间轴 studio-clip-missing 同色系）。 */
+.cardMissing {
+  border-color: #d9a93f;
+  box-shadow: inset 0 0 0 1px rgba(217, 169, 63, 0.55);
+}
+
 .card:active {
   cursor: grabbing;
 }
@@ -222,19 +228,42 @@
   font-weight: 600;
 }
 
-.reimportButton {
+/* LIB-16/Q1-03 v1.1：缺失内容容器（S1 说明 + 重导按钮），覆盖缩略图区。 */
+.materialMissing {
   position: absolute;
   inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px;
+  background: rgba(30, 24, 8, 0.82);
+}
+
+.materialMissingText {
+  max-width: 100%;
+  overflow: hidden;
+  color: #f0c36d;
+  font-size: 10px;
+  line-height: 1.35;
+  text-align: center;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.reimportButton {
+  flex: none;
   display: grid;
   place-items: center;
-  margin: auto;
-  width: fit-content;
-  height: 26px;
+  height: 24px;
   padding: 0 10px;
-  border: 1px solid var(--ed-blue-border-hover);
+  border: 1px solid #e3bd57;
   border-radius: 999px;
-  background: rgba(20, 23, 26, 0.92);
-  color: #dfe6ff;
+  background: rgba(20, 16, 6, 0.95);
+  color: #f5d98a;
   font-size: 11px;
   cursor: pointer;
 }

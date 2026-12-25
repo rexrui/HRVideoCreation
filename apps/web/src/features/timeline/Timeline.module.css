@@ -224,6 +224,54 @@
   white-space: nowrap;
 }
 
+/* TL-11/P1-missing：缺失素材黄标态（与 data-trim-adjusted 的调整态正交：
+   adjusted 无填充样式，仅属性 + Inspector 提示；本态为黄色描边/底 + 警示行）。 */
+.clipMissing {
+  border-color: #d9a93f;
+  background: #3a3118;
+}
+
+.clipMissing:hover {
+  border-color: #e3bd57;
+}
+
+.clipMissing .clipDuration {
+  display: none;
+}
+
+.clipMissingFlag {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.clipMissingDot {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #e3bd57;
+  color: #241c05;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  font-style: normal;
+}
+
+.clipMissingHint {
+  overflow: hidden;
+  font-size: 10px;
+  line-height: 12px;
+  color: #f0c36d;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .emptyTrackBig {
   width: calc(100% - 26px);
   margin: 0 13px;

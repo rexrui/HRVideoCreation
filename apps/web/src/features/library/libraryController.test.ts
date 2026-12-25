@@ -441,6 +441,82 @@ describe('同物理文件重复导入（FR-03-6，TC-IMP-012）', () => {
   });
 });
 
+describe('LIB-16 reimportMedia：缺失资产同 mediaId 重导（TC-PER-017 延伸）', () => {
+  it('同 id 替换 Blob/描述符并探测回写；不新增片段、不入 undo 栈', async () => {
+    const h = setup(() => READY_8000);
+    const imported = await h.controller.importFiles([mp4('original.mp4')]);
+    const mediaId = imported.acceptedMediaIds[0] as MediaId;
+    expect(h.kernel.getDocument().clips).toHaveLength(1);
+    const historyAfterImport = h.kernel.getHistoryDepth().past;
+
+    const result = await h.controller.reimportMedia(
+      mediaId,
+      mp4('replacement.mp4'),
+    );
+
+    expect(result.ok).toBe(true);
+    expect(result.mediaId).toBe(mediaId);
+    expect(result.probeState).toBe('ready');
+    // 引用同一 mediaId 的片段原样保留（黄标恢复后指向新 Blob），无新增片段/历史。
+    const clips = h.kernel.getDocument().clips;
+    expect(clips).toHaveLength(1);
+    expect(clips[0]?.mediaId).toBe(mediaId);
+    expect(h.kernel.getHistoryDepth().past).toBe(historyAfterImport);
+    // URL 注册表以同一 mediaId 持有可用 ObjectURL（播放器/卡片恢复源）。
+    expect(h.urls.getUrl(mediaId)).toBe(`blob:fake/${mediaId}/1`);
+    expect((h.urls.blobs.get(mediaId) as File | undefined)?.name).toBe(
+      'replacement.mp4',
+    );
+    // 描述符按新文件刷新并完成探测回写。
+    const descriptor = h.kernel.getMediaDescriptor(mediaId);
+    expect(descriptor?.name).toBe('replacement.mp4');
+    expect(descriptor?.probeState).toBe('ready');
+    expect(descriptor?.durationMs).toBe(8000);
+    // 初次导入 + 重导各探测一次。
+    expect(h.probe.calls).toHaveLength(2);
+  });
+
+  it('启动缺失 mediaId（仅有信封描述符）可直接重导恢复；非视频文件拒绝且不写状态', async () => {
+    const h = setup();
+    const lostId = 'media_lost_1' as MediaId;
+    // 模拟 bootDefaultServices：信封 MediaRef 已灌回内核媒体表，但无 Blob 租约。
+    h.kernel.dispatchTransient({
+      type: 'descriptor-updated',
+      media: {
+        mediaId: lostId,
+        name: 'lost.mp4',
+        mime: 'video/mp4',
+        size: 10,
+        ext: 'mp4',
+        probeState: 'ready',
+        durationMs: 4000,
+        width: null,
+        height: null,
+        createdAt: 1,
+      },
+    });
+    expect(h.urls.getUrl(lostId)).toBeUndefined();
+
+    const rejected = await h.controller.reimportMedia(
+      lostId,
+      new File(['x'], 'note.txt', { type: 'text/plain' }),
+    );
+    expect(rejected).toMatchObject({ ok: false, probeState: null });
+    expect(h.urls.getUrl(lostId)).toBeUndefined();
+    expect(h.probe.calls).toHaveLength(0);
+
+    const recovered = await h.controller.reimportMedia(
+      lostId,
+      mp4('found.mp4'),
+    );
+    expect(recovered.ok).toBe(true);
+    expect(h.urls.getUrl(lostId)).toBeDefined();
+    expect(h.kernel.getMediaDescriptor(lostId)?.name).toBe('found.mp4');
+    // 重导不产生片段（时间轴片段来自恢复文档，而非重导动作）。
+    expect(h.kernel.getDocument().clips).toHaveLength(0);
+  });
+});
+
 describe('dispose（工程关闭/卸载）', () => {
   it('abort 在途探测后 importFiles 仍 resolve，不产生 unhandled rejection', async () => {
     // 与真实 ProbeMediaDriver 一致：外部 abort 经信号让 probe reject AbortError。
