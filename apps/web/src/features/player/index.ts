@@ -2,10 +2,28 @@
  * features/player 公共出口（DEV3-01）。
  * DEV5-04 组合根只从本 barrel 引入播放器组件/适配工厂/seam，不深引内部文件。
  *
- * PR-A（本提交）：F-1 播放适配内核 —— 纯换算 + PlaybackController（FSM 单源、
- * 唯一 video 生命周期、rAF、kernel 派生镜像）。
- * PR-B：Player/PlayerStage/PlayerTransport React 组件与 usePlayerPlayback。
+ * - PR-A：F-1 播放适配内核（playerTime 换算 + PlaybackController）。
+ * - PR-B：Player/PlayerStage/PlayerTransport React 组件、usePlayerPlayback
+ *   细粒度订阅、useFullscreen。
  */
+export { Player, AI_CLIP_UNAVAILABLE_TOAST } from './Player';
+export type { PlayerProps } from './Player';
+
+export { PlayerStage } from './PlayerStage';
+export type { PlayerStageProps } from './PlayerStage';
+
+export { PlayerTransport } from './PlayerTransport';
+export type { PlayerTransportProps } from './PlayerTransport';
+
+export { usePlayerPlayback, usePlayerSelector } from './usePlayerPlayback';
+export type {
+  UsePlayerPlaybackOptions,
+  PlayerPlaybackApi,
+} from './usePlayerPlayback';
+
+export { useFullscreen } from './useFullscreen';
+export type { FullscreenApi } from './useFullscreen';
+
 export {
   PlaybackController,
   selectPlayerNavBounds,
