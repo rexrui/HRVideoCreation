@@ -33,7 +33,7 @@ export default defineConfig({
         'vitest.config.ts',
       ],
       thresholds: COVERAGE_GATE
-        ? { lines: 80, statements: 80, functions: 80, branches: 75 }
+        ? { lines: 99, statements: 99, functions: 99, branches: 99 }
         : undefined,
     },
   },
