@@ -151,6 +151,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: node scripts/check-bundle.mjs
+        env:
+          BUDGET_FAIL_KB: '1'
       - uses: actions/upload-artifact@v4
         with:
           name: web-dist
