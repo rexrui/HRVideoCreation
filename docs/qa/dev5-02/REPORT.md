@@ -65,7 +65,7 @@
 
 - 实证拦截：保护生效后 PR #1 API 状态 `mergeable=true / mergeable_state=blocked`；红检查时 Merge status 面板明示 "Merging is blocked"、"ci/e2e-msedge Required Failing"、Merge 按钮置灰（`evidence/01-pr1-merge-blocked-required.jpg`）。
 - 全绿后仍因"至少 1 个有写权限者 approve"保持 blocked（截图 §evidence）。
-- 唯一未代做项：Settings→General 只保留 squash merge（属 main 保护之外的仓库设置，超授权边界），清单 §3 已写明路径与等价 API 交 PM 转 Owner。
+- squash-only 项：Owner 2026-12-25 已配置（API 回读 squash=true/merge=false/rebase=false），设置页截图 `evidence/05-repo-settings-squash-only.jpg`，清单 §3 已勾销。
 
 ## 4. 11+1 故意失败红 run 实证（SA-03 §2.11）
 
@@ -104,7 +104,33 @@
 ## 7. 未决问题 / 请乙SA 预审 → 甲SA 复核
 
 1. 两处 workflow 修复（23e74ab/4e37a36）属工程文件正常修复，已随 PR #1 提交；请复核"未放宽任何检查/未改 required 清单"的判断。
-2. squash-only 合并方式 1 项待 Owner 手动（清单 §3）。
+2. ~~squash-only 合并方式 1 项待 Owner 手动~~ **已关闭**：Owner 2026-12-25 配置完成，截图 `evidence/05-repo-settings-squash-only.jpg`。
 3. 实测耗时建议回填 SA-03 文档与看板（§2 表）。
 4. vendor-react 67.26/70KB 观察项（DEV5-01 已披露）无变化。
 5. actions/checkout、setup-node Node20 弃用提示：后续统一升级 v4→v5/适配版本，非本任务范围。
+
+## 8. TSR-9 临时编解码三通道实证（QA2-01，两阶段推送）
+
+Owner 授权的追加任务：在真实 GitHub Actions（amd64）签收 Playwright 1.66.1 内置 CFT 的编解码能力，排除 QA-1 凌晨 err4 的"误用全局 playwright 1.51/Chromium134"探针因素。
+
+**阶段1**（commit `dd88fad`）：临时 workflow `.github/workflows/qa2-tsr9-codec-verify.yml`（非 required、不动 ci.yml）+ `e2e/tsr9-codec-verify.spec.ts`（无 TSR9_VERIFY 时 beforeEach skip，正式 ci 实测 2 passed/1 skipped）。run **https://github.com/rexrui/HRVideoCreation/actions/runs/51728996911** 三 job 全 success：
+
+| job | runner | 耗时 |
+| --- | --- | --- |
+| tsr9-chromium（内置 CFT 161） | ubuntu-latest | 49s |
+| tsr9-chrome（stable channel） | ubuntu-latest | 74s |
+| tsr9-msedge（系统 Edge） | windows-latest | 61s |
+
+TSR9_MATRIX 日志原文（三通道一致，完整日志 `logs/tsr9/{chromium,chrome,msedge}-full.log`）：
+
+| dataId（编码族） | chromium | chrome | msedge |
+| --- | --- | --- | --- |
+| F-A / MX-MP4-H264（h264） | frame-advances（8s/720p、5s/360p） | frame-advances | frame-advances |
+| MX-WEBM-VP9（vp9） | frame-advances | frame-advances | frame-advances |
+| MX-MP4-AV1（av1） | frame-advances | frame-advances | frame-advances |
+| MX-MP4-H265-HVC1（h265） | err4 NO_SUPPORTED_STREAMS（无 HEVC 许可，符合预期） | 同左 err4 | 同左 err4 |
+| F-F broken（无 moov） | err4 COULD_NOT_OPEN（探针健全性，符合预期） | 同左 | 同左 |
+
+结论：**Linux amd64 内置 chromium 的 H.264 全部 frame-advances，无 err4**——与 QA-2 amd64 容器证据（19✅/7❌）、arm64 失败清单逐项一致，架构差异与 1.51 探针误用均排除；按 Owner 裁决①ci.yml 不改、chrome 不升全量、H.264 全保留。H.265/HVC1 三通道均不解码（平台许可编解码，本就不承诺）；broken 必报错保证探针不假阳性。
+
+**阶段2**（commits `f4f1b32`/`aaa524a`，Owner 批准后执行）：删除临时 workflow 与 tsr9 spec；三条 QA2-01 冒烟转正式件（`smoke-import-fixture`、`smoke-idb-seed` 两条 @p0 + `qa2-selftest` 四条非 @p0 基建自检）；QA1-02 已审 27 件 inrepo fixture 与 tools 全量入库（约 5.4MB，最大 828KB，大文件 F-H/F-I 仍外置）；docs/qa/qa2-01 报告/矩阵/证据/日志（含本 run 矩阵附件）入库。推送前本地三连：tsc 0 错误、lint/prettier 干净、chromium 全量 **8 passed**（无 tsr9 skip；日志 `logs/13~15-stage2-*.log`）。TSR-4 双 webServer 需求单随 docs/qa/qa2-01 挂账（M1 提测前关闭项，非 M0 阻断）。

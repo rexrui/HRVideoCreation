@@ -11,6 +11,7 @@
 | `02-greenrun-all10.jpg` | 修复两处 workflow 缺陷后 run 51714032492：install/typecheck/lint/circular/deps-guard/unit/build/e2e 三通道共 10 项全绿，e2e-large skipped |
 | `03-pr1-checks-tab.jpg` | PR #1 Checks 页十检查全绿列表 |
 | `04-pr1-green-approval-blocked.jpg` | 十检查全绿后（1 skipped=e2e-large，10 successful）仍因无 approve 被拦：Review required / Merging is blocked / Merge 按钮置灰 |
+| `05-repo-settings-squash-only.jpg` | Owner 2026-12-25 配置后仓库 Settings→General→Pull Requests：merge commits 未勾、squash merging 勾选、rebase merging 未勾（API 回读一致） |
 
 ## 11+1 故意失败红 run（SA-03 §2.11，`red-<id>-<slug>.jpg`）
 

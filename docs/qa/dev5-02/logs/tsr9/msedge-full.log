@@ -1,0 +1,412 @@
+tsr9-msedge	Set up job	﻿2026-12-25T05:04:23.6668234Z Current runner version: '2.338.2'
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6737951Z ##[group]Runner Image Provisioner
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6739317Z Hosted Compute Agent
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6740147Z Version: 20261207.648
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6741561Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6742599Z Build Date: 2026-12-07T12:11:09Z
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6743620Z Worker ID: {8b31dbea-374b-4241-9d8f-8fcad5c8e317}
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6744614Z Region: centralus
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6745345Z Cloud: Azure
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6746072Z ##[endgroup]
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6748199Z ##[group]Operating System
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6749100Z Microsoft Windows Server 2025
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6749912Z 10.0.26100
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6750576Z Datacenter
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6751304Z ##[endgroup]
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6752030Z ##[group]Runner Image
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6752960Z Image: windows-2025-vs2026
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6753782Z Version: 20261213.340.1
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6755486Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261213.340/images/windows/Windows2025-VS2026-Readme.md
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6758493Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261213.340
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6759973Z ##[endgroup]
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6762075Z ##[group]GITHUB_TOKEN Permissions
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6764816Z Contents: read
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6765621Z Metadata: read
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6766332Z ##[endgroup]
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6769293Z Secret source: Actions
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6770603Z Cache mode: write
+tsr9-msedge	Set up job	2026-12-25T05:04:23.6771663Z Prepare workflow directory
+tsr9-msedge	Set up job	2026-12-25T05:04:23.7194227Z Prepare all required actions
+tsr9-msedge	Set up job	2026-12-25T05:04:23.7272142Z Getting action download info
+tsr9-msedge	Set up job	2026-12-25T05:04:24.1075541Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+tsr9-msedge	Set up job	2026-12-25T05:04:24.2145040Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+tsr9-msedge	Set up job	2026-12-25T05:04:24.3746864Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+tsr9-msedge	Set up job	2026-12-25T05:04:24.5797473Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+tsr9-msedge	Set up job	2026-12-25T05:04:24.9265313Z Complete job name: tsr9-msedge
+tsr9-msedge	Run actions/checkout@v4	﻿2026-12-25T05:04:25.0881988Z ##[group]Run actions/checkout@v4
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.0883942Z with:
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.0885197Z   repository: rexrui/HRVideoCreation
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.0891695Z   token: ***
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.0892528Z   ssh-strict: true
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.0893378Z   ssh-user: git
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.0894228Z   persist-credentials: true
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.0895105Z   clean: true
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.0895994Z   sparse-checkout-cone-mode: true
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.0897137Z   fetch-depth: 1
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.0898249Z   fetch-tags: false
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.0899033Z   show-progress: true
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.0899803Z   lfs: false
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.0900557Z   submodules: false
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.0901558Z   set-safe-directory: true
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.0902557Z   allow-unsafe-pr-checkout: false
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.0903871Z env:
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.0904582Z   TSR9_VERIFY: 1
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.0905425Z ##[endgroup]
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.2765611Z Syncing repository: rexrui/HRVideoCreation
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.2769229Z ##[group]Getting Git version info
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.2770443Z Working directory is 'D:\a\HRVideoCreation\HRVideoCreation'
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.3529740Z [command]"C:\Program Files\Git\bin\git.exe" version
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.6948829Z git version 2.56.1.windows.2
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.7009325Z ##[endgroup]
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.7037836Z Temporarily overriding HOME='D:\a\_temp\495162fe-6b4c-466d-81fe-1bb62fefa0de' before making global git config changes
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.7041979Z Adding repository directory to the temporary git global config as a safe directory
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.7050706Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\HRVideoCreation\HRVideoCreation
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.7759983Z Deleting the contents of 'D:\a\HRVideoCreation\HRVideoCreation'
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.7767932Z ##[group]Initializing the repository
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.7778091Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\HRVideoCreation\HRVideoCreation
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.9009497Z Initialized empty Git repository in D:/a/HRVideoCreation/HRVideoCreation/.git/
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.9070101Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/rexrui/HRVideoCreation
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.9845601Z ##[endgroup]
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.9847216Z ##[group]Disabling automatic garbage collection
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:25.9855336Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:26.0316674Z ##[endgroup]
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:26.0320585Z ##[group]Setting up auth
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:26.0335206Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:26.0771258Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:27.5723116Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:27.6103741Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:28.2227621Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:28.2647262Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:28.9221245Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:28.9753226Z ##[endgroup]
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:28.9782278Z ##[group]Fetching the repository
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:28.9795366Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +81b21d3875940d1d990dc89dfb382a01b774f1df:refs/remotes/pull/1/merge
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:30.6136204Z From https://github.com/rexrui/HRVideoCreation
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:30.6137199Z  * [new ref]         81b21d3875940d1d990dc89dfb382a01b774f1df -> pull/1/merge
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:30.6189954Z ##[endgroup]
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:30.6191028Z ##[group]Determining the checkout info
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:30.6191967Z ##[endgroup]
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:30.6203616Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:30.6998442Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:30.7428492Z ##[group]Checking out the ref
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:30.7440246Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force refs/remotes/pull/1/merge
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:31.1047716Z Note: switching to 'refs/remotes/pull/1/merge'.
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:31.1048513Z 
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:31.1048778Z You are in 'detached HEAD' state. You can look around, make experimental
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:31.1049526Z changes and commit them, and you can discard any commits you make in this
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:31.1050096Z state without impacting any branches by switching back to a branch.
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:31.1050381Z 
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:31.1050656Z If you want to create a new branch to retain commits you create, you may
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:31.1051202Z do so (now or later) by using -c with the switch command. Example:
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:31.1051553Z 
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:31.1051737Z   git switch -c <new-branch-name>
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:31.1052047Z 
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:31.1052186Z Or undo this operation with:
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:31.1052450Z 
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:31.1053604Z   git switch -
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:31.1053828Z 
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:31.1054112Z Turn off this advice by setting config variable advice.detachedHead to false
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:31.1054421Z 
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:31.1349988Z HEAD is now at 81b21d3 Merge dd88fadf46668867b820d49b38f50300bd805ab1 into c9ea4b7028e18ffd6fe8ececb23af75d727f71d5
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:31.1495785Z ##[endgroup]
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:31.2412356Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+tsr9-msedge	Run actions/checkout@v4	2026-12-25T05:04:31.2893782Z 81b21d3875940d1d990dc89dfb382a01b774f1df
+tsr9-msedge	Run actions/setup-node@v4	﻿2026-12-25T05:04:31.5715392Z ##[group]Run actions/setup-node@v4
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:31.5716768Z with:
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:31.5717163Z   node-version: 22.x
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:31.5717497Z   always-auth: false
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:31.5717846Z   check-latest: false
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:31.5720693Z   token: ***
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:31.5721023Z env:
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:31.5721432Z   TSR9_VERIFY: 1
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:31.5721740Z ##[endgroup]
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:31.9661541Z Found in cache @ C:\hostedtoolcache\windows\node\22.24.0\x64
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:31.9671753Z (node:8160) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:31.9672519Z (Use `node --trace-deprecation ...` to show where the warning was created)
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:31.9677637Z ##[group]Environment details
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:38.9307880Z node: v22.24.0
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:38.9308447Z npm: 10.9.9
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:38.9308858Z yarn: 1.22.22
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:38.9311421Z ##[endgroup]
+tsr9-msedge	Run corepack enable	﻿2026-12-25T05:04:38.9716920Z ##[group]Run corepack enable
+tsr9-msedge	Run corepack enable	2026-12-25T05:04:38.9717502Z ^[[36;1mcorepack enable^[[0m
+tsr9-msedge	Run corepack enable	2026-12-25T05:04:39.0289461Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+tsr9-msedge	Run corepack enable	2026-12-25T05:04:39.0290013Z env:
+tsr9-msedge	Run corepack enable	2026-12-25T05:04:39.0290342Z   TSR9_VERIFY: 1
+tsr9-msedge	Run corepack enable	2026-12-25T05:04:39.0290686Z ##[endgroup]
+tsr9-msedge	Run actions/setup-node@v4	﻿2026-12-25T05:04:39.7573078Z ##[group]Run actions/setup-node@v4
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:39.7573760Z with:
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:39.7574097Z   node-version: 22.x
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:39.7574445Z   cache: pnpm
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:39.7574764Z   always-auth: false
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:39.7575084Z   check-latest: false
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:39.7577673Z   token: ***
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:39.7577993Z env:
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:39.7578293Z   TSR9_VERIFY: 1
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:39.7578981Z ##[endgroup]
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:39.9658320Z Found in cache @ C:\hostedtoolcache\windows\node\22.24.0\x64
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:39.9660541Z (node:6996) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:39.9662668Z (Use `node --trace-deprecation ...` to show where the warning was created)
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:39.9664310Z ##[group]Environment details
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:40.3172464Z [warning]This project is configured to use pnpm because D:\a\HRVideoCreation\HRVideoCreation\package.json has a "packageManager" field
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:40.3174573Z 
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:40.5148159Z node: v22.24.0
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:40.5149287Z npm: 10.9.9
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:40.5149961Z yarn: 
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:40.5151093Z ##[endgroup]
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:40.6056419Z [command]C:\Windows\system32\cmd.exe /D /S /C "C:\hostedtoolcache\windows\node\22.24.0\x64\pnpm.CMD store path --silent"
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:40.7163195Z ! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-9.15.9.tgz
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:47.8351026Z D:\.pnpm-store\v3
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:48.1232871Z Cache hit for: node-cache-Windows-x64-pnpm-ced3328d9d3a45936ad562f094bbf6cb21f7041aab606f3ea388a7c37ebf08af
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:48.1357375Z (node:6996) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:49.0463053Z Received 43538436 of 43538436 (100.0%), 55.9 MBs/sec
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:49.0467949Z Cache Size: ~42 MB (43538436 B)
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:49.0553554Z [command]"C:\Program Files\Git\usr\bin\tar.exe" -xf D:/a/_temp/b6be19aa-f657-45ba-8dfa-a96fa8622549/cache.tzst -P -C D:/a/HRVideoCreation/HRVideoCreation --force-local --use-compress-program "zstd -d"
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:53.1872598Z Cache restored successfully
+tsr9-msedge	Run actions/setup-node@v4	2026-12-25T05:04:53.1945120Z Cache restored from key: node-cache-Windows-x64-pnpm-ced3328d9d3a45936ad562f094bbf6cb21f7041aab606f3ea388a7c37ebf08af
+tsr9-msedge	Run pnpm install --frozen-lockfile	﻿2026-12-25T05:04:53.2348010Z ##[group]Run pnpm install --frozen-lockfile
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:53.2348574Z ^[[36;1mpnpm install --frozen-lockfile^[[0m
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:53.2421814Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:53.2422244Z env:
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:53.2422560Z   TSR9_VERIFY: 1
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:53.2422952Z ##[endgroup]
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:54.1742042Z Scope: all 4 workspace projects
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:54.2301044Z Lockfile is up to date, resolution step is skipped
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:54.2710783Z Progress: resolved 1, reused 0, downloaded 0, added 0
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:54.3616134Z Packages: +505
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:54.3620959Z ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:55.2859769Z Progress: resolved 505, reused 505, downloaded 0, added 79
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:56.2926120Z Progress: resolved 505, reused 505, downloaded 0, added 288
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.1647216Z Progress: resolved 505, reused 505, downloaded 0, added 505, done
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7118697Z 
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7120324Z devDependencies:
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7120929Z + @eslint/js 10.0.1
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7121526Z + @playwright/test 1.66.1
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7122050Z + @testing-library/jest-dom 6.10.0
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7122558Z + @testing-library/react 16.3.3
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7123060Z + @testing-library/user-event 14.6.15
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7123550Z + @types/node 22.20.8
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7124093Z + @types/react 19.3.4
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7124555Z + @types/react-dom 19.3.0
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7125153Z + @vitejs/plugin-react 5.2.0
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7125678Z + @vitest/coverage-v8 3.2.7
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7126104Z + eslint 9.39.4
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7126705Z + eslint-config-prettier 10.2.0
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7127223Z + eslint-plugin-import-x 4.20.4
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7127766Z + eslint-plugin-react 7.37.5
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7128438Z + eslint-plugin-react-hooks 5.2.0
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7128982Z + globals 15.15.0
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7129422Z + happy-dom 21.0.4
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7130299Z + madge 8.0.0
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7130934Z + prettier 3.10.3
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7132102Z + typescript 5.9.3
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7134297Z + typescript-eslint 8.77.0
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7135063Z + vite 7.3.8
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7135416Z + vitest 3.2.7
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7135672Z 
+tsr9-msedge	Run pnpm install --frozen-lockfile	2026-12-25T05:04:57.7708923Z Done in 4s using pnpm v9.15.9
+tsr9-msedge	Cache Playwright browsers	﻿2026-12-25T05:04:58.0081017Z ##[group]Run actions/cache@v4
+tsr9-msedge	Cache Playwright browsers	2026-12-25T05:04:58.0081734Z with:
+tsr9-msedge	Cache Playwright browsers	2026-12-25T05:04:58.0082110Z   path: ~/AppData/Local/ms-playwright
+tsr9-msedge	Cache Playwright browsers	2026-12-25T05:04:58.0082840Z   key: playwright-tsr9-Windows-ced3328d9d3a45936ad562f094bbf6cb21f7041aab606f3ea388a7c37ebf08af
+tsr9-msedge	Cache Playwright browsers	2026-12-25T05:04:58.0083449Z   enableCrossOsArchive: false
+tsr9-msedge	Cache Playwright browsers	2026-12-25T05:04:58.0084437Z   fail-on-cache-miss: false
+tsr9-msedge	Cache Playwright browsers	2026-12-25T05:04:58.0084796Z   lookup-only: false
+tsr9-msedge	Cache Playwright browsers	2026-12-25T05:04:58.0085158Z   save-always: false
+tsr9-msedge	Cache Playwright browsers	2026-12-25T05:04:58.0085479Z env:
+tsr9-msedge	Cache Playwright browsers	2026-12-25T05:04:58.0085781Z   TSR9_VERIFY: 1
+tsr9-msedge	Cache Playwright browsers	2026-12-25T05:04:58.0086087Z ##[endgroup]
+tsr9-msedge	Cache Playwright browsers	2026-12-25T05:04:58.1499473Z (node:4940) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+tsr9-msedge	Cache Playwright browsers	2026-12-25T05:04:58.1500521Z (Use `node --trace-deprecation ...` to show where the warning was created)
+tsr9-msedge	Cache Playwright browsers	2026-12-25T05:04:58.3642421Z Cache not found for input keys: playwright-tsr9-Windows-ced3328d9d3a45936ad562f094bbf6cb21f7041aab606f3ea388a7c37ebf08af
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	﻿2026-12-25T05:04:58.3983227Z ##[group]Run pnpm exec playwright install ffmpeg
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:04:58.3983827Z ^[[36;1mpnpm exec playwright install ffmpeg^[[0m
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:04:58.4059592Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:04:58.4060109Z env:
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:04:58.4060644Z   TSR9_VERIFY: 1
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:04:58.4060978Z ##[endgroup]
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:04:59.9552016Z Downloading FFmpeg (playwright ffmpeg v1013)^[[2m from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1013/ffmpeg-win64.zip^[[22m
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:00.5149444Z |                                                                                |   0% of 1.6 MiB
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:00.5448116Z |■■■■■■■■                                                                        |  10% of 1.6 MiB
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:00.5573281Z |■■■■■■■■■■■■■■■■                                                                |  20% of 1.6 MiB
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:00.5665323Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 1.6 MiB
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:00.5715127Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 1.6 MiB
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:00.5742530Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 1.6 MiB
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:00.5764223Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 1.6 MiB
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:00.5832569Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 1.6 MiB
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:00.5854393Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 1.6 MiB
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:00.5867386Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 1.6 MiB
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:00.5887658Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 1.6 MiB
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:00.6735791Z FFmpeg (playwright ffmpeg v1013) downloaded to C:\Users\runneradmin\AppData\Local\ms-playwright\ffmpeg-1013
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:00.6745512Z Downloading Winldd (playwright winldd v1007)^[[2m from https://cdn.playwright.dev/dbazure/download/playwright/builds/winldd/1007/winldd-win64.zip^[[22m
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:01.1620712Z |                                                                                |   1% of 0.1 MiB
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:01.1633320Z |■■■■■■■■                                                                        |  10% of 0.1 MiB
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:01.1642945Z |■■■■■■■■■■■■■■■■                                                                |  24% of 0.1 MiB
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:01.1739503Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  37% of 0.1 MiB
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:01.1761143Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 0.1 MiB
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:01.1778136Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  62% of 0.1 MiB
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:01.1787878Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  75% of 0.1 MiB
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:01.1886679Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  88% of 0.1 MiB
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:01.1893491Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 0.1 MiB
+tsr9-msedge	Run pnpm exec playwright install ffmpeg	2026-12-25T05:05:01.2237074Z Winldd (playwright winldd v1007) downloaded to C:\Users\runneradmin\AppData\Local\ms-playwright\winldd-1007
+tsr9-msedge	Run pnpm build	﻿2026-12-25T05:05:01.3348344Z ##[group]Run pnpm build
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:01.3348886Z ^[[36;1mpnpm build^[[0m
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:01.3425608Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:01.3426122Z env:
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:01.3426863Z   TSR9_VERIFY: 1
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:01.3427223Z ##[endgroup]
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:02.1312225Z 
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:02.1313663Z > hrvideo-creation@0.0.0 build D:\a\HRVideoCreation\HRVideoCreation
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:02.1314540Z > pnpm --filter ./apps/web build
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:02.1314961Z 
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:02.5861537Z 
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:02.5863421Z > @hrvs/web@0.0.0 build D:\a\HRVideoCreation\HRVideoCreation\apps\web
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:02.5864459Z > vite build
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:02.5864870Z 
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:03.8523265Z ^[[36mvite v7.3.8 ^[[32mbuilding client environment for production...^[[36m^[[39m
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:03.9483136Z transforming...
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:05.0278630Z ^[[32m✓^[[39m 38 modules transformed.
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:05.1464990Z rendering chunks...
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:05.2261395Z computing gzip size...
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:05.2417874Z ^[[2mdist/^[[22m^[[32m.vite/manifest.json              ^[[39m^[[1m^[[2m  0.55 kB^[[22m^[[1m^[[22m^[[2m │ gzip:  0.22 kB^[[22m
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:05.2419025Z ^[[2mdist/^[[22m^[[32mindex.html                       ^[[39m^[[1m^[[2m  0.58 kB^[[22m^[[1m^[[22m^[[2m │ gzip:  0.33 kB^[[22m
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:05.2420201Z ^[[2mdist/^[[22m^[[35massets/index-DZunworg.css        ^[[39m^[[1m^[[2m  1.65 kB^[[22m^[[1m^[[22m^[[2m │ gzip:  0.77 kB^[[22m
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:05.2421371Z ^[[2mdist/^[[22m^[[36massets/index-CDe4RJ6D.js         ^[[39m^[[1m^[[2m  3.48 kB^[[22m^[[1m^[[22m^[[2m │ gzip:  1.84 kB^[[22m
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:05.2422385Z ^[[2mdist/^[[22m^[[36massets/vendor-dnd-Bs28lN7d.js    ^[[39m^[[1m^[[2m 45.39 kB^[[22m^[[1m^[[22m^[[2m │ gzip: 15.19 kB^[[22m
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:05.2423272Z ^[[2mdist/^[[22m^[[36massets/vendor-react-DLtBxoaI.js  ^[[39m^[[1m^[[2m221.84 kB^[[22m^[[1m^[[22m^[[2m │ gzip: 69.03 kB^[[22m
+tsr9-msedge	Run pnpm build	2026-12-25T05:05:05.2425329Z ^[[32m✓ built in 1.36s^[[39m
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	﻿2026-12-25T05:05:05.9053125Z ##[group]Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:05.9054288Z ^[[36;1mpnpm exec playwright test --project=msedge --grep=@tsr9-verify^[[0m
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:05.9135064Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:05.9135612Z env:
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:05.9135947Z   TSR9_VERIFY: 1
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:05.9136272Z ##[endgroup]
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:10.4097730Z 
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:10.4099020Z Running 1 test using 1 worker
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:10.4099615Z 
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5937544Z TSR9_MATRIX msedge
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5938383Z {
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5939219Z   "runner": "Windows",
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5939660Z   "project": "msedge",
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5940023Z   "matrix": {
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5940386Z     "F-A(h264)": {
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5940838Z       "metadata": true,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5941177Z       "seeked": true,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5941486Z       "duration": 8,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5941884Z       "width": 1280,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5942441Z       "height": 720,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5942780Z       "paused": false,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5943119Z       "currentTime": 0.461622,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5943615Z       "decode": "frame-advances"
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5944043Z     },
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5944461Z     "MX-MP4-H264(h264)": {
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5944902Z       "metadata": true,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5945190Z       "seeked": true,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5945539Z       "duration": 5,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5945879Z       "width": 640,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5946273Z       "height": 360,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5946599Z       "paused": false,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5946948Z       "currentTime": 0.462131,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5947425Z       "decode": "frame-advances"
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5947752Z     },
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5948606Z     "MX-WEBM-VP9(vp9)": {
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5949227Z       "metadata": true,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5949576Z       "seeked": true,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5949864Z       "duration": 5,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5950179Z       "width": 640,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5950496Z       "height": 360,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5950786Z       "paused": false,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5951166Z       "currentTime": 0.5059,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5952199Z       "decode": "frame-advances"
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5952569Z     },
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5952908Z     "MX-MP4-AV1(av1)": {
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5953224Z       "metadata": true,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5953545Z       "seeked": true,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5953877Z       "duration": 5,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5954179Z       "width": 640,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5954455Z       "height": 360,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5954771Z       "paused": false,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5955093Z       "currentTime": 0.5012,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5955434Z       "decode": "frame-advances"
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5955814Z     },
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5956107Z     "MX-MP4-H265-HVC1(h265)": {
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5956469Z       "metadata": false,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5956820Z       "duration": null,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5957127Z       "width": null,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5957443Z       "height": null,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5957736Z       "errorCode": 4,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5958407Z       "errorName": "PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5959339Z     },
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5959647Z     "F-F(none)": {
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5959980Z       "metadata": false,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5960287Z       "duration": null,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5960614Z       "width": null,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5960982Z       "height": null,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5961300Z       "errorCode": 4,
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5961868Z       "errorName": "PipelineStatus::DEMUXER_ERROR_COULD_NOT_OPEN: FFmpegDemuxer: open context failed"
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5962433Z     }
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5962756Z   }
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.5963070Z }
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:16.7094880Z   ok 1 [msedge] › e2e\tsr9-codec-verify.spec.ts:31:3 › TSR-9 临时验证：runner × channel 真实编解码矩阵 › H.264/H.265/VP9/AV1 真实解码矩阵 @tsr9-verify (5.4s)
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:17.5161593Z 
+tsr9-msedge	Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify	2026-12-25T05:05:17.5167874Z   1 passed (9.9s)
+tsr9-msedge	Run actions/upload-artifact@v4	﻿2026-12-25T05:05:17.6657105Z ##[group]Run actions/upload-artifact@v4
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:17.6657644Z with:
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:17.6657988Z   name: tsr9-matrix-msedge-51728996911
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:17.6658393Z   path: playwright-report/
+tsr9-msedge	Run actions/upload-artifact@v4	test-results/
+tsr9-msedge	Run actions/upload-artifact@v4	
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:17.6658869Z   retention-days: 7
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:17.6659202Z   if-no-files-found: warn
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:17.6659554Z   compression-level: 6
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:17.6659892Z   overwrite: false
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:17.6660259Z   include-hidden-files: false
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:17.6660633Z env:
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:17.6660929Z   TSR9_VERIFY: 1
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:17.6661249Z ##[endgroup]
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:17.9010596Z (node:3600) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:17.9012172Z (Use `node --trace-deprecation ...` to show where the warning was created)
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:17.9091689Z Multiple search paths detected. Calculating the least common ancestor of all paths
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:17.9094966Z The least common ancestor is D:\a\HRVideoCreation\HRVideoCreation. This will be the root directory of the artifact
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:17.9096250Z With the provided path, there will be 1 file uploaded
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:17.9102432Z Artifact name is valid!
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:17.9104259Z Root directory input is valid!
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:18.2060242Z Beginning upload of artifact content to blob storage
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:18.2482322Z (node:3600) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:18.5268044Z Uploaded bytes 251037
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:18.5708973Z Finished uploading artifact content to blob storage!
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:18.5711074Z SHA256 digest of uploaded artifact zip is 545c749f7673a6254ca7ce5526098cf20ca43d811d96595f08b2cc2b68004f80
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:18.5712695Z Finalizing artifact upload
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:18.8871761Z Artifact tsr9-matrix-msedge-51728996911.zip successfully finalized. Artifact ID 17825843084
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:18.8873440Z Artifact tsr9-matrix-msedge-51728996911 has been successfully uploaded! Final size is 251037 bytes. Artifact ID is 17825843084
+tsr9-msedge	Run actions/upload-artifact@v4	2026-12-25T05:05:18.8886594Z Artifact download URL: https://github.com/rexrui/HRVideoCreation/actions/runs/51728996911/artifacts/17825843084
+tsr9-msedge	Post Cache Playwright browsers	﻿2026-12-25T05:05:19.0356326Z Post job cleanup.
+tsr9-msedge	Post Cache Playwright browsers	2026-12-25T05:05:19.1786212Z (node:7360) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+tsr9-msedge	Post Cache Playwright browsers	2026-12-25T05:05:19.1787111Z (Use `node --trace-deprecation ...` to show where the warning was created)
+tsr9-msedge	Post Cache Playwright browsers	2026-12-25T05:05:19.2720966Z [command]"C:\Program Files\Git\usr\bin\tar.exe" --posix -cf cache.tzst --exclude cache.tzst -P -C D:/a/HRVideoCreation/HRVideoCreation --files-from manifest.txt --force-local --use-compress-program "zstd -T0"
+tsr9-msedge	Post Cache Playwright browsers	2026-12-25T05:05:19.5399963Z (node:7360) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+tsr9-msedge	Post Cache Playwright browsers	2026-12-25T05:05:19.8718112Z Sent 1871398 of 1871398 (100.0%), 5.2 MBs/sec
+tsr9-msedge	Post Cache Playwright browsers	2026-12-25T05:05:19.9404336Z Cache saved with key: playwright-tsr9-Windows-ced3328d9d3a45936ad562f094bbf6cb21f7041aab606f3ea388a7c37ebf08af
+tsr9-msedge	Post Run actions/setup-node@v4	﻿2026-12-25T05:05:19.9933452Z Post job cleanup.
+tsr9-msedge	Post Run actions/setup-node@v4	2026-12-25T05:05:20.1534795Z (node:9084) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+tsr9-msedge	Post Run actions/setup-node@v4	2026-12-25T05:05:20.1535610Z (Use `node --trace-deprecation ...` to show where the warning was created)
+tsr9-msedge	Post Run actions/setup-node@v4	2026-12-25T05:05:20.1540177Z Cache hit occurred on the primary key node-cache-Windows-x64-pnpm-ced3328d9d3a45936ad562f094bbf6cb21f7041aab606f3ea388a7c37ebf08af, not saving cache.
+tsr9-msedge	Post Run actions/setup-node@v4	﻿2026-12-25T05:05:20.1850695Z Post job cleanup.
+tsr9-msedge	Post Run actions/setup-node@v4	2026-12-25T05:05:20.3502680Z (node:6448) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+tsr9-msedge	Post Run actions/setup-node@v4	2026-12-25T05:05:20.3503859Z (Use `node --trace-deprecation ...` to show where the warning was created)
+tsr9-msedge	Post Run actions/checkout@v4	﻿2026-12-25T05:05:20.3856511Z Post job cleanup.
+tsr9-msedge	Post Run actions/checkout@v4	2026-12-25T05:05:20.5754998Z [command]"C:\Program Files\Git\bin\git.exe" version
+tsr9-msedge	Post Run actions/checkout@v4	2026-12-25T05:05:20.6128068Z git version 2.56.1.windows.2
+tsr9-msedge	Post Run actions/checkout@v4	2026-12-25T05:05:20.6194799Z Temporarily overriding HOME='D:\a\_temp\693ff614-e34d-486b-b65e-b35b878e69de' before making global git config changes
+tsr9-msedge	Post Run actions/checkout@v4	2026-12-25T05:05:20.6195634Z Adding repository directory to the temporary git global config as a safe directory
+tsr9-msedge	Post Run actions/checkout@v4	2026-12-25T05:05:20.6205702Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\HRVideoCreation\HRVideoCreation
+tsr9-msedge	Post Run actions/checkout@v4	2026-12-25T05:05:20.6595990Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+tsr9-msedge	Post Run actions/checkout@v4	2026-12-25T05:05:20.6974052Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+tsr9-msedge	Post Run actions/checkout@v4	2026-12-25T05:05:21.2465189Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+tsr9-msedge	Post Run actions/checkout@v4	2026-12-25T05:05:21.2794973Z http.https://github.com/.extraheader
+tsr9-msedge	Post Run actions/checkout@v4	2026-12-25T05:05:21.2844472Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+tsr9-msedge	Post Run actions/checkout@v4	2026-12-25T05:05:21.3228830Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+tsr9-msedge	Post Run actions/checkout@v4	2026-12-25T05:05:21.8633972Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+tsr9-msedge	Post Run actions/checkout@v4	2026-12-25T05:05:21.9006317Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+tsr9-msedge	Complete job	﻿2026-12-25T05:05:22.4641156Z Cleaning up orphan processes
+tsr9-msedge	Complete job	2026-12-25T05:05:22.5324316Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
