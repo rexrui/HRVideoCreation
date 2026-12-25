@@ -88,7 +88,7 @@
 
 说明：
 - 08-build/09-bundle 红时三个 e2e job 按 `needs: build` 设计被 skip（预期）；10-large 红在 install 时，下游全部 skip（预期）；11-e2e 三个通道同红（断言反转对全量与 @p0 都生效，符合 SA-03"对应 e2e project 红"）。
-- 红检查在 PR 上的 merge 拦截另有非 draft PR 实证截图（`evidence/04-red-check-blocks-merge*.jpg`）。
+- 红 required check 对 merge 的真实拦截见非 draft 的 PR #1 实证：`evidence/01-pr1-merge-blocked-required.jpg`（msedge Required Failing 时 merge 禁用）；全绿后仍被审批要求拦截见 `evidence/04-pr1-green-approval-blocked.jpg`。
 - 本地预飞修正了 4 个注入设计：type 用 export 避免 no-unused-vars 连带 lint 红；循环用互调函数避免 TS7022 连带 typecheck/lint 红；51MB 需 git add 后才进 git ls-files；e2e 反转文案用等宽汉字避免 prettier 连带红。
 
 ## 5. 证据清单
