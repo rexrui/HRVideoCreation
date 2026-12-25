@@ -24,6 +24,7 @@ import { PlayerKernelHost } from './PlayerKernelHost';
 import type { ShellTabId } from './shellTabs';
 import { ToolRail } from './ToolRail';
 import { TopBar } from './TopBar';
+import { useGlobalUndoRedo } from './useGlobalUndoRedo';
 import shellStyles from './EditorShell.module.css';
 
 export interface EditorShellProps {
@@ -67,6 +68,9 @@ export function EditorShell({
   const contextServices = useServices();
   const services = servicesProp ?? contextServices;
   const { kernel } = services;
+  // TC-UND-018 键盘通道：全局 Cmd/Ctrl+Z、Cmd/Ctrl+Shift+Z、Ctrl+Y，
+  // 与时间轴工具条按钮共用 kernel.undo/redo；编辑控件聚焦时 hook 内部让位。
+  useGlobalUndoRedo(kernel);
   const toast = useToast();
   // 真实 App 树在 PersistenceProvider 内；隔离挂载（壳测试/harness）为 null，走本地兜底。
   const persistence = usePersistenceOptional();
