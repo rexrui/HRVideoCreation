@@ -84,7 +84,7 @@ export function PlayerStage({
     <div className={styles.canvas}>
       <div
         ref={stageRef}
-        className={styles.stage}
+        className={`${styles.stage} edscreen`}
         data-testid="studio-player-stage"
         data-fullscreen={isFullscreen ? 'true' : 'false'}
         onClick={onStageClick}
