@@ -7,7 +7,7 @@
     "outDir": "dist-types",
     "tsBuildInfoFile": "dist-types/.tsbuildinfo"
   },
-  "include": ["src"],
+  "include": ["src", "src/**/*.json"],
   "exclude": ["dist-types"],
   "references": [{ "path": "../constants" }]
 }

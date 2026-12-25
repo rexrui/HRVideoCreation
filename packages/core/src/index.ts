@@ -38,8 +38,9 @@ export * from './dto/mappers';
 export * from './dto/guards';
 export * from './dto/migrate';
 
-// IDB v1 契约
+// IDB v1 契约 + 双源对账纯函数（§11.8）
 export * from './idb/records';
+export * from './idb/reconcile';
 
 // 校验
 export * from './validation/trim';

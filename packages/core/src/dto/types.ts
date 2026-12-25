@@ -91,3 +91,27 @@ export type ParseEnvelopeResult =
 export type AssertNoProbeStateInExport =
   ProbeState extends keyof ExportProjectDTO ? never : true;
 export const EXPORT_HAS_NO_PROBE_STATE: AssertNoProbeStateInExport = true;
+
+/**
+ * 递归 JSON 安全类型断言（契约 §0.3/§1.7；红线：DTO 类型层不含 File/Blob/URL）。
+ * 纯结构实现：任何非 JSON 叶子/数组/普通对象的类型（含平台文件/媒体类型）都会在
+ * JsonSafe 递归中落到 never，使 `T extends JsonSafe<T>` 编译失败——core 禁止在源码
+ * 中直接引用 File/Blob 类型名（ESLint TSTypeReference 禁则），故用结构条件类型表达。
+ */
+export type JsonPrimitive = string | number | boolean | null;
+export type JsonSafe<T> = T extends JsonPrimitive
+  ? T
+  : T extends readonly (infer U)[]
+    ? readonly JsonSafe<U>[]
+    : T extends object
+      ? { readonly [K in keyof T]: JsonSafe<T[K]> }
+      : never;
+
+export type ExpectTrue<T extends true> = T;
+export type AssertJsonSafe<T> = T extends JsonSafe<T> ? true : false;
+
+export const PROJECT_DTO_IS_JSON_SAFE: ExpectTrue<AssertJsonSafe<ProjectDTO>> =
+  true;
+export const EXPORT_DTO_IS_JSON_SAFE: ExpectTrue<
+  AssertJsonSafe<ExportProjectDTO>
+> = true;
