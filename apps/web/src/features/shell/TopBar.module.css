@@ -1,0 +1,76 @@
+/* 顶栏（FR-01-1；原型 .studio-top L6–10）：固定 44px，元素自左至右 */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--ed-topbar-height);
+  flex: none;
+  padding: 0 12px;
+  background: var(--ed-bg-app);
+  border-bottom: 1px solid var(--ed-line-topbar);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: var(--ed-radius);
+  background: transparent;
+  color: var(--ed-text-disabled);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.back:hover:not(:disabled) {
+  color: #ffffff;
+  background: var(--ed-bg-hover);
+}
+
+.sep {
+  width: 1px;
+  height: 18px;
+  flex: none;
+  background: #2b2d32;
+}
+
+.context {
+  flex: none;
+  color: var(--ed-faint);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .topbar {
+    gap: 8px;
+  }
+
+  .context {
+    display: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .topbar {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 8px;
+  }
+
+  .actions {
+    margin-left: 0;
+  }
+}

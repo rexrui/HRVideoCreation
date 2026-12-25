@@ -1,0 +1,167 @@
+/* 时间轴区骨架（FR-08/FR-02-4；原型 .studio-timeline L39–55）：底部整行 */
+
+.timeline {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--ed-radius);
+  background: var(--ed-bg);
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 9px;
+  border-bottom: 1px solid #282c32;
+}
+
+.label {
+  margin-right: 4px;
+  color: #c4c9d1;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: #a3aab6;
+}
+
+.zoomSlider {
+  width: 76px;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 5px;
+  overflow: auto;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  min-width: 100%;
+  min-height: 100%;
+}
+
+.trackLabels {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #2a2e33;
+  background: var(--ed-bg);
+  color: #858c98;
+  font-size: 11px;
+}
+
+.trackLabels > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  border-bottom: 1px solid #282c31;
+}
+
+.trackLabels > div:nth-child(2) {
+  height: 62px;
+}
+
+.trackLabels > div:nth-child(n + 3) {
+  height: 37px;
+}
+
+.tracks {
+  position: relative;
+  min-width: 0;
+}
+
+.ruler {
+  position: relative;
+  height: 30px;
+  border-bottom: 1px solid #282c31;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #5c626d 0 1px,
+    transparent 1px 12px
+  );
+  background-repeat: repeat-x;
+  background-size: auto 5px;
+}
+
+.videoTrack {
+  display: flex;
+  align-items: center;
+  height: 62px;
+  border-bottom: 1px solid #282c31;
+}
+
+.emptyTrack {
+  width: calc(100% - 26px);
+  margin: 0 13px;
+  padding: 10px;
+  border: 1px dashed #3b4047;
+  border-radius: 5px;
+  background: #202326;
+  color: #888e98;
+  font-size: 11px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.emptyTrack:hover {
+  border-color: var(--ed-blue-border-hover);
+  background: #252c3b;
+}
+
+.audioTrack,
+.captionTrack {
+  display: flex;
+  align-items: center;
+  height: 37px;
+  border-bottom: 1px solid #282c31;
+}
+
+.trackEmpty {
+  padding: 0;
+  margin-left: 9px;
+  border: 0;
+  background: none;
+  color: #666e79;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.trackEmpty:hover {
+  color: var(--ed-text);
+  text-decoration: underline;
+}
+
+.note {
+  flex: none;
+  padding: 4px 9px;
+  border-top: 1px solid #282c31;
+  color: #737a84;
+  font-size: 10px;
+}
+
+@media (max-width: 900px) {
+  .bar .label {
+    display: none;
+  }
+
+  .zoomSlider {
+    width: 48px;
+  }
+}
