@@ -8,6 +8,14 @@ export type {
   TimelineCommandSeams,
   TimelineOpenTab,
 } from './Timeline';
+
+export {
+  TimelineKernel,
+  useKernelSessionSelector,
+  useKernelDocumentSelector,
+} from './TimelineKernel';
+export type { TimelineKernelProps } from './TimelineKernel';
+
 export {
   TimelineToolbar,
   TIMELINE_ZOOM_MIN,
@@ -15,11 +23,26 @@ export {
   TIMELINE_ZOOM_STEP,
 } from './TimelineToolbar';
 export type { TimelineToolbarProps } from './TimelineToolbar';
+
 export { RulerLayer } from './RulerLayer';
 export type { RulerLayerProps } from './RulerLayer';
+
+export { ClipLayer, ClipBlock, clipDisplayName } from './ClipLayer';
+export type { ClipLayerProps, ClipBlockProps } from './ClipLayer';
+
+export { VideoTrack, MusicTrack, CaptionTrack } from './TrackRows';
+export type { VideoTrackProps, SideTrackProps } from './TrackRows';
+
+export { PlayheadLayer, KernelPlayhead } from './PlayheadLayer';
+export type { PlayheadLayerProps } from './PlayheadLayer';
+
+export { createTimelineLabels, IDENTITY_TIMELINE_LABELS } from './labels';
+export type { TimelineLabelDictionary, LabelTableEntry } from './labels';
+
 export { useTimelineViewport } from './useTimelineViewport';
 export type {
   TimelineViewportHandle,
   TimelineViewportPixels,
 } from './useTimelineViewport';
+
 export { formatRulerLabel, formatClipDuration } from './timeFormat';

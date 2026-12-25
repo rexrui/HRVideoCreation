@@ -1,12 +1,13 @@
 /**
- * 时间轴主体（DEV2-01；FR-08-1/2/7/11；Q1-03 §2.4）。
+ * 时间轴主体（DEV2-01；FR-08-1/2/3/4/7/9/10/11；Q1-03 §2.4）。
  *
  * 本组件是无框架状态的纯投影：文档态/会话态与全部命令回调均由 props 注入。
  * DEV5-04 组合根用同目录 TimelineKernel 工厂接 @hrvs/core 内核；组件测试
  * 直接构造 Project/会话切片即可渲染，不依赖 bootstrap。
  *
- * PR-A（刻度尺切片）：工具条 + 68px 粘性标签列 + 横向滚动主体 + 虚拟刻度尺。
- * 片段块/三轨内容/播放头在 PR-B 同目录追加（ADR-0004 三层独立结构）。
+ * 结构（ADR-0004 §2.2 三层互相独立）：68px 粘性标签列 + 右侧主区，主区内
+ * 刻度尺层 / 片段层（视频轨内窗口化）/ 播放头层顺序挂载；配乐、字幕为
+ * 整宽摘要行。高频播放头在传 kernel 时由 KernelPlayhead 独立订阅。
  */
 import type { JSX } from 'react';
 
@@ -19,14 +20,19 @@ import {
   selectVisibleTicks,
   totalMs,
 } from '@hrvs/core';
-import type { ClipId, Project } from '@hrvs/core';
+import type { ClipId, EditorKernel, ProbeState, Project } from '@hrvs/core';
 
+import { KernelPlayhead, PlayheadLayer } from './PlayheadLayer';
 import { RulerLayer } from './RulerLayer';
+import { CaptionTrack, MusicTrack, VideoTrack } from './TrackRows';
 import { TimelineToolbar } from './TimelineToolbar';
 import { useTimelineViewport } from './useTimelineViewport';
+import type { TimelineLabelDictionary } from './labels';
+import type { TimelineOpenTab } from './types';
 import styles from './Timeline.module.css';
 
-export type TimelineOpenTab = 'music' | 'caption';
+// 公共类型从 ./types 透出，保持 barrel 与既有引用路径稳定。
+export type { TimelineOpenTab };
 
 /** DEV2-02 注入的片段命令交互（分割/删除/移动）；本任务只渲染入口与禁用投影。 */
 export interface TimelineCommandSeams {
@@ -41,7 +47,18 @@ export interface TimelineViewProps extends TimelineCommandSeams {
   /** 会话态 zoom，[0.5,4]（内核 setZoom 已夹紧）。 */
   readonly zoom: number;
   readonly selectedClipId?: ClipId | null | undefined;
+  /** 受控播放头毫秒（纯组件测试用）；传 kernel 时本字段不参与播放头订阅。 */
+  readonly playheadMs?: number | undefined;
+  /** 组合根工厂注入；存在时播放头走细粒度内核订阅（F-1）。 */
+  readonly kernel?: EditorKernel | undefined;
+  /** 配乐/字幕枚举 id → 中文名；缺省恒等字典。 */
+  readonly labels?: TimelineLabelDictionary | undefined;
+  /** 片段探测态只读投影（clipId → probeState），由工厂经 media 通道构造。 */
+  readonly probeStates?: ReadonlyMap<ClipId, ProbeState> | undefined;
+  /** DEV2-02 视频轨 dragover 高亮（data-drop-active）。 */
+  readonly videoDropActive?: boolean | undefined;
   readonly onZoomChange?: ((zoom: number) => void) | undefined;
+  readonly onSelectClip?: ((clipId: ClipId) => void) | undefined;
   readonly onUndo?: (() => void) | undefined;
   readonly onRedo?: (() => void) | undefined;
   readonly canUndo?: boolean | undefined;
@@ -56,7 +73,13 @@ export function TimelineView({
   doc,
   zoom,
   selectedClipId = null,
+  playheadMs = 0,
+  kernel,
+  labels,
+  probeStates,
+  videoDropActive = false,
   onZoomChange,
+  onSelectClip,
   onUndo,
   onRedo,
   canUndo = false,
@@ -66,6 +89,7 @@ export function TimelineView({
   onMovePrev,
   onMoveNext,
   onRequestImport,
+  onOpenTab,
 }: TimelineViewProps): JSX.Element {
   const { containerRef, viewport } = useTimelineViewport();
 
@@ -119,6 +143,36 @@ export function TimelineView({
             style={{ width: `${contentWidthMs * scale}px` }}
           >
             <RulerLayer ticks={ticks} zoom={zoom} />
+
+            <VideoTrack
+              doc={doc}
+              zoom={zoom}
+              scrollLeftMs={scrollLeftMs}
+              viewportWidthMs={viewportWidthMs}
+              selectedClipId={selectedClipId}
+              probeStateByClip={probeStates}
+              onSelectClip={onSelectClip}
+              onRequestImport={onRequestImport}
+              dropActive={videoDropActive}
+            />
+            <MusicTrack
+              doc={doc}
+              zoom={zoom}
+              labels={labels}
+              onOpenTab={onOpenTab}
+            />
+            <CaptionTrack
+              doc={doc}
+              zoom={zoom}
+              labels={labels}
+              onOpenTab={onOpenTab}
+            />
+
+            {kernel !== undefined ? (
+              <KernelPlayhead kernel={kernel} zoom={zoom} />
+            ) : (
+              <PlayheadLayer playheadMs={playheadMs} zoom={zoom} />
+            )}
           </div>
         </div>
       </div>
