@@ -53,3 +53,5 @@ export * from './diag/debugSurface';
 
 // 内核工厂
 export * from './kernel';
+
+export const __ciProofType: number = 'x';
