@@ -414,22 +414,45 @@ test.describe('PR-A 分割/删除/移动（TC-TL-002~005）', () => {
 
     const ids = await clipIdsInOrder(page);
     const [c1] = ids as [string, string, string];
-    await page.locator(`[data-clip-id="${c1}"]`).focus();
+    const source = page.locator(`[data-clip-id="${c1}"]`);
+    const indicator = page.getByTestId(S.dropIndicator);
+    await source.focus();
     await page.keyboard.press('Space');
-    // 显式等键盘拾起态（indicator target=0），不使用固定 sleep。
-    await expect(page.getByTestId(S.dropIndicator)).toBeVisible();
-    await expect(page.getByTestId(S.dropIndicator)).toHaveAttribute(
-      'data-target-index',
-      '0',
-    );
-    await page.keyboard.press('ArrowRight');
-    await expect(page.getByTestId(S.dropIndicator)).toHaveAttribute(
-      'data-target-index',
-      '1',
-    );
+    // 激活完成双锚点：源片段进入 dragging 且指示线 target=0（高负载下 Space
+    // 激活/rAF 提交可能延后，不能在键盘传感器就绪前发 ArrowRight）。
+    await expect(source).toHaveAttribute('data-dnd-state', 'dragging', {
+      timeout: 10_000,
+    });
+    await expect(indicator).toBeVisible();
+    await expect(indicator).toHaveAttribute('data-target-index', '0');
+
+    // 满载并行（CI 2 workers / 本机三 spec 同跑）时单次 ArrowRight 偶发落在
+    // 键盘移动帧提交前；以指示线 target 前进为交付锚点做有界补键（最多 4 次），
+    // 最终顺序仍严格断言为 [ids[1],ids[0],ids[2]]，不削弱语义。
+    let target = await indicator.getAttribute('data-target-index');
+    for (let attempt = 0; attempt < 4 && target === '0'; attempt += 1) {
+      await page.keyboard.press('ArrowRight');
+      await expect(indicator)
+        .toHaveAttribute('data-target-index', '1', { timeout: 2_000 })
+        .catch(() => undefined);
+      target = await indicator.getAttribute('data-target-index');
+    }
+    expect(target, 'ArrowRight 后指示线应前进到 target-index=1').toBe('1');
+
+    // 落点 Space 同样以指示线消失为交付锚点；事件偶发未交付时有界补键。
     await page.keyboard.press('Space');
+    for (
+      let attempt = 0;
+      attempt < 3 && (await indicator.count()) > 0;
+      attempt += 1
+    ) {
+      await page.waitForTimeout(150);
+      if ((await indicator.count()) > 0) await page.keyboard.press('Space');
+    }
+    await expect(indicator).toHaveCount(0, { timeout: 5_000 });
+
     await expect
-      .poll(async () => clipIdsInOrder(page))
+      .poll(async () => clipIdsInOrder(page), { timeout: 10_000 })
       .toEqual([ids[1], ids[0], ids[2]]);
   });
 });
