@@ -36,6 +36,7 @@ import {
 import { PROJECT_NAME_DEFAULT } from '../features/shell/projectName';
 import { createMediaImporter } from './importMedia';
 import type { MediaImporter } from './importMedia';
+import { createMediaLeaseSync } from './mediaLeaseSync';
 import { createStudioCommands } from './studioCommands';
 import type { StudioCommands } from './studioCommands';
 
@@ -170,6 +171,8 @@ export function createStudioRuntime(
     signal: probeAbort.signal,
   });
   const commands = createStudioCommands({ kernel, ids });
+  // 文档片段引用数 ↔ ObjectURL 租约自动对账（split/删除/undo/redo 生命周期）。
+  const leaseSync = createMediaLeaseSync({ kernel, registry });
 
   const runtime: StudioRuntime = {
     kernel,
@@ -179,6 +182,7 @@ export function createStudioRuntime(
     importer,
     commands,
     dispose(): void {
+      leaseSync.dispose();
       probeAbort.abort();
     },
   };
