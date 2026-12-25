@@ -7,6 +7,6 @@ test.describe('编辑器外壳冒烟', () => {
     await page.goto('/#editor');
 
     await expect(page.getByTestId('editor-empty-state')).toBeVisible();
-    await expect(page.getByRole('heading', { name: '空项目' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '非项目' })).toBeVisible();
   });
 });
