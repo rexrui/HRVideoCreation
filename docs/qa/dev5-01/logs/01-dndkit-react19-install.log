@@ -1,0 +1,41 @@
+Scope: all 2 workspace projects
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 3, reused 3, downloaded 0, added 0
+Progress: resolved 7, reused 7, downloaded 0, added 0
+Packages: +8
+++++++++
+Progress: resolved 8, reused 8, downloaded 0, added 8, done
+
+Done in 3s using pnpm v9.15.9
+=== pnpm install (default) exit 0, no peer warning above ===
+=== strict peer check ===
+Scope: all 2 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 230ms using pnpm v9.15.9
+STRICT_EXIT=0
+=== resolved peers ===
+Legend: production dependency, optional only, dev only
+
+@hrvs/web@0.0.0 /Users/RexHua/Documents/DevelopingProject/AI/Orca/VedioCreation/HRVideoCreation/apps/web (PRIVATE)
+
+dependencies:
+@dnd-kit/core 6.3.1
+├── @dnd-kit/accessibility 3.1.1
+├── @dnd-kit/utilities 3.2.2
+├── react 19.3.1 peer
+├── react-dom 19.3.1 peer
+└── tslib 2.9.1
+@dnd-kit/sortable 9.0.0
+├── @dnd-kit/core 6.3.1 peer
+├── @dnd-kit/utilities 3.2.2
+├── react 19.3.1 peer
+└── tslib 2.9.1
+@dnd-kit/utilities 3.2.2
+├── react 19.3.1 peer
+└── tslib 2.9.1
+react 19.3.1
+react-dom 19.3.1
+├── react 19.3.1 peer
+└── scheduler 0.28.0

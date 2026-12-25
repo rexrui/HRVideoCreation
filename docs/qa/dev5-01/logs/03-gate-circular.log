@@ -1,0 +1,12 @@
+
+> hrvideo-creation@0.0.0 madge /Users/RexHua/Documents/DevelopingProject/AI/Orca/VedioCreation/HRVideoCreation
+> madge --circular --extensions ts,tsx packages apps/web/src --ts-config tsconfig.base.json
+
+- Finding files
+Processed 116 files (448ms) 
+
+✖ Found 1 circular dependency!
+
+1) apps/web/src/__cycle-b.ts > apps/web/src/__cycle_a.ts
+
+ ELIFECYCLE  Command failed with exit code 1.

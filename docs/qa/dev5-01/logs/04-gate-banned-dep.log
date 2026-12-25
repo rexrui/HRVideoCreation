@@ -1,0 +1,8 @@
+deps-guard：workspace 运行时依赖清单
+  @hrvs/web: @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities, react, react-dom, axios
+  @hrvs/constants: （零运行时依赖）
+  @hrvs/core: @hrvs/constants
+白名单（ADR-0010 §2）：react, react-dom, @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities, idb, clsx
+
+deps-guard 失败（1 项）：
+  ✕ @hrvs/web → axios@^1：不在 ADR-0010 §2 七包白名单内（HTTP 客户端：P1 零网络调用）

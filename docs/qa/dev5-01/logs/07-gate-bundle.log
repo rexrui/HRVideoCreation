@@ -1,0 +1,17 @@
+包体积门禁（gzip，ADR-0010 §3）
+  app               1.80 KB  assets/index-B6DF_NhC.js
+  css               0.75 KB  assets/index-Cz0QwDzc.css
+  vendor-dnd       14.81 KB  assets/vendor-dnd-Bs28lN7d.js
+  vendor-react     67.26 KB  assets/vendor-react-DLtBxoaI.js
+
+  vendor-react     67.26 KB / 硬上限 70 KB ✓
+  vendor-dnd       14.81 KB / 硬上限 50 KB ✓
+  app               1.80 KB / 硬上限 380 KB ✓
+  css               0.75 KB / 硬上限 60 KB ✓
+
+  JS 初包合计  83.88 KB（工程目标 ≤310，预警 >640，硬失败 ≥1）
+  CSS 合计     0.75 KB（硬上限 60）
+  public/ 资产 0.00 KB（硬上限 100）
+✕ JS 初包 gzip 83.88KB ≥ 硬失败线 1KB
+
+报告：apps/web/dist/bundle-stats.json
