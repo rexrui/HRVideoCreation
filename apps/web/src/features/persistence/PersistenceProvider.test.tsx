@@ -3,6 +3,7 @@
  * 保存导出动作；TC-PER-004/005/007/008 的 UI 侧）。
  */
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -163,7 +164,9 @@ describe('持久横幅与状态指示（FB-05/06）', () => {
     expect(
       screen.queryByTestId('studio-storage-banner'),
     ).not.toBeInTheDocument();
-    emit('unavailable');
+    act(() => {
+      emit('unavailable');
+    });
     const banner = await screen.findByTestId('studio-storage-banner');
     expect(banner.dataset.state).toBe('unavailable');
     expect(banner.getAttribute('role')).toBe('alert');
