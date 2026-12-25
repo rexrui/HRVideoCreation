@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": "src",
+    "outDir": "dist-types",
+    "tsBuildInfoFile": "dist-types/.tsbuildinfo",
+    // 基础设施包：HTMLVideoElement/URL/Blob/document 类型仅出现在两个收口文件
+    // （domVideoElementFactory.ts、object-url-registry.ts）；探测编排、取整归类、
+    // 并发信号量与注册表逻辑只依赖最小结构化 seam（VideoElementLike/ObjectUrlFactory）。
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": ["src"],
+  "exclude": ["dist-types"],
+  "references": [{ "path": "../constants" }, { "path": "../core" }]
+}

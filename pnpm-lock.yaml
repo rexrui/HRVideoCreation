@@ -131,6 +131,19 @@ importers:
         specifier: ^3.2.7
         version: 3.2.7(@types/node@22.20.8)(happy-dom@21.0.4)
 
+  packages/media:
+    dependencies:
+      '@hrvs/constants':
+        specifier: workspace:*
+        version: link:../constants
+      '@hrvs/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      vitest:
+        specifier: ^3.2.7
+        version: 3.2.7(@types/node@22.20.8)(happy-dom@21.0.4)
+
 packages:
 
   '@adobe/css-tools@4.5.0':
