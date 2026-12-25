@@ -198,9 +198,10 @@ export function createMediaImporter(deps: MediaImporterDeps): MediaImporter {
         // 预分配 id 冲突/空批次属于编程错误：不继续探测该文件。
         throw new Error(`addClips 构造失败：${commandResult.reason}`);
       }
-      kernel.dispatch(commandResult.command);
-      // 导入即持有一个播放租约；split 共享同一 media 时由后续命令接线再 +1。
+      // 导入即持有首个播放租约（必须在 addClips 通知前：租约对账器会在
+      // dispatch 订阅回调中按片段引用数差额同步 retain/release）。
       registry.retain(mediaId, file);
+      kernel.dispatch(commandResult.command);
       clipIds.push(clipId);
 
       const generation = (generationByMedia.get(mediaId) ?? 0) + 1;
