@@ -15,6 +15,7 @@ describe('createDefaultServices（DEV5-04 真实装配）', () => {
         'dispose',
         'importFiles',
         'kernel',
+        'library',
         'media',
         'merchant',
         'moveSelected',
@@ -44,13 +45,15 @@ describe('createDefaultServices（DEV5-04 真实装配）', () => {
   });
 
   it('media 端口门面在 LocalFileMediaProvider 缺口期为 null，storage 待 DEV4-03', () => {
-    // 驱动/注册表已在运行时装配（importFiles/urlRegistry），仅 MediaProvider
+    // 驱动/注册表/DEV4-02 导入 facade 已在运行时装配，仅 MediaProvider
     // 门面类（ADR-0011 §3.2）待 @hrvs/media 补齐。
     expect(services.media).toBeNull();
     expect(services.storage).toBeNull();
     expect(typeof services.urlRegistry.retain).toBe('function');
     expect(typeof services.urlRegistry.release).toBe('function');
     expect(typeof services.importFiles).toBe('function');
+    expect(typeof services.library.importFiles).toBe('function');
+    expect(typeof services.library.addMediaToTimeline).toBe('function');
   });
 
   it('MerchantContext 默认返回演示商家（FR-01-4 / TC-SHL-003）', () => {

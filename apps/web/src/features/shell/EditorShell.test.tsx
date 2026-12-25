@@ -311,6 +311,7 @@ describe('EditorShell 文件选择与缩放', () => {
       skippedCount: 0,
       failedCount: 0,
       clipIds: [SEEDED_CLIP_ID],
+      adjustedMessages: [],
     });
     renderShell({ services });
     const input = screen.getByTestId('studio-file-input') as HTMLInputElement;
@@ -333,6 +334,7 @@ describe('EditorShell 文件选择与缩放', () => {
       skippedCount: 1,
       failedCount: 0,
       clipIds: [],
+      adjustedMessages: [],
     });
     renderShell({ services });
     const input = screen.getByTestId('studio-file-input') as HTMLInputElement;

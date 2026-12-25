@@ -6,7 +6,9 @@
  * - @hrvs/media：ObjectUrlRegistry（红线 #5 唯一 URL 收口）+
  *   createBrowserProbeMediaDriver（真实 loadedmetadata，§12.3 override 白名单）；
  * - @hrvs/audio：WebAudioPreview（AudioContext 懒创建于用户手势，经 factory seam）；
- * - 应用层导入编排（./importMedia）与片段命令面（./studioCommands）。
+ * - 素材导入 facade：DEV4-02 features/library createLibraryImportController
+ *   （过滤/去重/一条 addClips/探测回写，shell 输入与素材库/拖放共用）；
+ * - 片段命令面（./studioCommands）与 ObjectURL 租约对账（./mediaLeaseSync）。
  *
  * 测试构建（VITE_TEST_HOOKS=1，TSR-4 4174 端口）或 dev server 挂
  * window.__hrvsDebug（契约 §12.1）：liveUrlCount/historyDepth 恒在，
@@ -33,9 +35,9 @@ import {
   readBootstrapProbeOverride,
 } from '@hrvs/media';
 
+import { createLibraryImportController } from '../features/library';
+import type { LibraryImportController } from '../features/library';
 import { PROJECT_NAME_DEFAULT } from '../features/shell/projectName';
-import { createMediaImporter } from './importMedia';
-import type { MediaImporter } from './importMedia';
 import { createMediaLeaseSync } from './mediaLeaseSync';
 import { createStudioCommands } from './studioCommands';
 import type { StudioCommands } from './studioCommands';
@@ -89,9 +91,10 @@ export interface StudioRuntime {
   readonly registry: ObjectUrlRegistry;
   readonly driver: MediaProbeDriver;
   readonly audio: AudioPreviewPort;
-  readonly importer: MediaImporter;
+  /** DEV4-02 共享导入 facade（shell 隐藏 input/素材库/未来拖放同一实例）。 */
+  readonly library: LibraryImportController;
   readonly commands: StudioCommands;
-  /** 释放运行时资源（在途探测 abort；注册表 pagehide 清理自持）。 */
+  /** 释放运行时资源（在途探测 abort、退订租约对账；注册表 pagehide 清理自持）。 */
   dispose(): void;
 }
 
@@ -160,15 +163,12 @@ export function createStudioRuntime(
     });
 
   const audio = options.audio ?? new WebAudioPreview();
-  const probeAbort = new AbortController();
 
-  const importer = createMediaImporter({
+  // DEV4-02 共享导入 facade：shell 隐藏 input、素材库导入区与后续视频轨拖放
+  // 共用同一控制器（会话去重索引/探测代际在实例内闭环）。
+  const library = createLibraryImportController({
     kernel,
-    driver,
-    registry,
-    ids,
-    clock,
-    signal: probeAbort.signal,
+    services: { probe: driver, urls: registry, ids, clock },
   });
   const commands = createStudioCommands({ kernel, ids });
   // 文档片段引用数 ↔ ObjectURL 租约自动对账（split/删除/undo/redo 生命周期）。
@@ -179,11 +179,11 @@ export function createStudioRuntime(
     registry,
     driver,
     audio,
-    importer,
+    library,
     commands,
     dispose(): void {
       leaseSync.dispose();
-      probeAbort.abort();
+      library.dispose();
     },
   };
 
