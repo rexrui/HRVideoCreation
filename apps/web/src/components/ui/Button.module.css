@@ -1,0 +1,99 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid transparent;
+  border-radius: var(--ed-radius);
+  background: transparent;
+  color: var(--ed-text);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.13s ease,
+    color 0.13s ease,
+    border-color 0.13s ease;
+}
+
+.button:disabled,
+.button[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.button:not(:disabled):active {
+  transform: translateY(0.5px);
+}
+
+/* 顶栏主动作：导出编辑方案（原型 .studio-top .primary） */
+.primary {
+  background: var(--ed-blue);
+  border-color: var(--ed-blue);
+  color: #ffffff;
+}
+
+.primary:not(:disabled):hover {
+  background: var(--ed-blue-hover);
+  border-color: var(--ed-blue-hover);
+}
+
+/* 顶栏次动作：批量操作 / 保存作品（原型 .studio-top .secondary） */
+.secondary {
+  background: #24282d;
+  border-color: var(--ed-line-strong);
+  color: #d4d8df;
+}
+
+.secondary:not(:disabled):hover {
+  background: #333942;
+  border-color: #454b55;
+}
+
+/* 工具轨/时间轴条上的无边框按钮（原型 .studio-rail button / .studio-timeline-bar button） */
+.ghost {
+  color: var(--ed-text-disabled);
+}
+
+.ghost:not(:disabled):hover {
+  background: var(--ed-bg-hover);
+  color: #ffffff;
+}
+
+.danger {
+  background: transparent;
+  border-color: rgba(224, 75, 75, 0.5);
+  color: var(--ed-danger);
+}
+
+.danger:not(:disabled):hover {
+  background: rgba(224, 75, 75, 0.14);
+  border-color: var(--ed-danger);
+}
+
+.sm {
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+.md {
+  padding: 5px 11px;
+  font-size: 12px;
+}
+
+.lg {
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+.block {
+  width: 100%;
+}
+
+.iconOnly {
+  padding: 5px;
+  inline-size: 28px;
+  block-size: 28px;
+}

@@ -1,21 +1,55 @@
 /*
- * HRVS design tokens —— 暗色主题 CSS 变量（ADR-0002 §2.3）。
+ * HRVS design tokens —— 暗色主题 CSS 变量（ADR-0002 §2.3；PRD §4-2/3）。
  *
- * M0 脚手架占位值：变量名与原型（--ed-* 前缀）对齐，具体色值为暗色基线
- * 占位；逐像素迁移在 DEV3-02/DEV5-03 token 清点时完成，本文件不改组件契约。
- * 系统字体栈，不打包任何 webfont（ADR-0002 §2.3 / ADR-0010 §3）。
+ * DEV5-03 按原型 prototype_clean.html L9–74 完成清点：变量名沿用原型
+ * --ed-* 前缀，色值取 Studio 编辑器实测值；M0 占位值（#1e1e1e/#0078d4 等）
+ * 已替换。系统字体栈，不打包任何 webfont（ADR-0002 §2.3 / ADR-0010 §3）。
  */
 :root {
-  --ed-bg: #1e1e1e;
-  --ed-bg-raised: #252526;
-  --ed-input: #2d2d30;
-  --ed-line: #3c3c3c;
-  --ed-text: #e6e6e6;
-  --ed-muted: #9d9d9d;
-  --ed-blue: #0078d4;
-  --ed-blue-hover: #1a8ad9;
+  /* 背景层级：app 最暗（顶栏/页面底）→ panel 面板 → raised 轨道 → input 控件 */
+  --ed-bg-app: #0b0c0e;
+  --ed-bg: #15181b;
+  --ed-bg-raised: #14171a;
+  --ed-bg-elevated: #222529;
+  --ed-bg-hover: #23272e;
+  --ed-bg-active: #292e38;
+  --ed-input: #222529;
+  --ed-input-border: #393f47;
+
+  /* 线条 */
+  --ed-line: #292d32;
+  --ed-line-topbar: #202227;
+  --ed-line-strong: #353941;
+  --ed-line-dashed: #383c43;
+
+  /* 文本 */
+  --ed-text: #dfe2e7;
+  --ed-text-strong: #f0f3ff;
+  --ed-muted: #858b95;
+  --ed-faint: #777f8b;
+  --ed-text-disabled: #a9aeb8;
+
+  /* 品牌蓝（原型 #4262f5；hover #5573ff；实色按钮/圆形加号 #3658f4） */
+  --ed-blue: #4262f5;
+  --ed-blue-hover: #5573ff;
+  --ed-blue-active: #3658f4;
+  --ed-blue-border-hover: #6a84ff;
+  --ed-blue-bg-hover: #282f41;
+  --ed-focus-color: #7f98ff;
+  --ed-focus: 2px solid var(--ed-focus-color);
+
   --ed-danger: #e04b4b;
-  --ed-focus: 2px solid var(--ed-blue);
+  --ed-success: #3fb950;
+  --ed-warning: #d29922;
+
+  /* 尺寸（PRD §4-2：顶栏固定 44px） */
+  --ed-topbar-height: 44px;
+  --ed-rail-width: clamp(57px, 5vw, 76px);
+  --ed-library-width: clamp(195px, 22.5vw, 365px);
+  --ed-inspector-width: clamp(185px, 19.4vw, 315px);
+  --ed-timeline-min-height: minmax(180px, 33%);
+  --ed-radius: 5px;
+  --ed-radius-lg: 6px;
 
   --ed-font-stack:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
@@ -36,14 +70,30 @@ body,
 }
 
 body {
-  background: var(--ed-bg);
+  background: var(--ed-bg-app);
   color: var(--ed-text);
   font-family: var(--ed-font-stack);
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
 :focus-visible {
   outline: var(--ed-focus);
   outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
