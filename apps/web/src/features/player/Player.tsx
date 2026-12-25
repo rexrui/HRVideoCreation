@@ -18,6 +18,7 @@ import { useToast } from '../../components/ui/Toast';
 import { PlayerStage } from './PlayerStage';
 import { PlayerTransport } from './PlayerTransport';
 import { selectPlayerNavBounds } from './PlaybackController';
+import type { PlaybackController } from './PlaybackController';
 import type {
   PlaybackKernelSink,
   PlaybackVideoFactory,
@@ -47,6 +48,11 @@ export interface PlayerProps {
   readonly className?: string | undefined;
   /** 花字叠加层（features/overlay 唯一正式件；由 PlayerKernelHost 注入）。 */
   readonly overlay?: ReactNode | undefined;
+  /**
+   * TC-PLY-002：组合根共享的唯一 PlaybackController（与时间轴 playback 缝同一
+   * 实例）；缺省时 Player 经 usePlayerPlayback 自建（组件测试独立挂载）。
+   */
+  readonly controller?: PlaybackController | null | undefined;
 }
 
 export function Player({
@@ -62,6 +68,7 @@ export function Player({
   raf,
   className,
   overlay,
+  controller: controllerProp = null,
 }: PlayerProps): JSX.Element {
   const toast = useToast();
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -79,6 +86,7 @@ export function Player({
     kernelSink,
     raf,
     onUnavailableClip: handleUnavailable,
+    controller: controllerProp,
   });
 
   const clip = useMemo(

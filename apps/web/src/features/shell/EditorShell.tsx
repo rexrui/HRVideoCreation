@@ -20,7 +20,7 @@ import {
   useKernelDocumentSelector,
 } from '../timeline';
 import { FunctionPanelHost } from './FunctionPanelHost';
-import { PlayerKernelHost } from './PlayerKernelHost';
+import { PlayerKernelHost, useStudioPlayback } from './PlayerKernelHost';
 import type { ShellTabId } from './shellTabs';
 import { ToolRail } from './ToolRail';
 import { TopBar } from './TopBar';
@@ -71,6 +71,8 @@ export function EditorShell({
   // TC-UND-018 键盘通道：全局 Cmd/Ctrl+Z、Cmd/Ctrl+Shift+Z、Ctrl+Y，
   // 与时间轴工具条按钮共用 kernel.undo/redo；编辑控件聚焦时 hook 内部让位。
   useGlobalUndoRedo(kernel);
+  // TC-PLY-002：唯一 PlaybackController 同时供 Player 与 TimelineKernel 刻度尺 seek。
+  const playback = useStudioPlayback(kernel, services.urlRegistry);
   const toast = useToast();
   // 真实 App 树在 PersistenceProvider 内；隔离挂载（壳测试/harness）为 null，走本地兜底。
   const persistence = usePersistenceOptional();
@@ -263,12 +265,14 @@ export function EditorShell({
             kernel={kernel}
             urlRegistry={services.urlRegistry}
             onRequestImport={requestImport}
+            controller={playback}
           />
           <ClipInspector kernel={kernel} />
           <div className={shellStyles.timelineSlot}>
             <TimelineKernel
               kernel={kernel}
               labels={timelineLabels}
+              playback={playback}
               onRequestImport={requestImport}
               onOpenTab={handleOpenTabFromTrack}
               onSplit={handleSplit}
