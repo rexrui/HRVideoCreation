@@ -30,6 +30,11 @@ export interface UsePlayerPlaybackOptions {
   readonly raf?: RafDriver | undefined;
   readonly onUnavailableClip?: ((clipId: ClipId) => void) | undefined;
   readonly onVideoError?: ((clipId: ClipId) => void) | undefined;
+  /**
+   * TC-PLY-002：组合根（shell）持有的唯一共享控制器。传入时本 hook 直接复用，
+   * 不再新建、卸载时也不 dispose（生命周期归组合根）；缺省保持组件自测的自建模式。
+   */
+  readonly controller?: PlaybackController | null | undefined;
 }
 
 export interface PlayerPlaybackApi {
@@ -47,6 +52,7 @@ export function usePlayerPlayback(
 
   const [controller] = useState<PlaybackController>(
     () =>
+      options.controller ??
       new PlaybackController({
         getDocument: () => optionsRef.current.doc,
         videoFactory: options.videoFactory,
@@ -59,6 +65,9 @@ export function usePlayerPlayback(
         onVideoError: (clip) => optionsRef.current.onVideoError?.(clip.id),
       }),
   );
+  // 外部注入的控制器由组合根负责 dispose；自建控制器仍在卸载时清理。
+  const ownsController =
+    options.controller === undefined || options.controller === null;
 
   // 文档态变更（命令/undo/探测回写）→ FSM documentChanged。
   useEffect(() => {
@@ -69,14 +78,21 @@ export function usePlayerPlayback(
   const lastSelectedRef = useRef<ClipId | null>(options.selectedClipId ?? null);
   useEffect(() => {
     const next = options.selectedClipId ?? null;
-    if (next !== lastSelectedRef.current) {
-      lastSelectedRef.current = next;
-      controller.selectClip(next);
-    }
+    if (next === lastSelectedRef.current) return;
+    lastSelectedRef.current = next;
+    // TC-PLY-002：刻度尺跨片段 seek 在点击处理中已先行经 seekGlobal 把 FSM
+    // 切到目标片段（携带精确 localMs 与 source 域 currentTime）；随后内核
+    // selectedClipId 回流若再 selectClip，会按 FR-09-4 把位置重置到片段起点。
+    // FSM 当前片段已是目标 id 时，这次回流是 seek 的回声，跳过重置。
+    if (controller.getSnapshot().state.clipId === next) return;
+    controller.selectClip(next);
   }, [controller, options.selectedClipId]);
 
-  // 卸载清理：停 rAF、移除 video 与全部监听。
-  useEffect(() => () => controller.dispose(), [controller]);
+  // 卸载清理：停 rAF、移除 video 与全部监听（仅清理本 hook 自建的控制器）。
+  useEffect(() => {
+    if (!ownsController) return undefined;
+    return () => controller.dispose();
+  }, [controller, ownsController]);
 
   return { controller, hostRef: controller.attachHost };
 }

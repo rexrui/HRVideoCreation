@@ -268,6 +268,35 @@ describe('PlaybackController 跨片段 seek 与选择', () => {
     expect(video.raw.currentTime).toBeCloseTo(3, 6);
   });
 
+  it('播放中跨片段 seek 不破坏：phase 保持 playing，metadata 后 seek+play，rAF 续推', () => {
+    const doc = makeProject([makeClip(C1, 0, 5000), makeClip(C2, 2000, 4000)]);
+    const { controller, raf, built } = setup({ doc, initialClipId: C1 });
+    const video = built[0]!;
+    vi.spyOn(video.raw, 'readyState', 'get').mockReturnValue(1);
+
+    controller.toggle(); // C1 播放
+    expect(controller.getSnapshot().state.phase).toBe('playing');
+    video.play.mockClear();
+
+    controller.seekGlobal(6000); // 跨片段 → C2、local 1000，播放态保留
+    expect(controller.getSnapshot().state).toMatchObject({
+      clipId: C2,
+      phase: 'playing',
+      localMs: 1000,
+    });
+
+    // 跨片段换源：metadata 就绪后写 (sourceStart 2000 + local 1000)/1000 = 3.0s 并恢复播放。
+    video.raw.dispatchEvent(new Event('loadedmetadata'));
+    expect(video.raw.currentTime).toBeCloseTo(3, 6);
+    expect(video.play).toHaveBeenCalledTimes(1);
+
+    // rAF 循环仍存活：source 秒域 3.2s → C2 local 1200ms。
+    video.raw.currentTime = 3.2;
+    raf.step();
+    expect(controller.getSnapshot().state.localMs).toBe(1200);
+    expect(controller.getSnapshot().state.phase).toBe('playing');
+  });
+
   it('selectClip 切片段回起点（FR-09-4），不自动播放', () => {
     const doc = makeProject([makeClip(C1, 0, 5000), makeClip(C2, 2000, 4000)]);
     const { controller, built } = setup({ doc, initialClipId: C1 });

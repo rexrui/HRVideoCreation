@@ -18,7 +18,7 @@
  * overlay 槽渲染进 PlayerStage `.edframe` 内 videoHost 之后；PR#34 的临时
  * panels/caption/CaptionOverlay 已删除，禁止第二处 studio-caption-overlay。
  */
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { JSX } from 'react';
 
 import { FX_STYLES } from '@hrvs/constants';
@@ -26,8 +26,13 @@ import { DomVideoElementFactory } from '@hrvs/media';
 import type { ObjectUrlRegistry } from '@hrvs/media';
 import type { Clip, ClipId, KernelInstance, RatioId } from '@hrvs/core';
 
+import { useToast } from '../../components/ui/Toast';
 import { KernelCaptionOverlay } from '../overlay';
-import { Player } from '../player';
+import {
+  AI_CLIP_UNAVAILABLE_TOAST,
+  PlaybackController,
+  Player,
+} from '../player';
 import type { PlaybackVideoElement, PlaybackVideoFactory } from '../player';
 import {
   useKernelDocumentSelector,
@@ -37,17 +42,58 @@ import {
 /** 无状态 video 元素工厂（每次 create 新建元素；工厂自身无可变状态）。 */
 const domVideoElements = new DomVideoElementFactory();
 
+/**
+ * TC-PLY-002：shell 组合根持有全应用唯一 PlaybackController，EditorShell 把
+ * 同一实例分别注入 Player（controller）与 TimelineKernel（playback seam）。
+ * 此前控制器在 Player/usePlayerPlayback 内部自建，TimelineKernel 缺省 playback
+ * 只写 kernel.setPlayhead 镜像，刻度尺 seek 不驱动真实 video.currentTime。
+ * FSM 单源、FSM→kernelSink 单向镜像方向不变；本 hook 不写任何播放态。
+ */
+export function useStudioPlayback(
+  kernel: KernelInstance,
+  urlRegistry: ObjectUrlRegistry,
+): PlaybackController {
+  const toast = useToast();
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
+  const controllerRef = useRef<PlaybackController | null>(null);
+  if (controllerRef.current === null) {
+    const videoFactory: PlaybackVideoFactory = {
+      create: () =>
+        domVideoElements.create() as unknown as PlaybackVideoElement,
+    };
+    controllerRef.current = new PlaybackController({
+      getDocument: () => kernel.getDocument(),
+      videoFactory,
+      resolveSource: (clip) =>
+        clip.mediaId === null
+          ? null
+          : (urlRegistry.getUrl(clip.mediaId) ?? null),
+      initialClipId: kernel.getSession().selectedClipId,
+      kernelSink: kernel,
+      onUnavailableClip: () =>
+        toastRef.current.warning(AI_CLIP_UNAVAILABLE_TOAST),
+    });
+  }
+  // 真实卸载时释放唯一 video/rAF（StrictMode 重挂由 attachHost 幂等重建）。
+  useEffect(() => () => controllerRef.current?.dispose(), []);
+  return controllerRef.current;
+}
+
 export interface PlayerKernelHostProps {
   readonly kernel: KernelInstance;
   readonly urlRegistry: ObjectUrlRegistry;
   /** 空态/舞台导入按钮复用壳的隐藏文件选择器。 */
   readonly onRequestImport: () => void;
+  /** TC-PLY-002：组合根共享控制器；由 EditorShell 经 useStudioPlayback 注入。 */
+  readonly controller?: PlaybackController | null | undefined;
 }
 
 export function PlayerKernelHost({
   kernel,
   urlRegistry,
   onRequestImport,
+  controller = null,
 }: PlayerKernelHostProps): JSX.Element {
   // doc 引用由内核保证无变更即稳定；selector 原样返回 doc 走 Object.is 快照。
   const doc = useKernelDocumentSelector(kernel, (project) => project);
@@ -109,6 +155,7 @@ export function PlayerKernelHost({
       onSelectClip={handleSelectClip}
       kernelSink={kernel}
       overlay={captionOverlay}
+      controller={controller}
     />
   );
 }
