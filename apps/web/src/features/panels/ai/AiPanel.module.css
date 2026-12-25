@@ -1,0 +1,78 @@
+/* DEV3-04 AI 素材面板（FR-12；Q1-03 AI-01～04）。
+   结构对齐原型 Studio 版 #edoptions i===3：描述 label + textarea +
+   主按钮 + 「未接入生成模型」说明；无模型调用/无网络状态。 */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 14px;
+  overflow-y: auto;
+  background: var(--ed-bg);
+  color: var(--ed-text);
+}
+
+.title {
+  flex: none;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ed-text-strong);
+}
+
+.fieldLabel {
+  flex: none;
+  font-size: 12px;
+  color: var(--ed-muted);
+}
+
+.promptInput {
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 96px;
+  padding: 9px 10px;
+  resize: vertical;
+  border: 1px solid var(--ed-input-border);
+  border-radius: 8px;
+  background: var(--ed-input);
+  color: var(--ed-text-strong);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.promptInput::placeholder {
+  color: var(--ed-faint);
+}
+
+.promptInput:focus-visible {
+  outline: var(--ed-focus);
+  outline-offset: 1px;
+}
+
+/* AI-04 未接入标识（常驻可见；amber 提示但不使用 warning 按钮语义）。 */
+.badge {
+  display: inline-flex;
+  align-self: flex-start;
+  flex: none;
+  padding: 4px 9px;
+  border: 1px solid var(--ed-warning);
+  border-radius: 999px;
+  color: var(--ed-warning);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.note {
+  flex: none;
+  margin: 0;
+  color: var(--ed-faint);
+  font-size: 11px;
+  line-height: 1.7;
+}
