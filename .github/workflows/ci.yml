@@ -174,11 +174,13 @@ jobs:
           - name: chrome
             os: ubuntu-latest
             project: chrome
-            grepArgs: '--grep @p0'
+            # DEV5-02：必须用 = 形式——Windows PowerShell 下 `--grep @p0`
+            # 会被参数拆分吞掉 @p0（'argument missing'），= 形式两端等价。
+            grepArgs: '--grep=@p0'
           - name: msedge
             os: windows-latest
             project: msedge
-            grepArgs: '--grep @p0'
+            grepArgs: '--grep=@p0'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
