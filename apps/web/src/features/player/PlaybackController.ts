@@ -625,6 +625,13 @@ export class PlaybackController {
     const video = this.video;
     if (video !== null) {
       video.setAttribute('data-play-state', this.snapshot.playState);
+      // PLY-04 建议属性：当前加载片段身份（只读投影，不承载业务行为）。
+      const activeClipId = this.snapshot.state.clipId;
+      if (activeClipId === null) {
+        video.removeAttribute('data-active-clip-id');
+      } else {
+        video.setAttribute('data-active-clip-id', activeClipId);
+      }
     }
     if (!unchanged) {
       for (const listener of this.listeners) listener();
