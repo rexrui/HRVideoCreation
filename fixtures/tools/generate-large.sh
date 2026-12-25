@@ -38,7 +38,7 @@ gen_large_1gb() {  # F-H：NFR-PERF-1 单文件导入 ≤300ms（≥1GB，短时
     -filter_complex "[0:v][2:v]blend=all_mode=overlay[bg];[bg]noise=alls=14:allf=t[v]" \
     -map "[v]" -map 1:a \
     -c:v libx264 -preset ultrafast -b:v 110M -minrate 110M -maxrate 110M -bufsize 220M \
-    -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart -t 90 "$out"
+    -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart -t 90 -f mp4 "$out"
   local bytes; bytes=$(wc -c <"$out" | tr -d ' ')
   if (( bytes < 1073741824 )); then
     echo "✕ 体积 $bytes < 1GB，提高 -b:v 后重生成"; exit 1
@@ -53,7 +53,7 @@ gen_long_30min() {  # F-I：NFR-PERF-2/4 30 分钟工程与长会话内存（180
     -f lavfi -i "sine=frequency=440:duration=1800:sample_rate=48000" \
     -map 0:v -map 1:a \
     -c:v libx264 -preset ultrafast -b:v 2500k -maxrate 2500k -bufsize 5000k \
-    -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart -t 1800 "$out"
+    -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart -t 1800 -f mp4 "$out"
 }
 
 finish_report() {
