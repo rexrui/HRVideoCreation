@@ -14,6 +14,8 @@ export * from './warnings';
 
 // 命令
 export * from './command/commands';
+export * from './command/structural';
+export * from './command/settings';
 export * from './command/history';
 export * from './command/composite';
 export * from './command/editSession';
