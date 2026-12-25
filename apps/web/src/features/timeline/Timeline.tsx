@@ -67,6 +67,14 @@ export interface TimelineViewProps extends TimelineCommandSeams {
   readonly onRequestImport?: (() => void) | undefined;
   /** 空配乐/字幕轨按钮切到对应 Tab（FR-02-4/FR-08-9）。 */
   readonly onOpenTab?: ((tab: TimelineOpenTab) => void) | undefined;
+  /** DEV2-02 刻度尺点击 seek（全局整数毫秒；工厂接 PlaybackState/内核）。 */
+  readonly onSeek?: ((globalMs: number) => void) | undefined;
+  /** DEV2-02 片段落点排序（clipId + 目标下标，一条 reorderClips）。 */
+  readonly onReorder?: ((clipId: ClipId, toIndex: number) => void) | undefined;
+  /** FR-08-6① 系统文件拖入视频轨。 */
+  readonly onDropFiles?: ((files: readonly File[]) => void) | undefined;
+  /** FR-08-6③ 素材池卡片拖入视频轨（materialId）。 */
+  readonly onDropMaterial?: ((materialId: string) => void) | undefined;
 }
 
 export function TimelineView({
@@ -90,6 +98,10 @@ export function TimelineView({
   onMoveNext,
   onRequestImport,
   onOpenTab,
+  onSeek,
+  onReorder,
+  onDropFiles,
+  onDropMaterial,
 }: TimelineViewProps): JSX.Element {
   const { containerRef, viewport } = useTimelineViewport();
 
@@ -104,6 +116,12 @@ export function TimelineView({
   const canDelete = selectCanDelete(doc, selectedClipId);
   const moveBounds = selectMoveBounds(doc, selectedClipId);
   const canSplit = selectedClipId !== null && canDelete;
+
+  // FR-08-5：空工程点击刻度尺无效（无片段/无全局时间可定位）。
+  const handleRulerSeek =
+    onSeek === undefined || doc.clips.length === 0
+      ? undefined
+      : (globalMs: number): void => onSeek(globalMs);
 
   return (
     <section className={styles.timeline} data-testid="studio-timeline">
@@ -142,7 +160,7 @@ export function TimelineView({
             className={styles.main}
             style={{ width: `${contentWidthMs * scale}px` }}
           >
-            <RulerLayer ticks={ticks} zoom={zoom} />
+            <RulerLayer ticks={ticks} zoom={zoom} onSeekMs={handleRulerSeek} />
 
             <VideoTrack
               doc={doc}
@@ -154,6 +172,9 @@ export function TimelineView({
               onSelectClip={onSelectClip}
               onRequestImport={onRequestImport}
               dropActive={videoDropActive}
+              onReorder={onReorder}
+              onDropFiles={onDropFiles}
+              onDropMaterial={onDropMaterial}
             />
             <MusicTrack
               doc={doc}

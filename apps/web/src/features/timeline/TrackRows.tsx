@@ -6,12 +6,19 @@
  * - 配乐/字幕轨：P1 仅状态展示与跳转，不可直接编辑；空态按钮切对应 Tab，
  *   有内容时渲染 studio-track-summary，宽度 = 总时长 × pxPerMs（TL-17）。
  */
-import type { JSX } from 'react';
+import { useRef, useState } from 'react';
+import type { DragEvent, JSX } from 'react';
 
 import { pxPerMs, totalMs } from '@hrvs/core';
 import type { ClipId, ProbeState, Project } from '@hrvs/core';
 
 import { ClipLayer } from './ClipLayer';
+import {
+  STUDIO_CLIP_MIME,
+  STUDIO_MATERIAL_MIME,
+  classifyTrackDrop,
+  resolveInsertIndexByX,
+} from './dndModel';
 import type { TimelineLabelDictionary } from './labels';
 import { IDENTITY_TIMELINE_LABELS } from './labels';
 import type { TimelineOpenTab } from './types';
@@ -26,8 +33,14 @@ export interface VideoTrackProps {
   readonly probeStateByClip?: ReadonlyMap<ClipId, ProbeState> | undefined;
   readonly onSelectClip?: ((clipId: ClipId) => void) | undefined;
   readonly onRequestImport?: (() => void) | undefined;
-  /** DEV2-02 dragover 高亮投影；true 时挂 data-drop-active="true"。 */
+  /** DEV2-02 外部 dragover 高亮投影（DEV4 素材卡宿主）；与内部原生拖入态取或。 */
   readonly dropActive?: boolean | undefined;
+  /** dnd-kit 落点排序（与 ClipLayer.onReorder 同一命令入口）。 */
+  readonly onReorder?: ((clipId: ClipId, toIndex: number) => void) | undefined;
+  /** FR-08-6 ①系统文件拖入 → FR-03 导入（DEV5-04/DEV4 装配）。 */
+  readonly onDropFiles?: ((files: readonly File[]) => void) | undefined;
+  /** FR-08-6 ③素材池卡片拖入：载荷为 materialId。 */
+  readonly onDropMaterial?: ((materialId: string) => void) | undefined;
 }
 
 export function VideoTrack({
@@ -40,12 +53,107 @@ export function VideoTrack({
   onSelectClip,
   onRequestImport,
   dropActive = false,
+  onReorder,
+  onDropFiles,
+  onDropMaterial,
 }: VideoTrackProps): JSX.Element {
+  // 原生 HTML5 拖入（系统文件/素材卡/合成 clip MIME）的内部高亮态。
+  const [nativeDropActive, setNativeDropActive] = useState(false);
+  // dragenter/dragleave 在子节点间冒泡会抖动，用深度计数收敛高亮。
+  const dragDepthRef = useRef(0);
+
+  const classifyEvent = (event: DragEvent<HTMLDivElement>) =>
+    classifyTrackDrop(
+      Array.from(event.dataTransfer.types),
+      event.dataTransfer.files?.length ?? 0,
+    );
+
+  const resetNativeDrop = (): void => {
+    dragDepthRef.current = 0;
+    setNativeDropActive(false);
+  };
+
+  const handleDragEnter = (event: DragEvent<HTMLDivElement>): void => {
+    if (classifyEvent(event) === null) {
+      return;
+    }
+    event.preventDefault();
+    dragDepthRef.current += 1;
+    setNativeDropActive(true);
+  };
+
+  const handleDragOver = (event: DragEvent<HTMLDivElement>): void => {
+    const kind = classifyEvent(event);
+    if (kind === null) {
+      return;
+    }
+    // 必须 preventDefault 才允许 drop；copy 光标对应追加/导入语义。
+    event.preventDefault();
+    event.dataTransfer.dropEffect = kind === 'clip' ? 'move' : 'copy';
+  };
+
+  const handleDragLeave = (event: DragEvent<HTMLDivElement>): void => {
+    if (classifyEvent(event) === null) {
+      return;
+    }
+    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+    if (dragDepthRef.current === 0) {
+      setNativeDropActive(false);
+    }
+  };
+
+  const handleDrop = (event: DragEvent<HTMLDivElement>): void => {
+    const kind = classifyEvent(event);
+    if (kind === null) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    resetNativeDrop();
+
+    if (kind === 'file') {
+      onDropFiles?.(Array.from(event.dataTransfer.files));
+      return;
+    }
+    if (kind === 'material') {
+      const materialId = event.dataTransfer.getData(STUDIO_MATERIAL_MIME);
+      if (materialId !== '') {
+        onDropMaterial?.(materialId);
+      }
+      return;
+    }
+    // application/x-studio-clip：按落点横坐标解析目标下标后走同一条 reorder。
+    const rawClipId = event.dataTransfer.getData(STUDIO_CLIP_MIME);
+    if (rawClipId === '') {
+      return;
+    }
+    const clipId = rawClipId as ClipId;
+    const clipNodes = Array.from(
+      event.currentTarget.querySelectorAll<HTMLElement>(
+        '[data-testid="studio-clip"]',
+      ),
+    );
+    const toIndex = resolveInsertIndexByX(
+      clipNodes.map((node) => {
+        const rect = node.getBoundingClientRect();
+        return { left: rect.left, width: rect.width };
+      }),
+      event.clientX,
+    );
+    onReorder?.(clipId, toIndex);
+  };
+
+  const active = dropActive || nativeDropActive;
+
   return (
     <div
       className={styles.videoTrack}
       data-testid="studio-video-track"
-      {...(dropActive ? { 'data-drop-active': 'true' } : {})}
+      {...(active ? { 'data-drop-active': 'true' } : {})}
+      onDragEnter={handleDragEnter}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
     >
       {doc.clips.length === 0 ? (
         <button
@@ -65,6 +173,7 @@ export function VideoTrack({
           selectedClipId={selectedClipId}
           probeStateByClip={probeStateByClip}
           onSelectClip={onSelectClip}
+          onReorder={onReorder}
         />
       )}
     </div>

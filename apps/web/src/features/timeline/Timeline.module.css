@@ -337,3 +337,49 @@
     padding-left: 4px;
   }
 }
+
+/* ── DEV2-02：刻度尺可点 seek / 拖拽态 / 插入指示线 / 分割面板 ─────────── */
+
+.rulerSeekable {
+  cursor: pointer;
+}
+
+.rulerSeekable:hover {
+  background: rgba(66, 98, 245, 0.08);
+}
+
+/* 拖拽中的被拖片段：抬层 + 轻透明；DOM 节点本身不重建（R-P1-008）。 */
+.clipDragging {
+  z-index: 4;
+  opacity: 0.88;
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px var(--ed-blue-border-hover);
+}
+
+/* 独立插入指示线（TSR-5 §3.1 studio-drop-indicator）：位置由模型偏移内联。 */
+.dropIndicator {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  z-index: 3;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--ed-blue-hover);
+  box-shadow: 0 0 6px rgba(85, 115, 255, 0.8);
+  pointer-events: none;
+}
+
+.cutPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+
+.editHint {
+  margin: 0;
+  color: #858c98;
+  font-size: 12px;
+  line-height: 18px;
+}

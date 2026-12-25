@@ -1,25 +1,35 @@
 /**
- * 刻度尺层（DEV2-01；Q1-03 TL-05/TL-06；ADR-0004 §2.3）。
+ * 刻度尺层（DEV2-01；DEV2-02 点击 seek；Q1-03 TL-05/TL-06；FR-08-2/FR-08-5；ADR-0004 §2.3）。
  *
  * 刻度集合由 core selectVisibleTicks 按视窗 + overscan 生成（三档密度、
  * ≤3000 硬上限），本组件只做投影：位置 = startMs × pxPerMs(zoom)。
  * 刻度间次级短线由 CSS 渐变绘制（--tick-minor-px 驱动），不进 DOM。
- * 点击/拖动 seek 属 DEV2-02（FR-08-5），本任务不挂事件。
+ *
+ * DEV2-02：点击横坐标经 rulerClientXToMs 换算为全局整数毫秒后交 onSeekMs；
+ * 空工程/无回调时不挂点击行为（FR-08-5「空工程点击无效」由宿主守卫）。
  */
-import type { CSSProperties, JSX } from 'react';
+import type { CSSProperties, JSX, MouseEvent } from 'react';
+
 import { pxPerMs, tickSpacingMs } from '@hrvs/core';
 import type { Tick } from '@hrvs/core';
 
 import { cx } from '../../lib/cx';
+import { rulerClientXToMs } from './dndModel';
 import { formatRulerLabel } from './timeFormat';
 import styles from './Timeline.module.css';
 
 export interface RulerLayerProps {
   readonly ticks: readonly Tick[];
   readonly zoom: number;
+  /** 点击刻度尺回调，参数为换算后的全局整数毫秒；缺省 = 纯展示。 */
+  readonly onSeekMs?: ((globalMs: number) => void) | undefined;
 }
 
-export function RulerLayer({ ticks, zoom }: RulerLayerProps): JSX.Element {
+export function RulerLayer({
+  ticks,
+  zoom,
+  onSeekMs,
+}: RulerLayerProps): JSX.Element {
   const scale = pxPerMs(zoom);
   // 相邻主密度刻度之间的 CSS 次级细线（5 等分），纯装饰不产生 testid 节点。
   const minorStepPx = (tickSpacingMs(zoom) * scale) / 5;
@@ -27,12 +37,25 @@ export function RulerLayer({ ticks, zoom }: RulerLayerProps): JSX.Element {
     '--tick-minor-px': `${minorStepPx}px`,
   } as CSSProperties;
 
+  const handleClick = (event: MouseEvent<HTMLDivElement>): void => {
+    if (onSeekMs === undefined) {
+      return;
+    }
+    const rect = event.currentTarget.getBoundingClientRect();
+    const globalMs = rulerClientXToMs(event.clientX, rect.left, scale);
+    onSeekMs(globalMs);
+  };
+
   return (
     <div
-      className={styles.ruler}
+      className={cx(
+        styles.ruler,
+        onSeekMs !== undefined && styles.rulerSeekable,
+      )}
       data-testid="studio-ruler"
       style={rulerStyle}
       aria-label="时间刻度尺"
+      onClick={handleClick}
     >
       {ticks.map((tick) => (
         <span
