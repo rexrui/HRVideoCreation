@@ -1,4 +1,4 @@
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 
 import { Button } from '../../components/ui/Button';
 import { Tooltip } from '../../components/ui/Tooltip';
@@ -13,6 +13,8 @@ export interface TopBarProps {
   onBatch: () => void;
   onSave: () => void;
   onExport: () => void;
+  /** 保存状态指示槽（SaveStatusPill 四态；DEV5-04 持久化接线）。 */
+  statusSlot?: ReactNode;
 }
 
 /**
@@ -27,6 +29,7 @@ export function TopBar({
   onBatch,
   onSave,
   onExport,
+  statusSlot = null,
 }: TopBarProps): JSX.Element {
   return (
     <header className={styles.topbar} data-testid="studio-topbar">
@@ -53,6 +56,7 @@ export function TopBar({
       </span>
 
       <div className={styles.actions}>
+        {statusSlot}
         <Button
           variant="secondary"
           data-testid="studio-batch-button"

@@ -10,6 +10,11 @@ import { useServices } from '../../servicesContext';
 import { ClipInspector } from '../inspector';
 import { LibraryPanel } from '../library';
 import {
+  SaveStatusPill,
+  StorageBanner,
+  usePersistenceOptional,
+} from '../persistence';
+import {
   createTimelineLabels,
   TimelineKernel,
   useKernelDocumentSelector,
@@ -63,6 +68,8 @@ export function EditorShell({
   const services = servicesProp ?? contextServices;
   const { kernel } = services;
   const toast = useToast();
+  // 真实 App 树在 PersistenceProvider 内；隔离挂载（壳测试/harness）为 null，走本地兜底。
+  const persistence = usePersistenceOptional();
 
   const [activeTab, setActiveTab] = useState<ShellTabId>(initialTab);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -161,14 +168,19 @@ export function EditorShell({
   );
 
   const handleSave = useCallback((): void => {
-    // FR-01-6：空工程保存阻止并给出明确提示（原型 alert → P1 Toast，D-1）。
+    // DEV5-04 最终装配：PersistenceProvider 内走真实命令——显式 flush 当前槽 +
+    // saveSnapshot（新 uuid/LRU-20），空工程由 saveCurrentProject 拦截并 Toast。
+    if (persistence !== null) {
+      void persistence.save();
+      return;
+    }
+    // 隔离挂载（无 Provider 的壳测试）：保留 FR-01-6 本地拦截与占位反馈。
     if (clipCount <= 0) {
       toast.warning('请先添加视频');
       return;
     }
-    // TODO(DEV4-03)：saveSnapshot 经 ProjectStoragePort 落 IndexedDB。
     toast.info('保存作品将在 DEV4-03（IndexedDB 持久化）接入。');
-  }, [clipCount, toast]);
+  }, [clipCount, toast, persistence]);
 
   const handleBatch = useCallback((): void => {
     if (clipCount <= 0) {
@@ -180,10 +192,14 @@ export function EditorShell({
   }, [clipCount, toast]);
 
   const handleExport = useCallback((): void => {
-    // FR-01-6：空工程允许导出空方案（clips=[]），与原型一致；
-    // 真实 JSON 导出由 DEV4-03 经 @hrvs/io + DEV1-04 DTO 完成。
+    // DEV5-04 最终装配：真实导出 toExportProjectDTO 纯参数 JSON + 短租约下载 URL；
+    // 空工程允许导出 clips=[] 空方案（exportProject 内部不拦截）。
+    if (persistence !== null) {
+      void persistence.exportJson();
+      return;
+    }
     toast.info('导出编辑方案将在 DEV4-03 接入；空工程导出空方案的口径已保留。');
-  }, [toast]);
+  }, [toast, persistence]);
 
   const handleSplit = useCallback((): void => {
     const result = services.splitAtPlayhead();
@@ -215,6 +231,7 @@ export function EditorShell({
 
   return (
     <div className={shellStyles.shell} data-testid="studio-editor">
+      {persistence !== null ? <StorageBanner /> : null}
       <TopBar
         projectName={projectName}
         merchantName={services.merchant.getMerchant().name}
@@ -223,6 +240,7 @@ export function EditorShell({
         onBatch={handleBatch}
         onSave={handleSave}
         onExport={handleExport}
+        statusSlot={persistence !== null ? <SaveStatusPill /> : null}
       />
 
       <div className={shellStyles.work}>

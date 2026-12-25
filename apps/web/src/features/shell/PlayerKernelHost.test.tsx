@@ -1,8 +1,8 @@
 import { act, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { createAddClipsCommand } from '@hrvs/core';
-import type { Clip, ClipId, MediaId } from '@hrvs/core';
+import { createAddClipsCommand, planCaptionStyleCommands } from '@hrvs/core';
+import type { Clip, ClipId, MediaId, Project } from '@hrvs/core';
 import { ObjectUrlRegistry } from '@hrvs/media';
 
 import { ToastProvider } from '../../components/ui/Toast';
@@ -88,5 +88,56 @@ describe('PlayerKernelHost（DEV5-04 → DEV3-01 Player 装配）', () => {
     const video = document.querySelector('[data-testid="studio-player-video"]');
     expect(video).not.toBeNull();
     expect((video as HTMLVideoElement).src).toContain('blob:mock-player');
+  });
+
+  it('G1 门①：唯一 studio-caption-overlay 由 features/overlay 挂入画框；空文本移除、设样式后出现', () => {
+    const registry = fakeRegistry();
+    const services = createDefaultServices({
+      attachDebugSurface: false,
+      registry,
+    });
+    act(() => {
+      const result = createAddClipsCommand([videoClip()]);
+      if (!result.ok) throw new Error(result.reason);
+      services.kernel.dispatch(result.command);
+      registry.retain(MEDIA_ID, new File(['x'], 'ready.webm'));
+    });
+
+    render(
+      <ToastProvider>
+        <PlayerKernelHost
+          kernel={services.kernel}
+          urlRegistry={registry}
+          onRequestImport={() => undefined}
+        />
+      </ToastProvider>,
+    );
+
+    // 空字幕：正式件返回 null，全树零 overlay（不是隐藏）。
+    expect(screen.queryAllByTestId('studio-caption-overlay')).toHaveLength(0);
+
+    act(() => {
+      // 与 CaptionPanel 相同的提交路径：EditSession 物化 setCaptionText。
+      const session = services.kernel.beginEdit('setCaptionText');
+      services.kernel.changeEdit(session, '夏季大促');
+      services.kernel.commitEdit(session);
+      // 直接派发花字样式命令（fx-neon-outline = 冻结 fx3）。
+      const styleCommands = planCaptionStyleCommands(
+        services.kernel.getDocument(),
+        'fx-neon-outline' as NonNullable<Project['caption']['styleId']>,
+      );
+      for (const command of styleCommands) services.kernel.dispatch(command);
+    });
+
+    // 全 App 唯一挂载点：count=1，且位于播放器画框 .edframe 内。
+    const overlays = screen.getAllByTestId('studio-caption-overlay');
+    expect(overlays).toHaveLength(1);
+    const overlay = overlays[0] as HTMLElement;
+    expect(overlay).toHaveTextContent('夏季大促');
+    expect(overlay).toHaveAttribute('data-style-id', 'fx-neon-outline');
+    expect(overlay.className.split(/\s+/)).toContain('fx3');
+    expect(
+      overlay.closest('[data-testid="studio-player-frame"]'),
+    ).not.toBeNull();
   });
 });

@@ -11,7 +11,7 @@
  * - 空工程：studio-player-empty 根内保留 M0 冻结别名 editor-empty-state
  *   （同一空态区域始终同时存在，非二选一节点；见 PR 描述 G1 裁决点）。
  */
-import type { CSSProperties, JSX, RefObject } from 'react';
+import type { CSSProperties, JSX, ReactNode, RefObject } from 'react';
 
 import type { Clip, RatioId } from '@hrvs/core';
 
@@ -32,6 +32,11 @@ export interface PlayerStageProps {
   readonly hostRef: (host: HTMLElement | null) => void;
   readonly onStageClick: () => void;
   readonly onRequestImport: () => void;
+  /**
+   * 花字叠加层（DEV5-04 G1 门①）：唯一正式件 features/overlay 由 PlayerKernelHost
+   * 构造并经 Player 透传，渲染在 .edframe 内 videoHost 之后（absolute 定位相对画框）。
+   */
+  readonly overlay?: ReactNode;
 }
 
 function ClipPlaceholder({ clip }: { readonly clip: Clip }): JSX.Element {
@@ -60,6 +65,7 @@ export function PlayerStage({
   hostRef,
   onStageClick,
   onRequestImport,
+  overlay = null,
 }: PlayerStageProps): JSX.Element {
   const unavailable = usePlayerSelector(controller, (s) => s.unavailable);
   const videoWidth = usePlayerSelector(controller, (s) => s.videoWidth);
@@ -102,6 +108,8 @@ export function PlayerStage({
             {unavailable && clip !== null ? (
               <ClipPlaceholder clip={clip} />
             ) : null}
+            {/* G1 门①：全 App 唯一 studio-caption-overlay 挂载点（features/overlay 正式件）。 */}
+            {overlay}
           </div>
         ) : (
           <div className={styles.empty} data-testid="studio-player-empty">

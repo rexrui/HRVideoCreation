@@ -12,7 +12,9 @@ import type { KernelInstance, Project, ProjectId } from '@hrvs/core';
 
 import { CaptionPanel } from './CaptionPanel';
 import type { FxStyleView } from './CaptionPanel';
-import { CaptionOverlay, KernelCaptionOverlay } from './CaptionOverlay';
+// G1 P1 门①：临时 panels/caption/CaptionOverlay 已删除，预览叠加层唯一正式件
+// 为 features/overlay（PR#41）；本测试的配对挂载改用正式件。
+import { KernelCaptionOverlay } from '../../overlay';
 
 const FX_IDS = [
   'fx-explosive-pop',
@@ -217,32 +219,5 @@ describe('CaptionPanel 样式选择与空文本默认（CAP-04，FR-11-4，TC-AU
   });
 });
 
-describe('CaptionOverlay 纯组件（PLY-07，TC-AUD-011/013）', () => {
-  it('空文本不挂载节点；非空无样式时渲染文本但不挂 data-style-id/fx 类', () => {
-    const { rerender, container } = render(
-      <CaptionOverlay text="" styleId={null} />,
-    );
-    expect(
-      screen.queryByTestId('studio-caption-overlay'),
-    ).not.toBeInTheDocument();
-
-    rerender(<CaptionOverlay text="夏季大促" styleId={null} />);
-    const overlay = screen.getByTestId('studio-caption-overlay');
-    expect(overlay).toHaveTextContent('夏季大促');
-    expect(overlay.hasAttribute('data-style-id')).toBe(false);
-    expect(container.querySelector('.fx0')).toBeNull();
-  });
-
-  it('有样式时挂 data-style-id 与对应 fx 类', () => {
-    render(
-      <CaptionOverlay
-        text="夏季大促"
-        styleId="fx-neon-trend"
-        fxClassName="fx14"
-      />,
-    );
-    const overlay = screen.getByTestId('studio-caption-overlay');
-    expect(overlay).toHaveAttribute('data-style-id', 'fx-neon-trend');
-    expect(overlay.className.split(/\s+/)).toContain('fx14');
-  });
-});
+// 注：CaptionOverlay 纯组件（空文本移除/data-style-id/fx 类/缩放）的断言统一在
+// features/overlay/CaptionOverlay.test.tsx（PR#41 正式件），此处不再重复。

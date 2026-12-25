@@ -13,9 +13,12 @@
  *   ./bootstrap/studioRuntime 装配；@hrvs/media 的 LocalFileMediaProvider
  *   门面类（ADR-0011 §3.2/契约 §9.2）仍缺，MediaProvider 端口保持 null；
  * - audio：WebAudioPreview 经 AudioPreviewPort 装配（AudioContext 懒创建）；
- * - storage：仍为 null，DEV4-03 落地后在此替换为 IdbProjectStorage；
+ * - storage：默认 IdbProjectStorage（#42）；生产启动经 {@link bootDefaultServices}
+ *   先 restoreOnBoot 恢复 __current__/重建 Blob URL，IDB 不可用时换
+ *   InMemoryProjectStorage 并由 App 挂 StorageBanner；
  * - merchant/navigation/ai/render：DEV5-03 四实现保持不变。
  */
+import { createEditorKernel } from '@hrvs/core';
 import type {
   AiGenerationPort,
   AudioPreviewPort,
@@ -27,8 +30,16 @@ import type {
   ProjectStoragePort,
   RenderPort,
 } from '@hrvs/core';
-import type { ObjectUrlRegistry } from '@hrvs/media';
+import { ObjectUrlRegistry } from '@hrvs/media';
+import { IdbProjectStorage, InMemoryProjectStorage } from '@hrvs/storage';
 import type { LibraryImportController } from './features/library';
+import {
+  CORRUPT_CURRENT_BANNER,
+  MEMORY_DEGRADED_BANNER,
+} from './features/persistence';
+import type { StorageBannerModel } from './features/persistence';
+import { restoreOnBoot } from './features/persistence/restore';
+import type { BootRestore } from './features/persistence/restore';
 
 import {
   ConstantMerchantContext,
@@ -36,7 +47,11 @@ import {
   LocalAiGeneration,
   UnsupportedRenderService,
 } from './bootstrap/localPorts';
-import { createStudioRuntime } from './bootstrap/studioRuntime';
+import {
+  createCryptoIdGenerator,
+  createDefaultProject,
+  createStudioRuntime,
+} from './bootstrap/studioRuntime';
 import type { StudioRuntimeOptions } from './bootstrap/studioRuntime';
 import type { StudioCommandResult } from './bootstrap/studioCommands';
 
@@ -67,8 +82,8 @@ export interface AppServices {
   ai: AiGenerationPort;
   /** 渲染端口（P1 UnsupportedRenderService，显式 unsupported）。 */
   render: RenderPort;
-  /** ProjectStoragePort：DEV4-03 装配 @hrvs/storage 的 IdbProjectStorage。 */
-  storage: ProjectStoragePort | null;
+  /** ProjectStoragePort：生产 IdbProjectStorage（启动降级时为 InMemoryProjectStorage）。 */
+  storage: ProjectStoragePort;
   /**
    * MediaProvider 门面：@hrvs/media LocalFileMediaProvider 缺口期保持 null；
    * 导入/素材卡片当前由 {@link AppServices.library} facade 与
@@ -108,7 +123,7 @@ export function createDefaultServices(
     navigation: new DisabledWorkbenchNavigation(),
     ai: new LocalAiGeneration(),
     render: new UnsupportedRenderService(),
-    storage: null,
+    storage: runtime.storage,
     media: null,
     audio: runtime.audio,
     urlRegistry: runtime.registry,
@@ -128,4 +143,70 @@ export function createDefaultServices(
     moveSelected: (delta) => runtime.commands.moveSelected(delta),
     dispose: () => runtime.dispose(),
   };
+}
+
+/** 存储实现健康面的结构化最小面（Idb/InMemory 均提供；fake 可缺省）。 */
+type AvailabilityStorage = ProjectStoragePort & {
+  getAvailability?: () => 'unknown' | 'available' | 'unavailable';
+};
+
+export interface BootDefaultServicesResult {
+  /** 已完成启动恢复/Blob URL 重建的应用服务（直接交给 <App services>）。 */
+  readonly services: AppServices;
+  /** 启动期横幅模型（内存降级/损坏隔离）；无则 null，由 PersistenceProvider 挂载。 */
+  readonly initialBanner: StorageBannerModel | null;
+  readonly restored: BootRestore;
+  /** true=IDB 不可用，已切换 InMemoryProjectStorage（刷新丢失模式）。 */
+  readonly memoryDegraded: boolean;
+}
+
+/**
+ * 生产启动唯一异步装配入口（main.tsx）：先恢复后建内核——
+ * 1. 打开/探测 IdbProjectStorage 并 restoreOnBoot（startup 对账 + __current__ +
+ *    §11.8 双源对账）；IDB 无 factory/打开被拒（availability=unavailable）→
+ *    换 InMemoryProjectStorage 并给 unavailable 横幅；
+ * 2. 恢复出的 Blob 经 ObjectUrlRegistry.retain(mediaId, blob) 重建 ObjectURL；
+ * 3. 以恢复文档建内核，信封 media[] 描述符经 descriptor-updated 灌回内核媒体表
+ *    （再保存信封/导出 DTO 需要 MediaRef；缺失资产无 Blob，播放器走占位）；
+ * 4. 复用 {@link createDefaultServices} 唯一同步装配（注入 kernel/registry/storage，
+ *    不产生第二实例/第二 timer）。
+ * 任何存储异常都已在 restoreOnBoot 内收敛为 empty/failure，不阻断应用启动。
+ */
+export async function bootDefaultServices(
+  options: StudioRuntimeOptions = {},
+): Promise<BootDefaultServicesResult> {
+  const idb: AvailabilityStorage = options.storage ?? new IdbProjectStorage();
+  const restored = await restoreOnBoot(idb);
+  const memoryDegraded = idb.getAvailability?.() === 'unavailable';
+  const storage: ProjectStoragePort = memoryDegraded
+    ? new InMemoryProjectStorage()
+    : idb;
+
+  const registry = options.registry ?? new ObjectUrlRegistry();
+  for (const [mediaId, blob] of restored.blobs) {
+    registry.retain(mediaId, blob);
+  }
+
+  const ids = options.ids ?? createCryptoIdGenerator();
+  const kernel =
+    options.kernel ??
+    createEditorKernel({ doc: restored.project ?? createDefaultProject(ids) });
+  for (const media of restored.envelope?.media ?? []) {
+    kernel.dispatchTransient({ type: 'descriptor-updated', media });
+  }
+
+  const services = createDefaultServices({
+    ...options,
+    kernel,
+    registry,
+    storage,
+  });
+
+  const initialBanner: StorageBannerModel | null = memoryDegraded
+    ? MEMORY_DEGRADED_BANNER
+    : restored.kind === 'failure'
+      ? CORRUPT_CURRENT_BANNER
+      : null;
+
+  return { services, initialBanner, restored, memoryDegraded };
 }
