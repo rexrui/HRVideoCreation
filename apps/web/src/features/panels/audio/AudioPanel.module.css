@@ -1,0 +1,157 @@
+/* DEV3-04 音频面板（FR-10；Q1-03 AUD-01～07）。
+   视觉 token 与 features/shell、features/inspector 同源（styles/tokens.css）；
+   结构对齐原型 Studio 版 #edoptions i===4（曲目行 + 音量 + 合成说明），
+   不含旧独立配乐工具页的 #duck/降噪控件（FR-10-7 负向契约）。
+   DEV5-04 挂载到 SHELL-14 studio-panel-music 后由壳约束宽高。 */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 14px;
+  overflow-y: auto;
+  background: var(--ed-bg);
+  color: var(--ed-text);
+}
+
+.title {
+  flex: none;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ed-text-strong);
+}
+
+.list {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* AUD-02 曲目行；原型 .musicrow（flex/gap10/描边/圆角/padding10/手型）。 */
+.row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid var(--ed-line);
+  border-radius: 8px;
+  background: var(--ed-bg-raised);
+  color: var(--ed-text);
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.row:hover {
+  border-color: var(--ed-line-strong);
+  background: var(--ed-bg-hover);
+}
+
+.row:focus-visible {
+  outline: var(--ed-focus);
+  outline-offset: 1px;
+}
+
+/* AUD-02/TC-AUD-007 选中行高亮（data-selected=true 与字面 on 类双锚点）。 */
+.rowSelected {
+  border-color: var(--ed-blue-border-hover);
+  background: var(--ed-blue-bg-hover);
+  color: var(--ed-text-strong);
+}
+
+.previewButton {
+  display: inline-grid;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--ed-line-strong);
+  border-radius: 50%;
+  background: var(--ed-bg-elevated);
+  color: var(--ed-text-strong);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.previewButton:hover {
+  border-color: var(--ed-blue-border-hover);
+  background: var(--ed-blue-bg-hover);
+}
+
+.previewButton:focus-visible {
+  outline: var(--ed-focus);
+  outline-offset: 1px;
+}
+
+.previewButtonPlaying {
+  border-color: var(--ed-blue);
+  background: var(--ed-blue);
+  color: #fff;
+}
+
+.trackName {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* AUD-04/05 音量区：caption + 原生 range（testid 挂 input）+ 冻结文案。 */
+.volume {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  padding: 10px;
+  border: 1px solid var(--ed-line);
+  border-radius: 8px;
+  background: var(--ed-bg-raised);
+}
+
+.volumeCaption {
+  font-size: 12px;
+  color: var(--ed-muted);
+}
+
+.slider {
+  width: 100%;
+  min-width: 0;
+  accent-color: var(--ed-blue);
+  cursor: pointer;
+}
+
+.slider:focus-visible {
+  outline: var(--ed-focus);
+  outline-offset: 2px;
+}
+
+.volumeValue {
+  min-width: 52px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ed-text-strong);
+  text-align: right;
+}
+
+/* AUD-06 底部合成说明（FR-10-6 冻结文案由组件渲染）。 */
+.disclaimer {
+  flex: none;
+  margin: auto 0 0;
+  padding-top: 4px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--ed-faint);
+}
