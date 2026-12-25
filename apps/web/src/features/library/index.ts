@@ -39,6 +39,7 @@ export type {
   LibraryUrlRegistry,
   LibraryImportSource,
   ImportFilesResult,
+  ReimportMediaResult,
   CreateLibraryControllerOptions,
 } from './libraryController';
 

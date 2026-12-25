@@ -37,6 +37,7 @@ import type {
   ClipId,
   EditorKernel,
   KernelInstance,
+  MediaId,
   ProbeState,
   Project,
   SessionState,
@@ -92,6 +93,11 @@ export interface TimelineKernelProps extends TimelineCommandSeams {
   /** FR-08-6③素材卡拖入追加（materialId）。 */
   readonly onDropMaterial?: ((materialId: string) => void) | undefined;
   /**
+   * TL-11/P1-missing：启动恢复缺失的 mediaId 集合（shell 从
+   * BootRestore.missingMediaIds 注入，重导成功后由 shell 移除）。
+   */
+  readonly missingMediaIds?: ReadonlySet<MediaId> | undefined;
+  /**
    * TL-19 附加副作用：工具条「✂ 分割」在 dispatch 前调用一次（DEV5-04 用它
    * 先切到 `cut` 视频剪辑面板，Q1-03 TL-19/TSR5 §1-5）；不替代命令本身。
    */
@@ -112,6 +118,7 @@ export function TimelineKernel({
   onDropFiles,
   onDropMaterial,
   onBeforeSplit,
+  missingMediaIds,
 }: TimelineKernelProps): JSX.Element {
   const doc = useSyncExternalStore(
     (listener) => kernel.subscribeDocument(listener),
@@ -259,6 +266,7 @@ export function TimelineKernel({
       selectedClipId={selectedClipId}
       labels={labels}
       probeStates={probeStateByClip}
+      missingMediaIds={missingMediaIds}
       canUndo={canUndo}
       canRedo={canRedo}
       onZoomChange={(nextZoom) => kernel.setZoom(nextZoom)}

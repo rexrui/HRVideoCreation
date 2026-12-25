@@ -38,12 +38,19 @@ import {
   useSortable,
 } from '@dnd-kit/sortable';
 import { offsetMs, pxPerMs, selectVisibleClips } from '@hrvs/core';
-import type { Clip, ClipId, ProbeState, Project } from '@hrvs/core';
+import type { Clip, ClipId, MediaId, ProbeState, Project } from '@hrvs/core';
 
 import { cx } from '../../lib/cx';
 import { TIMELINE_DND_ACTIVATION_DISTANCE_PX } from './dndModel';
 import { formatClipDuration } from './timeFormat';
 import styles from './Timeline.module.css';
+
+/**
+ * TL-11 冻结提示文案（Q1-03 §2.4；契约 §11.6-3）。Q1-03 v1.1 增补的
+ * studio-clip-missing 黄标锚点与 v1.0 studio-clip-missing-hint 共用本文案，
+ * 最终文案/命名以 QA1 v1.1 会签稿为准（P1-missing 先按建议实现）。
+ */
+export const CLIP_MISSING_HINT_TEXT = '素材未完成本地保存，请重新导入';
 
 /** TL-10：AI 片段显示 aiPrompt trim 后名称，空串回退「AI生成示例」。 */
 export function clipDisplayName(clip: Clip): string {
@@ -73,6 +80,12 @@ export interface ClipBlockProps {
   readonly zoom: number;
   readonly selected: boolean;
   readonly probeState?: ProbeState | undefined;
+  /**
+   * TL-11/P1-missing：clip.mediaId 命中启动恢复 missingMediaIds（§11.6/§11.8
+   * reconcile 产出）→ 黄标缺失态。与 trimAdjustedByProbe 的 adjusted 态正交：
+   * 后者只经 data-trim-adjusted + Inspector 提示承载，不使用黄色缺失样式。
+   */
+  readonly missing?: boolean | undefined;
   readonly onSelect?: ((clipId: ClipId) => void) | undefined;
   /** DEV2-02：dnd-kit 排序绑定；缺省 = 纯展示（独立单测/非排序宿主）。 */
   readonly sortable?: ClipSortableBinding | undefined;
@@ -89,6 +102,7 @@ export const ClipBlock = memo(function ClipBlock({
   zoom,
   selected,
   probeState,
+  missing = false,
   onSelect,
   sortable,
 }: ClipBlockProps): JSX.Element {
@@ -122,6 +136,7 @@ export const ClipBlock = memo(function ClipBlock({
       type="button"
       data-testid="studio-clip"
       data-clip-id={clip.id}
+      {...(clip.mediaId !== null ? { 'data-media-id': clip.mediaId } : {})}
       data-selected={selected ? 'true' : 'false'}
       data-kind={clip.kind}
       data-dnd-state={sortable?.dragging ? 'dragging' : 'idle'}
@@ -129,6 +144,7 @@ export const ClipBlock = memo(function ClipBlock({
       data-end-ms={clip.trim.sourceEndMs}
       data-trim-state={clip.trimState}
       data-trim-adjusted={clip.trimAdjustedByProbe ? 'true' : 'false'}
+      data-asset-state={missing ? 'missing' : 'present'}
       {...(probeState !== undefined ? { 'data-probe-state': probeState } : {})}
       {...(sortable?.attributes ?? {})}
       {...(sortable?.listeners ?? {})}
@@ -137,6 +153,7 @@ export const ClipBlock = memo(function ClipBlock({
         styles.clip,
         selected && styles.clipSelected,
         clip.kind === 'ai-placeholder' && styles.clipAi,
+        missing && styles.clipMissing,
         sortable?.dragging && styles.clipDragging,
       )}
       style={blockStyle}
@@ -148,6 +165,24 @@ export const ClipBlock = memo(function ClipBlock({
       <span className={styles.clipDuration} data-testid="studio-clip-duration">
         {formatClipDuration(durationMs)}
       </span>
+      {missing ? (
+        <span
+          className={styles.clipMissingFlag}
+          data-testid="studio-clip-missing"
+          title={CLIP_MISSING_HINT_TEXT}
+        >
+          <span className={styles.clipMissingDot} aria-hidden="true">
+            !
+          </span>
+          {/* Q1-03 v1.0 TL-11 锚点；v1.1 主锚点为外层 studio-clip-missing。 */}
+          <span
+            className={styles.clipMissingHint}
+            data-testid="studio-clip-missing-hint"
+          >
+            {CLIP_MISSING_HINT_TEXT}
+          </span>
+        </span>
+      ) : null}
     </button>
   );
 });
@@ -159,6 +194,7 @@ interface SortableClipBlockProps {
   readonly zoom: number;
   readonly selected: boolean;
   readonly probeState?: ProbeState | undefined;
+  readonly missing?: boolean | undefined;
   readonly onSelect?: ((clipId: ClipId) => void) | undefined;
 }
 
@@ -195,6 +231,8 @@ export interface ClipLayerProps {
   readonly viewportWidthMs: number;
   readonly selectedClipId: ClipId | null;
   readonly probeStateByClip?: ReadonlyMap<ClipId, ProbeState> | undefined;
+  /** TL-11：启动恢复缺失的 mediaId 集合（来自 restore.missingMediaIds）。 */
+  readonly missingMediaIds?: ReadonlySet<MediaId> | undefined;
   readonly onSelectClip?: ((clipId: ClipId) => void) | undefined;
   /**
    * 落点提交：仅在一次真实拖拽结束且目标下标变化时调用一次。
@@ -210,6 +248,7 @@ export function ClipLayer({
   viewportWidthMs,
   selectedClipId,
   probeStateByClip,
+  missingMediaIds,
   onSelectClip,
   onReorder,
 }: ClipLayerProps): JSX.Element {
@@ -330,6 +369,10 @@ export function ClipLayer({
                 zoom={zoom}
                 selected={clip.id === selectedClipId}
                 probeState={probeStateByClip?.get(clip.id)}
+                missing={
+                  clip.mediaId !== null &&
+                  missingMediaIds?.has(clip.mediaId) === true
+                }
                 onSelect={onSelectClip}
               />
             );

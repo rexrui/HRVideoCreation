@@ -1,9 +1,15 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { Clip, ClipId, Project } from '@hrvs/core';
+import type { Clip, ClipId, MediaId, Project } from '@hrvs/core';
 
-import { ClipLayer } from './ClipLayer';
+import { CLIP_MISSING_HINT_TEXT, ClipLayer } from './ClipLayer';
 import { TimelineView } from './Timeline';
 import { createTimelineLabels } from './labels';
 import type { TimelineLabelDictionary } from './labels';
@@ -274,5 +280,74 @@ describe('TimelineView PR-B：片段块/三轨/播放头（DEV2-01）', () => {
     const playhead = screen.getByTestId('studio-playhead');
     expect(playhead).toHaveAttribute('data-time-ms', '1234');
     expect(playhead.style.transform).toBe('translateX(69.104px)');
+  });
+});
+
+describe('TL-11/P1-missing：缺失素材黄标态（Q1-03 v1.1 增补）', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  const LOST_MEDIA = 'media_lost_tl_1' as MediaId;
+
+  function clipNode(id: ClipId): HTMLElement {
+    const node = document.querySelector(
+      `[data-testid="studio-clip"][data-clip-id="${id}"]`,
+    );
+    if (!(node instanceof HTMLElement)) {
+      throw new Error(`missing clip node ${id}`);
+    }
+    return node;
+  }
+
+  it('命中 missingMediaIds：clip 根 missing 属性 + studio-clip-missing/S1 黄标，块内不嵌套按钮', () => {
+    const doc = makeDoc([makeClip(C1, { mediaId: LOST_MEDIA }), makeClip(C2)]);
+    render(
+      <TimelineView
+        doc={doc}
+        zoom={1}
+        missingMediaIds={new Set<MediaId>([LOST_MEDIA])}
+      />,
+    );
+
+    const lost = clipNode(C1);
+    expect(lost).toHaveAttribute('data-asset-state', 'missing');
+    expect(lost).toHaveAttribute('data-media-id', LOST_MEDIA);
+    const marker = within(lost).getByTestId('studio-clip-missing');
+    expect(marker).toBeInTheDocument();
+    expect(marker).toHaveAttribute('title', CLIP_MISSING_HINT_TEXT);
+    expect(
+      within(marker).getByTestId('studio-clip-missing-hint'),
+    ).toHaveTextContent(CLIP_MISSING_HINT_TEXT);
+    // Q1-03 v1.1 §2.1 嵌套禁令：studio-clip 根本身是 button，黄标块不得含 button。
+    expect(marker.querySelector('button')).toBeNull();
+    // 正交三态：缺失黄标 ≠ trimAdjustedByProbe 的 adjusted 态。
+    expect(lost).toHaveAttribute('data-trim-adjusted', 'false');
+
+    const healthy = clipNode(C2);
+    expect(healthy).toHaveAttribute('data-asset-state', 'present');
+    expect(within(healthy).queryByTestId('studio-clip-missing')).toBeNull();
+  });
+
+  it('missing→恢复：集合移除后黄标/missing 属性消失，时长节点仍在', () => {
+    const doc = makeDoc([makeClip(C1, { mediaId: LOST_MEDIA })]);
+    const { rerender } = render(
+      <TimelineView
+        doc={doc}
+        zoom={1}
+        missingMediaIds={new Set<MediaId>([LOST_MEDIA])}
+      />,
+    );
+    expect(clipNode(C1)).toHaveAttribute('data-asset-state', 'missing');
+
+    rerender(
+      <TimelineView doc={doc} zoom={1} missingMediaIds={new Set<MediaId>()} />,
+    );
+    const recovered = clipNode(C1);
+    expect(recovered).toHaveAttribute('data-asset-state', 'present');
+    expect(within(recovered).queryByTestId('studio-clip-missing')).toBeNull();
+    expect(
+      within(recovered).getByTestId('studio-clip-duration'),
+    ).toBeInTheDocument();
   });
 });

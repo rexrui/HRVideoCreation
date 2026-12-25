@@ -24,6 +24,7 @@ import type {
   AudioPreviewPort,
   ClipId,
   KernelInstance,
+  MediaId,
   MediaProvider,
   MerchantContextPort,
   NavigationPort,
@@ -71,6 +72,26 @@ export interface ImportFilesOutcome {
   readonly adjustedMessages: readonly string[];
 }
 
+/**
+ * 启动恢复只读快照（Q1-03 v1.1 乙SA 会签裁决④，P1-missing/TC-PER-017）：
+ * 恢复在 React 树外由 {@link bootDefaultServices} 经 restoreOnBoot 完成，
+ * missingMediaIds（§11.6/§11.8 reconcileMediaSources 产出）以此快照经
+ * ServicesContext 供 EditorShell 读取；禁止在 Provider/组件内二次 restore。
+ */
+export interface AppBootRestoreSnapshot {
+  /** 启动双源对账判定缺失的 mediaId 集合；无恢复/空工程为空集。 */
+  readonly missingMediaIds: ReadonlySet<MediaId>;
+}
+
+/** 同步 createDefaultServices 的可选注入（生产由 bootDefaultServices 填恢复快照）。 */
+export interface CreateAppServicesOptions extends StudioRuntimeOptions {
+  readonly bootRestore?: AppBootRestoreSnapshot | undefined;
+}
+
+const EMPTY_BOOT_RESTORE: AppBootRestoreSnapshot = {
+  missingMediaIds: new Set<MediaId>(),
+};
+
 export interface AppServices {
   /** 真实编辑器内核（DEV1-02/03；TimelineKernel/ClipInspector 唯一注入面）。 */
   kernel: KernelInstance;
@@ -98,6 +119,12 @@ export interface AppServices {
   library: LibraryImportController;
   /** 导入真实视频文件（shell 隐藏 input 入口；内部委托 library facade）。 */
   importFiles(files: readonly File[]): Promise<ImportFilesOutcome>;
+  /**
+   * 启动恢复只读快照（Q1-03 v1.1 裁决④）：EditorShell 取
+   * bootRestore.missingMediaIds 驱动 TL-11/LIB-16；运行时重导恢复由 shell
+   * 本地集合维护，不回写本快照。
+   */
+  readonly bootRestore: AppBootRestoreSnapshot;
   /** 在播放头分割选中片段（core splitClip 命令；拒绝返回 reason）。 */
   splitAtPlayhead(): StudioCommandResult;
   /** 删除选中片段（core deleteClips 命令）。 */
@@ -113,7 +140,7 @@ export interface AppServices {
  * 或经 <ServicesContext.Provider> 整体注入自制 AppServices。
  */
 export function createDefaultServices(
-  options: StudioRuntimeOptions = {},
+  options: CreateAppServicesOptions = {},
 ): AppServices {
   const runtime = createStudioRuntime(options);
 
@@ -128,6 +155,7 @@ export function createDefaultServices(
     audio: runtime.audio,
     urlRegistry: runtime.registry,
     library: runtime.library,
+    bootRestore: options.bootRestore ?? EMPTY_BOOT_RESTORE,
     importFiles: async (files) => {
       const result = await runtime.library.importFiles(files, 'file-input');
       return {
@@ -200,6 +228,10 @@ export async function bootDefaultServices(
     kernel,
     registry,
     storage,
+    // Q1-03 v1.1 裁决④：唯一 missingMediaIds 启动快照源（reconcile 产物）。
+    bootRestore: {
+      missingMediaIds: new Set<MediaId>(restored.missingMediaIds),
+    },
   });
 
   const initialBanner: StorageBannerModel | null = memoryDegraded

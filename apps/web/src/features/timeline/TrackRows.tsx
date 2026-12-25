@@ -10,7 +10,7 @@ import { useRef, useState } from 'react';
 import type { DragEvent, JSX } from 'react';
 
 import { pxPerMs, totalMs } from '@hrvs/core';
-import type { ClipId, ProbeState, Project } from '@hrvs/core';
+import type { ClipId, MediaId, ProbeState, Project } from '@hrvs/core';
 
 import { ClipLayer } from './ClipLayer';
 import {
@@ -31,6 +31,8 @@ export interface VideoTrackProps {
   readonly viewportWidthMs: number;
   readonly selectedClipId: ClipId | null;
   readonly probeStateByClip?: ReadonlyMap<ClipId, ProbeState> | undefined;
+  /** TL-11：启动恢复缺失的 mediaId 集合（透传 ClipLayer）。 */
+  readonly missingMediaIds?: ReadonlySet<MediaId> | undefined;
   readonly onSelectClip?: ((clipId: ClipId) => void) | undefined;
   readonly onRequestImport?: (() => void) | undefined;
   /** DEV2-02 外部 dragover 高亮投影（DEV4 素材卡宿主）；与内部原生拖入态取或。 */
@@ -50,6 +52,7 @@ export function VideoTrack({
   viewportWidthMs,
   selectedClipId,
   probeStateByClip,
+  missingMediaIds,
   onSelectClip,
   onRequestImport,
   dropActive = false,
@@ -172,6 +175,7 @@ export function VideoTrack({
           viewportWidthMs={viewportWidthMs}
           selectedClipId={selectedClipId}
           probeStateByClip={probeStateByClip}
+          missingMediaIds={missingMediaIds}
           onSelectClip={onSelectClip}
           onReorder={onReorder}
         />

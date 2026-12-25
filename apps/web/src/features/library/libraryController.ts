@@ -24,6 +24,7 @@ import type {
   MediaProbeDriver,
   MediaRef,
   ProbeResult,
+  ProbeState,
 } from '@hrvs/core';
 
 import {
@@ -61,7 +62,27 @@ export interface LibraryServices {
 
 /** ADR-0005 导入来源（facade 第二参；不参与裁决，仅留痕/未来遥测）。 */
 export type LibraryImportSource =
-  'file-input' | 'button' | 'import-zone' | 'video-track' | 'join-tab';
+  | 'file-input'
+  | 'button'
+  | 'import-zone'
+  | 'video-track'
+  | 'join-tab'
+  | 'reimport';
+
+/**
+ * LIB-16 缺失资产重导结果（P1-missing/TC-PER-017 延伸）：
+ * 与 {@link ImportFilesResult} 不同，重导**不新建片段/不入 undo 栈**，只把
+ * Blob/描述符替换到**同一 mediaId**，引用它的既有片段与时间轴黄标据此恢复。
+ */
+export interface ReimportMediaResult {
+  readonly mediaId: MediaId;
+  /** 视频文件被接受且替换流程已启动（探测异步 settle，不影响同步建 URL 租约）。 */
+  readonly ok: boolean;
+  /** 替换后内核描述符探测态（ok=false 时为 null）。 */
+  readonly probeState: ProbeState | null;
+  /** ready 后对同源片段裁剪再校验产生的冻结 Toast 文案。 */
+  readonly adjustedMessages: readonly string[];
+}
 
 export interface ImportFilesResult {
   readonly source: LibraryImportSource;
@@ -93,6 +114,14 @@ export interface LibraryImportController {
     files: readonly File[],
     source?: LibraryImportSource,
   ): Promise<ImportFilesResult>;
+  /**
+   * LIB-16/TC-PER-017：为启动恢复的缺失资产（missingMediaIds）重新选择文件。
+   * 与 {@link importFiles} 的关键区别：**复用传入 mediaId**（不生成新 id、不
+   * addClips、不入 undo 栈），在 URL 注册表以同 id 重建 Blob 租约并走同一探测/
+   * 裁剪再校验通道；替换成功后调用方移除缺失标记，播放器经新 ObjectURL 恢复。
+   * 非视频文件/控制器已 dispose → ok:false 且不写任何状态。
+   */
+  reimportMedia(mediaId: MediaId, file: File): Promise<ReimportMediaResult>;
   /**
    * LIB-12「+」/FR-04-4：为已有素材追加一个独立裁剪副本到时间轴末尾并选中
    * （addClips 单片段命令，selectionAfter=新片段）。素材未知（无描述符且
@@ -130,7 +159,8 @@ interface MutableImportResult {
 interface PendingProbe {
   readonly file: File;
   readonly mediaId: MediaId;
-  readonly clipId: ClipId;
+  /** importFiles 路径携带；runProbe 只按 mediaId 回写，重导路径可省略。 */
+  readonly clipId?: ClipId | undefined;
   /** 仅新物理资产需要探测；重复导入复用资产的在途结果与描述符。 */
   readonly isNewAsset: boolean;
 }
@@ -411,6 +441,56 @@ export function createLibraryImportController({
     return result;
   }
 
+  /**
+   * LIB-16 缺失资产重导（P1-missing/TC-PER-017 延伸）：同 mediaId 替换 Blob 与
+   * 描述符。同步段即完成注册表租约重建 + pending 描述符入内核（调用方可立即
+   * 清除缺失标记，卡片缩略图/播放器在同批次渲染取到新 ObjectURL）；探测异步
+   * settle 后回写 ready/failed 并对全部同源片段做裁剪再校验。
+   */
+  async function reimportMedia(
+    mediaId: MediaId,
+    file: File,
+  ): Promise<ReimportMediaResult> {
+    const { accepted } = partitionVideoFiles([file]);
+    const video = accepted[0];
+    if (disposed || video === undefined) {
+      return {
+        mediaId,
+        ok: false,
+        probeState: null,
+        adjustedMessages: [],
+      };
+    }
+
+    // 缺失资产启动时无 Blob 租约；若租约仍在则刷新其 Blob（注册表同 URL 复用）。
+    services.urls.retain(mediaId, video);
+    generationByMedia.set(mediaId, 0);
+    kernel.dispatchTransient({
+      type: 'descriptor-updated',
+      media: buildPendingDescriptor(video, mediaId, clock.now()),
+    });
+
+    const adjustedMessages: string[] = [];
+    const probeController = new AbortController();
+    inFlight.add(probeController);
+    try {
+      await runProbe(
+        { file: video, mediaId, isNewAsset: true },
+        probeController.signal,
+        adjustedMessages,
+      );
+    } finally {
+      inFlight.delete(probeController);
+    }
+
+    return {
+      mediaId,
+      ok: true,
+      probeState: kernel.getMediaDescriptor(mediaId)?.probeState ?? null,
+      adjustedMessages,
+    };
+  }
+
   function addMediaToTimeline(mediaId: MediaId): ClipId | null {
     if (disposed) {
       return null;
@@ -468,6 +548,7 @@ export function createLibraryImportController({
   return {
     urls: services.urls,
     importFiles,
+    reimportMedia,
     addMediaToTimeline,
     selectMediaCard,
     releaseMediaReference,

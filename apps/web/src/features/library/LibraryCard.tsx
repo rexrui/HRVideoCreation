@@ -28,6 +28,12 @@ import { writeMaterialDragPayload } from './dropPayload';
 import type { LibraryCardItem } from './useLibraryModel';
 import styles from './LibraryPanel.module.css';
 
+/**
+ * LIB-16/Q1-03 v1.1 增补 S1 权威缺失句（与 timeline CLIP_MISSING_HINT_TEXT
+ * 同源逐字；跨特性不互相 import，各自持有冻结文案）。无句末标点。
+ */
+export const MATERIAL_MISSING_TEXT = '素材未完成本地保存，请重新导入';
+
 export interface LibraryCardProps {
   readonly card: LibraryCardItem;
   readonly onSelect: (mediaId: MediaId) => void;
@@ -50,6 +56,7 @@ export function LibraryCard({
     assetState,
     selected,
   } = card;
+  const missing = assetState === 'missing';
 
   const handleDragStart = (event: ReactDragEvent<HTMLDivElement>): void => {
     writeMaterialDragPayload(event.dataTransfer, mediaId);
@@ -73,7 +80,11 @@ export function LibraryCard({
 
   return (
     <div
-      className={cx(styles.card, selected && styles.cardSelected)}
+      className={cx(
+        styles.card,
+        selected && styles.cardSelected,
+        missing && styles.cardMissing,
+      )}
       data-testid="studio-media-card"
       data-media-id={mediaId}
       data-probe-state={probeState}
@@ -136,15 +147,26 @@ export function LibraryCard({
           </span>
         ) : null}
 
-        {assetState === 'missing' ? (
-          <button
-            type="button"
-            className={styles.reimportButton}
-            data-testid="studio-media-reimport-button"
-            onClick={handleReimport}
+        {missing ? (
+          // Q1-03 v1.1 §2.2：studio-material-missing 是 S1 说明句 + 重导按钮的
+          // 缺失内容容器；卡根 data-asset-state="missing" 为状态主锚点。
+          <div
+            className={styles.materialMissing}
+            data-testid="studio-material-missing"
           >
-            重新导入
-          </button>
+            <span className={styles.materialMissingText}>
+              {MATERIAL_MISSING_TEXT}
+            </span>
+            <button
+              type="button"
+              className={styles.reimportButton}
+              data-testid="studio-reimport-button"
+              data-media-id={mediaId}
+              onClick={handleReimport}
+            >
+              重新导入
+            </button>
+          </div>
         ) : null}
       </div>
 
