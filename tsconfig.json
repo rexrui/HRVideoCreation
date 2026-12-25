@@ -1,0 +1,13 @@
+{
+  // DEV5-01：project references 根（ADR-0001 §2.5，tsc -b --force）
+  "files": [],
+  "references": [
+    { "path": "./apps/web" },
+    { "path": "./e2e" },
+    { "path": "./tsconfig.tools.json" },
+    // SA-02 骨架已落地（2026-12-25），CI 配置直接纳入。
+    { "path": "./packages/constants" },
+    { "path": "./packages/core" }
+    // DEV3/DEV4 创建 media/storage/audio/io 包时逐包追加。
+  ]
+}

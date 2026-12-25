@@ -1,0 +1,23 @@
+{
+  "name": "@hrvs/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "HR Video Studio — single Studio SPA (ADR-0002)",
+  "browserslist": [
+    "Chrome >= 120",
+    "Edge >= 120"
+  ],
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^9.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

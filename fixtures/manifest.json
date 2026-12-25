@@ -1,0 +1,15 @@
+{
+  "_comment": "大 fixture 外置清单（SA-03 §5.2）。仅元数据入仓；占位条目由 QA1-02 登记来源、Owner/甲SA 确认 license 后填入。",
+  "fixtures": [
+    {
+      "id": "long-h264-1080p-30min",
+      "url": "https://fixtures.placeholder.invalid/long-h264-1080p-30min.mp4",
+      "placeholder": true,
+      "sha256": "",
+      "bytes": 1073741824,
+      "source": "待 QA1-02 填写获取途径与负责人",
+      "license": "待 Owner/甲SA 确认后填写，未确认不得分发",
+      "use": "性能/内存场景（ADR-0010 §4），nightly/manual 触发，不进 PR 门禁"
+    }
+  ]
+}

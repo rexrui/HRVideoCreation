@@ -1,0 +1,49 @@
+/*
+ * HRVS design tokens —— 暗色主题 CSS 变量（ADR-0002 §2.3）。
+ *
+ * M0 脚手架占位值：变量名与原型（--ed-* 前缀）对齐，具体色值为暗色基线
+ * 占位；逐像素迁移在 DEV3-02/DEV5-03 token 清点时完成，本文件不改组件契约。
+ * 系统字体栈，不打包任何 webfont（ADR-0002 §2.3 / ADR-0010 §3）。
+ */
+:root {
+  --ed-bg: #1e1e1e;
+  --ed-bg-raised: #252526;
+  --ed-input: #2d2d30;
+  --ed-line: #3c3c3c;
+  --ed-text: #e6e6e6;
+  --ed-muted: #9d9d9d;
+  --ed-blue: #0078d4;
+  --ed-blue-hover: #1a8ad9;
+  --ed-danger: #e04b4b;
+  --ed-focus: 2px solid var(--ed-blue);
+
+  --ed-font-stack:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--ed-bg);
+  color: var(--ed-text);
+  font-family: var(--ed-font-stack);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: var(--ed-focus);
+  outline-offset: 1px;
+}

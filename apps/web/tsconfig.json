@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "outDir": "../../node_modules/.tmp/tsbuild/web",
+    "tsBuildInfoFile": "../../node_modules/.tmp/tsbuild/web.tsbuildinfo",
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"]
+  },
+  "include": ["src", "vite.config.ts", "vitest.config.ts"]
+  // SA-02 包落地、apps/web 需要引用时追加：
+  // "references": [{ "path": "../../packages/constants" }, ...]
+}
