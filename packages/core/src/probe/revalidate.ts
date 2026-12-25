@@ -6,6 +6,7 @@
  * 取整边界（§5.4 / QA-1 Q2）：探测驱动边界已 Math.round(seconds*1000)；
  * 本函数入口对违约的浮点入参再做一次 Math.round 防御归一；非有限/≤0 不处理。
  */
+import { TIME_TOLERANCE_MS } from '@hrvs/constants';
 import type { ClipId } from '../model/ids';
 import type { Clip, Project } from '../model/project';
 
@@ -88,8 +89,9 @@ export function revalidateClipAfterProbe(
   }
 
   // 分支 2：confirmed/adjusted 且终点未超真实时长（1ms 容差，裁决 1）→ 不变。
-  // compareMs(end,real)!==1 等价 end ≤ real+1；此处直接用唯一容差常量口径。
-  if (end <= real + 1) {
+  // compareMs(end,real)!==1 等价 end ≤ real+TIME_TOLERANCE_MS；唯一容差常量口径
+  //（N1 fixup：原字面量 +1 改为引用 TIME_TOLERANCE_MS，行为不变，甲SA G1 轻量复核）。
+  if (end <= real + TIME_TOLERANCE_MS) {
     return unchanged(clip);
   }
 
