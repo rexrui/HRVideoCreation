@@ -23,6 +23,7 @@
     "@hrvs/constants": "workspace:*",
     "@hrvs/core": "workspace:*",
     "@hrvs/media": "workspace:*",
+    "@hrvs/storage": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }

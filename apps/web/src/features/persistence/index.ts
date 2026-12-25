@@ -45,7 +45,13 @@ export type {
   StorageDebugExtensions,
 } from './debugBindings';
 
-export { PersistenceProvider, usePersistence } from './PersistenceProvider';
+export {
+  PersistenceProvider,
+  usePersistence,
+  usePersistenceOptional,
+  MEMORY_DEGRADED_BANNER,
+  CORRUPT_CURRENT_BANNER,
+} from './PersistenceProvider';
 export type {
   PersistenceApi,
   PersistenceProviderProps,

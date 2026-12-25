@@ -67,6 +67,20 @@ export interface PersistenceApi {
 
 const PersistenceContext = createContext<PersistenceApi | null>(null);
 
+/** IDB 不可用 → InMemory 降级的冻结横幅模型（bootstrap 启动检测与运行时健康订阅共用）。 */
+export const MEMORY_DEGRADED_BANNER: StorageBannerModel = {
+  state: 'unavailable',
+  message:
+    '本地 IndexedDB 不可用，当前为内存模式：编辑与导出可用，但刷新后内容将丢失。',
+};
+
+/** __current__ 损坏被隔离的启动横幅（TC-PER-009 不白屏 + role=alert）。 */
+export const CORRUPT_CURRENT_BANNER: StorageBannerModel = {
+  state: 'corrupt',
+  message:
+    '上次编辑的工程数据已损坏，系统已隔离损坏记录；可重新导入素材开始新工程。',
+};
+
 export function usePersistence(): PersistenceApi {
   const ctx = useContext(PersistenceContext);
   if (ctx === null) {
@@ -75,6 +89,14 @@ export function usePersistence(): PersistenceApi {
     );
   }
   return ctx;
+}
+
+/**
+ * 可选上下文：EditorShell 脱离 App/PersistenceProvider 单独挂载（组件测试/隔离
+ * harness）时返回 null，壳回退到占位 Toast；真实 App 树内恒为非空。
+ */
+export function usePersistenceOptional(): PersistenceApi | null {
+  return useContext(PersistenceContext);
 }
 
 /** 存储实现的健康态扩展（IdbProjectStorage 提供；端口最小面可缺省）。 */
@@ -173,13 +195,7 @@ export function PersistenceProvider({
     return storage.onAvailabilityChange((state) => {
       if (state === 'unavailable') {
         setBanner((prev) =>
-          prev?.state === 'corrupt'
-            ? prev
-            : {
-                state: 'unavailable',
-                message:
-                  '本地 IndexedDB 不可用，当前为内存模式：编辑与导出可用，但刷新后内容将丢失。',
-              },
+          prev?.state === 'corrupt' ? prev : MEMORY_DEGRADED_BANNER,
         );
       }
     });

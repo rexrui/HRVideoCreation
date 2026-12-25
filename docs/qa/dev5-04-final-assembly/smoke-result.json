@@ -1,0 +1,148 @@
+{
+  "steps": [
+    {
+      "step": "干净启动：空态可见",
+      "at": "2026-12-25T16:17:34.599Z"
+    },
+    {
+      "step": "导入 fixture（VP9 webm）上轨并选中，裁剪表单可见",
+      "at": "2026-12-25T16:17:34.687Z"
+    },
+    {
+      "step": "应用裁剪 1.0–4.0s",
+      "at": "2026-12-25T16:17:35.251Z",
+      "trimErrorNodes": 0
+    },
+    {
+      "step": "改名「冒烟恢复工程」",
+      "at": "2026-12-25T16:17:35.319Z"
+    },
+    {
+      "step": "配乐 music-brand-prelude + 音量 40",
+      "at": "2026-12-25T16:17:35.466Z"
+    },
+    {
+      "step": "花字「夏季大促」+ fx-neon-outline",
+      "at": "2026-12-25T16:17:35.558Z",
+      "overlayCount": 1
+    },
+    {
+      "step": "SaveStatusPill 到达 saved（自动保存完成）",
+      "at": "2026-12-25T16:17:36.857Z"
+    },
+    {
+      "step": "IDB 取证",
+      "at": "2026-12-25T16:17:36.862Z",
+      "projectKeys": [
+        "__current__"
+      ],
+      "projectCount": 1,
+      "assetCount": 1,
+      "assetBlobs": [
+        {
+          "mediaId": "media_94f92458-07cb-44a9-b52d-15ea7f65499e",
+          "name": "webm-vp9.webm",
+          "mime": "video/webm",
+          "size": 282176,
+          "hasBlob": true,
+          "blobSize": 282176
+        }
+      ],
+      "current": {
+        "id": "__current__",
+        "name": "冒烟恢复工程",
+        "caption": "夏季大促",
+        "styleId": "fx-neon-outline",
+        "musicId": "music-brand-prelude",
+        "volume": 40,
+        "clipCount": 1,
+        "clipTrim": {
+          "startMs": 1000,
+          "endMs": 4000
+        },
+        "mediaCount": 1
+      }
+    },
+    {
+      "step": "截图 01 编辑态（花字+已保存 Pill）",
+      "at": "2026-12-25T16:17:36.927Z"
+    },
+    {
+      "step": "刷新后工程恢复",
+      "at": "2026-12-25T16:17:37.005Z",
+      "overlayCount": 1,
+      "overlayText": "夏季大促"
+    },
+    {
+      "step": "刷新后视频真实可播放",
+      "at": "2026-12-25T16:17:37.212Z",
+      "currentTime": 1.6,
+      "readyState": 4,
+      "videoWidth": 640,
+      "videoHeight": 360,
+      "srcPrefix": "blob:"
+    },
+    {
+      "step": "截图 02 刷新恢复后播放帧+花字",
+      "at": "2026-12-25T16:17:37.288Z"
+    },
+    {
+      "step": "导出 JSON",
+      "at": "2026-12-25T16:17:37.382Z",
+      "filename": "AI视频创作工具_编辑方案.json",
+      "clips": 1,
+      "caption": "夏季大促",
+      "hasBlobToken": false
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "idb": {
+    "projectKeys": [
+      "__current__"
+    ],
+    "projectCount": 1,
+    "assetCount": 1,
+    "assetBlobs": [
+      {
+        "mediaId": "media_94f92458-07cb-44a9-b52d-15ea7f65499e",
+        "name": "webm-vp9.webm",
+        "mime": "video/webm",
+        "size": 282176,
+        "hasBlob": true,
+        "blobSize": 282176
+      }
+    ],
+    "current": {
+      "id": "__current__",
+      "name": "冒烟恢复工程",
+      "caption": "夏季大促",
+      "styleId": "fx-neon-outline",
+      "musicId": "music-brand-prelude",
+      "volume": 40,
+      "clipCount": 1,
+      "clipTrim": {
+        "startMs": 1000,
+        "endMs": 4000
+      },
+      "mediaCount": 1
+    }
+  },
+  "exportJson": {
+    "schemaVersion": 1,
+    "name": "冒烟恢复工程",
+    "clips": [
+      {
+        "name": "webm-vp9.webm",
+        "durationMs": 5000,
+        "startMs": 1000,
+        "endMs": 4000
+      }
+    ],
+    "musicId": "music-brand-prelude",
+    "volume": 40,
+    "caption": "夏季大促",
+    "styleId": "fx-neon-outline"
+  },
+  "ok": true
+}

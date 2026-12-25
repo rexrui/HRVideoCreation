@@ -10,7 +10,7 @@
  * @hrvs/media DomVideoElementFactory），本文件不创建 video、不碰 ObjectURL。
  */
 import { useCallback, useMemo, useRef } from 'react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 
 import type { ClipId, Project, RatioId } from '@hrvs/core';
 
@@ -45,6 +45,8 @@ export interface PlayerProps {
   readonly kernelSink?: PlaybackKernelSink | null | undefined;
   readonly raf?: RafDriver | undefined;
   readonly className?: string | undefined;
+  /** 花字叠加层（features/overlay 唯一正式件；由 PlayerKernelHost 注入）。 */
+  readonly overlay?: ReactNode | undefined;
 }
 
 export function Player({
@@ -59,6 +61,7 @@ export function Player({
   kernelSink = null,
   raf,
   className,
+  overlay,
 }: PlayerProps): JSX.Element {
   const toast = useToast();
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -115,6 +118,7 @@ export function Player({
         hostRef={hostRef}
         onStageClick={handleStageClick}
         onRequestImport={onRequestImport}
+        overlay={overlay}
       />
       <PlayerTransport
         controller={controller}

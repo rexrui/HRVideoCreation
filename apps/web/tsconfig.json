@@ -16,6 +16,7 @@
     { "path": "../../packages/constants" },
     { "path": "../../packages/core" },
     { "path": "../../packages/media" },
+    { "path": "../../packages/storage" },
     { "path": "../../packages/audio" }
   ]
 }

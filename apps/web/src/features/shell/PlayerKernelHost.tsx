@@ -13,17 +13,20 @@
  * - doc/ratio/selectedClipId 经内核细粒度 selector 订阅，60fps globalMs
  *   高频态由 Player 内部 usePlayerSelector 叶子订阅，不回流壳层。
  *
- * 字幕叠加层不在本宿主挂 PR#34 的临时 KernelCaptionOverlay：全页唯一的
- * caption overlay 以 PR#41 features/overlay（createCaptionOverlay）为准，
- * 待 #41 合入后由 DEV5-04 在 PlayerStage `.edframe` videoHost 之后挂载。
+ * 花字叠加层（G1 P1 门①）：本宿主是全 App 唯一挂载点——使用 PR#41 正式件
+ * `features/overlay` 的 KernelCaptionOverlay（FX_STYLES 注入），经 Player 的
+ * overlay 槽渲染进 PlayerStage `.edframe` 内 videoHost 之后；PR#34 的临时
+ * panels/caption/CaptionOverlay 已删除，禁止第二处 studio-caption-overlay。
  */
 import { useCallback, useMemo } from 'react';
 import type { JSX } from 'react';
 
+import { FX_STYLES } from '@hrvs/constants';
 import { DomVideoElementFactory } from '@hrvs/media';
 import type { ObjectUrlRegistry } from '@hrvs/media';
 import type { Clip, ClipId, KernelInstance, RatioId } from '@hrvs/core';
 
+import { KernelCaptionOverlay } from '../overlay';
 import { Player } from '../player';
 import type { PlaybackVideoElement, PlaybackVideoFactory } from '../player';
 import {
@@ -88,6 +91,12 @@ export function PlayerKernelHost({
     [kernel],
   );
 
+  // 唯一花字 overlay 元素（空文本时正式件自身返回 null，节点移出 DOM）。
+  const captionOverlay = useMemo(
+    () => <KernelCaptionOverlay kernel={kernel} fxStyles={FX_STYLES} />,
+    [kernel],
+  );
+
   return (
     <Player
       doc={doc}
@@ -99,6 +108,7 @@ export function PlayerKernelHost({
       resolveSource={resolveSource}
       onSelectClip={handleSelectClip}
       kernelSink={kernel}
+      overlay={captionOverlay}
     />
   );
 }
