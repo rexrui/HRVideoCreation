@@ -2,9 +2,11 @@ name: ci
 
 on:
   pull_request:
-    branches: [main]
+    # M1 集成分支 m0-baseline：M1 各任务 PR 均合向它（DEV5-02 门禁修复，
+    # task_5972c06005e3）；main 为 M0 基线 PR #1 的最终合入目标。
+    branches: [main, m0-baseline]
   push:
-    branches: [main]
+    branches: [main, m0-baseline]
   schedule:
     - cron: '0 18 * * *' # 大 fixture/性能 job（UTC 18:00 = 北京次日 02:00）
   workflow_dispatch: # 手工触发大 fixture job
