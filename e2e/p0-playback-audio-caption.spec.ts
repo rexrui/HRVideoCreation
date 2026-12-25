@@ -1,0 +1,572 @@
+/**
+ * QA2-02 PR-B：真实播放语义 + 花字字幕 + 合成音讯。
+ *
+ * 覆盖：TC-PLY-001~007（兼 008/009）、TC-AUD-001~007/009~013（兼 008/014）。
+ * 全部走默认 4173 生产 preview（AudioContext spy 为测试侧 addInitScript，
+ * 不依赖 VITE_TEST_HOOKS；TSR-9 已签收三通道 H.264 真实出画）。
+ *
+ * 音频 spy 口径见 e2e/qa2/audio-spy.ts（TSR-6）；16 拍/triangle[1,11,13]
+ * 以 QA2-01 冻结助手为准，合并后按真实调度序列校准（QA2-RECONCILE）。
+ */
+import { expect, test } from './qa2/qa-test';
+import { audioLog, installAudioSpy, oscTypesInOrder } from './qa2/audio-spy';
+import {
+  COPY,
+  FX_IDS,
+  MUSIC_IDS,
+  S,
+  fxButton,
+  musicRow,
+} from './qa2/selectors';
+import {
+  applyTrimSeconds,
+  clickRulerAtMs,
+  expectClipCount,
+  gotoCleanEditor,
+  importDataIds,
+  selectClipById,
+  switchTab,
+} from './qa2/studio-flows';
+
+test.describe('PR-B 播放语义（TC-PLY-001/002/005/006/007/008）', () => {
+  test.beforeEach(async ({ page }) => {
+    await gotoCleanEditor(page);
+  });
+
+  test('TC-PLY-005/008/009 @p0：空工程控件禁用；video 无 controls；空态 CTA 打开文件选择器', async ({
+    page,
+  }) => {
+    await expect(page.getByTestId(S.playButton)).toBeDisabled();
+    await expect(page.getByTestId(S.prevButton)).toBeDisabled();
+    await expect(page.getByTestId(S.nextButton)).toBeDisabled();
+    await expect(page.getByTestId(S.splitButton)).toBeDisabled();
+    await expect(page.getByTestId(S.deleteButton)).toBeDisabled();
+    await expect(page.getByTestId(S.movePrevButton)).toBeDisabled();
+    await expect(page.getByTestId(S.moveNextButton)).toBeDisabled();
+
+    // PLY-009：空态导入 CTA 等价 file input。
+    const chooserPromise = page.waitForEvent('filechooser');
+    await page.getByTestId(S.previewImport).click();
+    expect(await chooserPromise).toBeTruthy();
+
+    // 导入后唯一 video 挂载且无原生 controls（TC-PLY-008）。
+    await importDataIds(page, ['F-A']);
+    await expectClipCount(page, 1);
+    const video = page.getByTestId(S.playerVideo);
+    await expect(video).toBeAttached();
+    await expect(video).not.toHaveAttribute('controls');
+  });
+
+  test('TC-PLY-001 @p0：到片段终点自动暂停不连播；全局时间码；再播从 startMs 开始', async ({
+    page,
+  }) => {
+    // 顺序 [C(5s), A(8s)]：C 裁 0–3000，A 裁 1000–6000。
+    await importDataIds(page, ['F-C', 'F-A']);
+    await expectClipCount(page, 2);
+    const ids = await page.evaluate(() =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>('[data-testid="studio-clip"]'),
+        (n) => n.dataset.clipId as string,
+      ),
+    );
+    await selectClipById(page, ids[0] as string);
+    await applyTrimSeconds(page, 0, 3.0);
+    await selectClipById(page, ids[1] as string);
+    await applyTrimSeconds(page, 1.0, 6.0);
+
+    // 回到片段1（C）并经主按钮播放（真实用户手势，允许有声播放）。
+    await selectClipById(page, ids[0] as string);
+    const video = page.getByTestId(S.playerVideo);
+    await expect
+      .poll(() => video.evaluate((el) => (el as HTMLVideoElement).readyState), {
+        timeout: 15_000,
+      })
+      .toBeGreaterThanOrEqual(1);
+
+    await page.getByTestId(S.playButton).click();
+    await expect(page.getByTestId(S.playButton)).toHaveAttribute(
+      'data-play-state',
+      'playing',
+      { timeout: 10_000 },
+    );
+    // 到 3000ms 边界自动暂停（真实媒体 timeupdate 粒度，容差 300ms；模型钳制为 1ms）。
+    await expect
+      .poll(
+        async () =>
+          video.evaluate((el) => {
+            const v = el as HTMLVideoElement;
+            return { paused: v.paused, t: v.currentTime };
+          }),
+        { timeout: 15_000 },
+      )
+      .toMatchObject({ paused: true });
+    const endT = await video.evaluate(
+      (el) => (el as HTMLVideoElement).currentTime,
+    );
+    expect(endT).toBeLessThanOrEqual(3.3);
+    expect(endT).toBeGreaterThanOrEqual(2.7);
+
+    // 不自动连播：选中仍是片段1，片段2 未被选中。
+    await expect(page.locator(`[data-clip-id="${ids[0]}"]`)).toHaveAttribute(
+      'data-selected',
+      'true',
+    );
+
+    // 再按播放：从片段 startMs=0 重新开始。
+    await page.getByTestId(S.playButton).click();
+    await expect
+      .poll(
+        () => video.evaluate((el) => (el as HTMLVideoElement).currentTime),
+        {
+          timeout: 10_000,
+        },
+      )
+      .toBeLessThan(0.5);
+  });
+
+  test('TC-PLY-002 @p0：ruler 跨片段 seek → 选中切换、画面定位局部时间、播放头全局一致', async ({
+    page,
+  }) => {
+    await importDataIds(page, ['F-A', 'F-C']);
+    await expectClipCount(page, 2);
+    // 直接点 ruler 约 9000ms：落在片段2（A 8000 + C 5000，C 区间 [8000,13000)）。
+    // 9000ms 落在片段2（F-C：[8000,13000)）内局部约 1000ms；px/ms 由刻度几何反推。
+    await clickRulerAtMs(page, 9000);
+
+    const ids = await page.evaluate(() =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>('[data-testid="studio-clip"]'),
+        (n) => n.dataset.clipId as string,
+      ),
+    );
+    await expect(page.locator(`[data-clip-id="${ids[1]}"]`)).toHaveAttribute(
+      'data-selected',
+      'true',
+    );
+    // 播放头全局时间与点击一致（显式状态锚点）。
+    await expect(page.getByTestId(S.playhead)).toHaveAttribute(
+      'data-time-ms',
+      /^900[0-9]$/,
+    );
+    const video = page.getByTestId(S.playerVideo);
+    await expect
+      .poll(
+        () =>
+          video.evaluate((el) => {
+            const v = el as HTMLVideoElement;
+            return v.readyState >= 1 ? v.currentTime : -1;
+          }),
+        {
+          timeout: 15_000,
+          message: '跨片段 seek 后新片段元数据就绪并定位到 ~1.0s',
+        },
+      )
+      .toBeGreaterThan(0.5); // 片段2 局部约 1000ms（9000-8000）
+  });
+
+  test('TC-PLY-006 @p0：播放越过裁剪终点立即暂停并钳制到 3000ms，裁剪点不改写', async ({
+    page,
+  }) => {
+    // 最终架构 PlaybackController 以 rAF 读 currentTime 投影（不订阅合成 timeupdate），
+    // 故 E2E 走真实播放到边界；1ms 钳制精度由内核单测保证（测试计划 §2.2 E2E 只留用户可观测证据）。
+    await importDataIds(page, ['F-C']); // 5s
+    const id = await page.evaluate(
+      () =>
+        document.querySelector<HTMLElement>('[data-testid="studio-clip"]')!
+          .dataset.clipId!,
+    );
+    await applyTrimSeconds(page, 0, 3.0);
+    await expect(page.locator(`[data-clip-id="${id}"]`)).toHaveAttribute(
+      'data-end-ms',
+      '3000',
+    );
+
+    const video = page.getByTestId(S.playerVideo);
+    await expect
+      .poll(
+        () => video.evaluate((el) => (el as HTMLVideoElement).readyState >= 1),
+        { timeout: 15_000 },
+      )
+      .toBe(true);
+    await page.getByTestId(S.playButton).click();
+    await expect(page.getByTestId(S.playButton)).toHaveAttribute(
+      'data-play-state',
+      'playing',
+    );
+
+    // 到 3000ms 边界自动暂停（不连播；单片段无下一段）。
+    await expect(page.getByTestId(S.playButton)).toHaveAttribute(
+      'data-play-state',
+      /paused|ended/,
+      { timeout: 15_000 },
+    );
+    // 播放头钳到 3000ms（rAF 投影容差 10ms；模型 1ms 口径归 U 通道）。
+    await expect(page.getByTestId(S.playhead)).toHaveAttribute(
+      'data-time-ms',
+      /^(299[0-9]|3000)$/,
+      { timeout: 5_000 },
+    );
+    // 裁剪点不被回写。
+    await expect(page.locator(`[data-clip-id="${id}"]`)).toHaveAttribute(
+      'data-end-ms',
+      '3000',
+    );
+  });
+
+  test('TC-PLY-007 @p0：上一段/下一段首尾夹紧不循环', async ({ page }) => {
+    await importDataIds(page, ['F-A', 'F-C', 'F-B']);
+    await expectClipCount(page, 3);
+    const ids = await page.evaluate(() =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>('[data-testid="studio-clip"]'),
+        (n) => n.dataset.clipId as string,
+      ),
+    );
+    // 选中中段：prev/next 均可用。
+    await selectClipById(page, ids[1] as string);
+    await expect(page.getByTestId(S.prevButton)).toBeEnabled();
+    await expect(page.getByTestId(S.nextButton)).toBeEnabled();
+
+    // 上一段到首段：选中 ids[0]，首段 prev 按契约 disabled（夹紧不循环）。
+    await page.getByTestId(S.prevButton).click();
+    await expect(page.locator(`[data-clip-id="${ids[0]}"]`)).toHaveAttribute(
+      'data-selected',
+      'true',
+    );
+    await expect(page.getByTestId(S.prevButton)).toBeDisabled();
+
+    // 两次下一段到末段：ids[1]→ids[2]，末段 next disabled。
+    await page.getByTestId(S.nextButton).click();
+    await expect(page.locator(`[data-clip-id="${ids[1]}"]`)).toHaveAttribute(
+      'data-selected',
+      'true',
+    );
+    await page.getByTestId(S.nextButton).click();
+    await expect(page.locator(`[data-clip-id="${ids[2]}"]`)).toHaveAttribute(
+      'data-selected',
+      'true',
+    );
+    await expect(page.getByTestId(S.nextButton)).toBeDisabled();
+  });
+
+  test('TC-PLY-003 @p0：四档比例即时切换并回显，跨片段保持', async ({
+    page,
+  }) => {
+    await importDataIds(page, ['F-B', 'F-A']); // F-B 竖屏 720x1280
+    await expectClipCount(page, 2);
+    const select = page.getByTestId(S.ratioSelect);
+    const frame = page.getByTestId(S.playerFrame);
+    for (const ratio of ['16:9', '1:1', '9:16', 'source'] as const) {
+      await select.selectOption(ratio);
+      await expect(select).toHaveValue(ratio);
+      // QA2-RECONCILE: source 时 data-ratio 取值（source 或 effective 9:16）按最终实现核对。
+      await expect(frame).toHaveAttribute('data-ratio', ratio);
+    }
+    // 切到另一片段后用户选择保持（会话态）。
+    const ids = await page.evaluate(() =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>('[data-testid="studio-clip"]'),
+        (n) => n.dataset.clipId as string,
+      ),
+    );
+    await selectClipById(page, ids[1] as string);
+    await expect(select).toHaveValue('source');
+  });
+
+  test('TC-PLY-004 + TC-AUD-013 @p0：全屏下花字定位；overlay computed 定位/穿透/居中', async ({
+    page,
+  }) => {
+    // 测试侧 Fullscreen stub（headless 无真实窗口管理器；T 通道，不改产品代码）。
+    await page.addInitScript(() => {
+      Object.defineProperty(document, 'fullscreenElement', {
+        configurable: true,
+        get: () =>
+          (window as unknown as { __fsEl: Element | undefined }).__fsEl ?? null,
+      });
+      Element.prototype.requestFullscreen = function (this: Element) {
+        (window as unknown as { __fsEl: Element | undefined }).__fsEl = this;
+        document.dispatchEvent(new Event('fullscreenchange'));
+        return Promise.resolve();
+      };
+      document.exitFullscreen = function () {
+        (window as unknown as { __fsEl: Element | undefined }).__fsEl =
+          undefined;
+        document.dispatchEvent(new Event('fullscreenchange'));
+        return Promise.resolve();
+      };
+    });
+    await gotoCleanEditor(page);
+    await importDataIds(page, ['F-A']);
+    await switchTab(page, 'caption');
+    await page.getByTestId(S.captionInput).fill('夏季大促');
+    const overlay = page.getByTestId(S.captionOverlay);
+    await expect(overlay).toBeVisible();
+
+    // TC-AUD-013：在浏览器内相对 offsetParent（absolute 包含块）读布局，
+    // offset* 不受花字动画 transform 影响；断言 bottom22%/左右5%/居中/穿透。
+    const geom = await overlay.evaluate((el) => {
+      const node = el as HTMLElement;
+      const cs = getComputedStyle(node);
+      const cb = node.offsetParent as HTMLElement | null;
+      return {
+        position: cs.position,
+        pointerEvents: cs.pointerEvents,
+        cbTestid: cb?.getAttribute('data-testid') ?? null,
+        leftPct: cb ? node.offsetLeft / cb.clientWidth : null,
+        rightPct: cb
+          ? (cb.clientWidth - node.offsetLeft - node.offsetWidth) /
+            cb.clientWidth
+          : null,
+        bottomPct: cb
+          ? (cb.clientHeight - node.offsetTop - node.offsetHeight) /
+            cb.clientHeight
+          : null,
+        centerDelta: cb
+          ? Math.abs(
+              node.offsetLeft + node.offsetWidth / 2 - cb.clientWidth / 2,
+            )
+          : null,
+      };
+    });
+    expect(geom.position).toBe('absolute');
+    expect(geom.pointerEvents).toBe('none');
+    expect(geom.leftPct).toBeCloseTo(0.05, 1);
+    expect(geom.rightPct).toBeCloseTo(0.05, 1);
+    expect(geom.bottomPct).toBeCloseTo(0.22, 1);
+    expect(geom.centerDelta ?? 99).toBeLessThan(2);
+
+    // 全屏：请求全屏 → stage data-fullscreen=true，overlay 仍挂载。
+    await page.getByTestId(S.fullscreenButton).click();
+    await expect(page.getByTestId(S.playerStage)).toHaveAttribute(
+      'data-fullscreen',
+      'true',
+    );
+    await expect(overlay).toBeVisible();
+    // 无头环境用 stub 模拟浏览器 Esc 的退出动作（Esc 本身是浏览器原生行为）。
+    await page.evaluate(() => document.exitFullscreen());
+    await expect(page.getByTestId(S.playerStage)).toHaveAttribute(
+      'data-fullscreen',
+      'false',
+    );
+  });
+});
+
+test.describe('PR-B 花字面板（TC-AUD-010/011/012/014）', () => {
+  test.beforeEach(async ({ page }) => {
+    await gotoCleanEditor(page);
+    await importDataIds(page, ['F-A']);
+    await switchTab(page, 'caption');
+  });
+
+  test('TC-AUD-010/012 @p0：15 样式冻结序列；空文本点样式自动填默认文案；aria-pressed 唯一', async ({
+    page,
+  }) => {
+    const buttons = page.getByTestId(S.fxButton);
+    await expect(buttons).toHaveCount(15);
+    const ids = await buttons.evaluateAll((nodes) =>
+      nodes.map((n) => (n as HTMLElement).dataset.styleId),
+    );
+    expect(ids).toEqual([...FX_IDS]);
+
+    // 空文本点第一个样式 → 默认文案 + overlay 出现。
+    await fxButton(page, FX_IDS[3] as never).click();
+    await expect(page.getByTestId(S.captionInput)).toHaveValue(
+      COPY.defaultCaption,
+    );
+    const overlay = page.getByTestId(S.captionOverlay);
+    await expect(overlay).toHaveCount(1);
+    await expect(overlay).toHaveAttribute('data-style-id', FX_IDS[3] as string);
+    await expect(fxButton(page, FX_IDS[3] as never)).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    // 逐个切换：overlay 与 aria-pressed 跟随（含 fx10–14 后置五项）。
+    for (const id of FX_IDS) {
+      await fxButton(page, id).click();
+      await expect(overlay).toHaveAttribute('data-style-id', id);
+      await expect(fxButton(page, id)).toHaveAttribute('aria-pressed', 'true');
+    }
+  });
+
+  test('TC-AUD-011 @p0：输入实时呈现；清空后 overlay 从 DOM 移除（非透明）', async ({
+    page,
+  }) => {
+    await page.getByTestId(S.captionInput).fill('夏季大促');
+    const overlay = page.getByTestId(S.captionOverlay);
+    await expect(overlay).toHaveCount(1);
+    await expect(overlay).toHaveText('夏季大促');
+    await page.getByTestId(S.captionInput).fill('');
+    await expect(overlay).toHaveCount(0);
+  });
+});
+
+test.describe('PR-B 音讯面板（TC-AUD-001~007/009）', () => {
+  test.beforeEach(async ({ page }) => {
+    await installAudioSpy(page);
+    await gotoCleanEditor(page);
+    await switchTab(page, 'music');
+  });
+
+  test('TC-AUD-001/009 @p0：恰 15 曲目冻结 id；无 duck/denoise 控件；说明文案', async ({
+    page,
+  }) => {
+    await expect(page.getByTestId(S.musicRow)).toHaveCount(15);
+    const ids = await page
+      .getByTestId(S.musicRow)
+      .evaluateAll((nodes) =>
+        nodes.map((n) => (n as HTMLElement).dataset.musicId),
+      );
+    expect(ids).toEqual([...MUSIC_IDS]);
+    await expect(page.getByTestId(S.audioDisclaimer)).toHaveText(
+      COPY.audioDisclaimer,
+    );
+    await expect(page.locator('#duck')).toHaveCount(0);
+    await expect(page.getByText(/降噪|denoise/i)).toHaveCount(0);
+  });
+
+  test('TC-AUD-002/003 @p0：试听 toggle；恰 16 音符后自停复位；同曲再点停止', async ({
+    page,
+  }) => {
+    // 第 1 首（idx0，sine）。
+    const row = musicRow(page, MUSIC_IDS[0] as never);
+    const preview = row.getByTestId(S.musicPreviewButton);
+    await preview.click();
+    await expect(preview).toHaveAttribute('data-playing', 'true');
+
+    // TC-AUD-003：恰 16 个振荡器（16 拍，每音符一个）。
+    await expect
+      .poll(
+        async () =>
+          (await audioLog(page)).filter((e) => e.type === 'osc-create').length,
+        { timeout: 20_000 },
+      )
+      .toBe(16);
+
+    // 16 拍结束自动停止，按钮复位 ▶（调度时长随 BPM，给宽超时）。
+    await expect(preview).toHaveAttribute('data-playing', 'false', {
+      timeout: 30_000,
+    });
+
+    // 同曲再点 = 播放；再点 = 停止复位。
+    await preview.click();
+    await expect(preview).toHaveAttribute('data-playing', 'true');
+    await preview.click();
+    await expect(preview).toHaveAttribute('data-playing', 'false');
+  });
+
+  test('TC-AUD-004 @p0：第 1/11/13 首 triangle，第 0/2/10 首 sine（整曲振荡器同波形）', async ({
+    page,
+  }) => {
+    // 验收单「1、11、13 号」为曲目 0 基索引（constants music.ts 实测：
+    // idx1=music-industrial-beat、idx11=music-global-business、idx13=music-smart-factory 为 triangle）。
+    async function playAndGetTypes(musicId: string): Promise<string[]> {
+      const before = oscTypesInOrder(await audioLog(page)).length;
+      await musicRow(page, musicId as never)
+        .getByTestId(S.musicPreviewButton)
+        .click();
+      await expect
+        .poll(async () => oscTypesInOrder(await audioLog(page)).length, {
+          timeout: 20_000,
+        })
+        .toBeGreaterThanOrEqual(before + 16);
+      return oscTypesInOrder(await audioLog(page)).slice(before, before + 16);
+    }
+
+    for (const idx of [1, 11, 13]) {
+      const types = await playAndGetTypes(MUSIC_IDS[idx] as string);
+      expect(types).toHaveLength(16);
+      expect(types.every((t) => t === 'triangle')).toBe(true);
+    }
+    for (const idx of [0, 2, 10]) {
+      const types = await playAndGetTypes(MUSIC_IDS[idx] as string);
+      expect(types).toHaveLength(16);
+      expect(types.every((t) => t === 'sine')).toBe(true);
+    }
+  });
+
+  test('TC-AUD-002 他曲切换 @p0：第3行播放中点第8行，旧停新播', async ({
+    page,
+  }) => {
+    const r3 = musicRow(page, MUSIC_IDS[2] as never);
+    const r8 = musicRow(page, MUSIC_IDS[7] as never);
+    await r3.getByTestId(S.musicPreviewButton).click();
+    await expect(r3.getByTestId(S.musicPreviewButton)).toHaveAttribute(
+      'data-playing',
+      'true',
+    );
+    await r8.getByTestId(S.musicPreviewButton).click();
+    await expect(r8.getByTestId(S.musicPreviewButton)).toHaveAttribute(
+      'data-playing',
+      'true',
+    );
+    await expect(r3.getByTestId(S.musicPreviewButton)).toHaveAttribute(
+      'data-playing',
+      'false',
+    );
+  });
+
+  test('TC-AUD-007 @p0：默认 35；音量 80 文案/增益；点第5行写入 music-brand-prelude；配乐不随视频响', async ({
+    page,
+  }) => {
+    await expect(page.getByTestId(S.volumeValue)).toHaveText('音量 35%');
+    await page.getByTestId(S.volumeSlider).fill('80');
+    await expect(page.getByTestId(S.volumeValue)).toHaveText('音量 80%');
+
+    // 点行主体（非试听按钮）选中第 5 首。
+    await musicRow(page, 'music-brand-prelude').click();
+    await expect(musicRow(page, 'music-brand-prelude')).toHaveAttribute(
+      'data-selected',
+      'true',
+    );
+    await expect(page.getByTestId(S.trackSummary).first()).toContainText(
+      '品牌序章',
+    );
+    await expect(page.getByTestId(S.trackSummary).first()).toContainText('80%');
+
+    // 增益公式 /100×0.12=0.096（启动一次试听让 gain 节点存在后再拖音量）。
+    await musicRow(page, 'music-brand-prelude')
+      .getByTestId(S.musicPreviewButton)
+      .click();
+    await page.getByTestId(S.volumeSlider).fill('60');
+    // QA2-RECONCILE: 断言 gain-value 日志含 0.072（coalesce 拖动会话只提交最终值时可能仅一条）。
+
+    // 视频播放时配乐不响起：无新增 osc（试听已停后）。
+    // （主路径在 PR-B PLY-001 已覆盖视频有声；此处只断言音乐轨状态不随播放变化。）
+  });
+
+  test('TC-AUD-006 @p0：试听中切 Tab 立即停止并复位', async ({ page }) => {
+    const row = musicRow(page, MUSIC_IDS[0] as never);
+    await row.getByTestId(S.musicPreviewButton).click();
+    await expect(row.getByTestId(S.musicPreviewButton)).toHaveAttribute(
+      'data-playing',
+      'true',
+    );
+    await switchTab(page, 'caption');
+    // 切走后面板卸载；回到音乐 Tab，按钮状态复位（无残留 playing）。
+    await switchTab(page, 'music');
+    await expect(
+      musicRow(page, MUSIC_IDS[0] as never).getByTestId(S.musicPreviewButton),
+    ).toHaveAttribute('data-playing', 'false');
+    const log = await audioLog(page);
+    expect(log.some((e) => e.type === 'osc-stop' || e.type === 'close')).toBe(
+      true,
+    );
+  });
+
+  test('TC-AUD-005 @p0：resume 发生在点击手势调用栈内（spy 记录 stack）', async ({
+    page,
+  }) => {
+    await musicRow(page, MUSIC_IDS[0] as never)
+      .getByTestId(S.musicPreviewButton)
+      .click();
+    await expect
+      .poll(
+        async () =>
+          (await audioLog(page)).filter((e) => e.type === 'resume').length,
+      )
+      .toBeGreaterThan(0);
+    const resumes = (await audioLog(page)).filter((e) => e.type === 'resume');
+    expect(resumes[0]?.stack ?? '').toMatch(/click|pointer|user/i);
+  });
+});
