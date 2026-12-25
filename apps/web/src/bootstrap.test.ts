@@ -2,26 +2,55 @@ import { describe, expect, it } from 'vitest';
 
 import { createDefaultServices } from './bootstrap';
 
-// ADR-0011 六端口 + NavigationPort 接缝的最小装配占位（DEV5-03）。
-describe('createDefaultServices（ADR-0011 装配占位）', () => {
-  const services = createDefaultServices();
+// DEV5-04：组合根从 DEV5-03 七键占位演进为真实内核 + media/audio 运行时。
+describe('createDefaultServices（DEV5-04 真实装配）', () => {
+  const services = createDefaultServices({ attachDebugSurface: false });
 
-  it('七个服务键齐备，基础设施三端口在本任务为 null 留位', () => {
+  it('服务键齐备：内核/端口/媒体注册表/导入与片段命令面', () => {
     expect(Object.keys(services).sort()).toEqual(
       [
         'ai',
         'audio',
+        'deleteSelected',
+        'dispose',
+        'importFiles',
+        'kernel',
         'media',
         'merchant',
+        'moveSelected',
         'navigation',
         'render',
+        'splitAtPlayhead',
         'storage',
+        'urlRegistry',
       ].sort(),
     );
-    // 存储/媒体/音频实现归属 DEV4-03/DEV4-01/DEV3（基础设施包尚未创建）
-    expect(services.storage).toBeNull();
+  });
+
+  it('kernel 为真实编辑器内核：默认空工程、壳默认作品名、历史可用', () => {
+    const doc = services.kernel.getDocument();
+    expect(doc.clips).toEqual([]);
+    expect(doc.name).toBe('新建视频');
+    expect(services.kernel.canUndo()).toBe(false);
+    expect(typeof services.kernel.dispatch).toBe('function');
+    expect(typeof services.kernel.dispatchTransient).toBe('function');
+  });
+
+  it('audio 装配为 AudioPreviewPort 面（WebAudioPreview 懒创建 Context）', () => {
+    expect(services.audio).not.toBeNull();
+    for (const method of ['play', 'stop', 'setVolume', 'onState'] as const) {
+      expect(typeof services.audio[method]).toBe('function');
+    }
+  });
+
+  it('media 端口门面在 LocalFileMediaProvider 缺口期为 null，storage 待 DEV4-03', () => {
+    // 驱动/注册表已在运行时装配（importFiles/urlRegistry），仅 MediaProvider
+    // 门面类（ADR-0011 §3.2）待 @hrvs/media 补齐。
     expect(services.media).toBeNull();
-    expect(services.audio).toBeNull();
+    expect(services.storage).toBeNull();
+    expect(typeof services.urlRegistry.retain).toBe('function');
+    expect(typeof services.urlRegistry.release).toBe('function');
+    expect(typeof services.importFiles).toBe('function');
   });
 
   it('MerchantContext 默认返回演示商家（FR-01-4 / TC-SHL-003）', () => {
@@ -51,5 +80,12 @@ describe('createDefaultServices（ADR-0011 装配占位）', () => {
       {} as Parameters<typeof services.render.createRenderJob>[0],
     );
     expect(result).toEqual({ status: 'unsupported' });
+  });
+
+  it('无选中片段时删除/分割命令面返回 ok:false（不抛、不写栈）', () => {
+    expect(services.kernel.getSession().selectedClipId).toBeNull();
+    expect(services.deleteSelected().ok).toBe(false);
+    expect(services.splitAtPlayhead().ok).toBe(false);
+    expect(services.moveSelected(-1).ok).toBe(false);
   });
 });
