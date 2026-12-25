@@ -11,7 +11,9 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "preview": "vite preview --port 4173 --strictPort"
+    "build:test": "vite build --mode testhooks --outDir dist-test",
+    "preview": "vite preview --port 4173 --strictPort",
+    "preview:test": "vite preview --port 4174 --strictPort --outDir dist-test"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
