@@ -74,7 +74,8 @@ Ubuntu 容器全量 26 个视频样片计数：内置 CFT 161 与 chrome 159 **�
 ## 5. CI 实证结果与阶段 2 撤除
 
 - **run**：[51728996911](https://github.com/rexrui/HRVideoCreation/actions/runs/51728996911)（head `dd88fad`，`qa2-tsr9-codec-verify`），tsr9-chromium / tsr9-chrome / tsr9-msedge 三 job **success**；日志 `logs/ci-tsr9-run-51728996911.log`，矩阵 JSON `evidence/ci-tsr9-run-51728996911-matrix.json`。
-- 临时 workflow（`.github/workflows/qa2-tsr9-codec-verify.yml`）与 `e2e/tsr9-codec-verify.spec.ts` 属验证用临时件：**阶段 2 推送两条 @p0 冒烟时一并撤除**（`TSR9_VERIFY=1` 才执行，正式 job 不选中但不得留驻避免漂移）；结论保留在本文档 + REPORT。
+- 临时 workflow（`.github/workflows/qa2-tsr9-codec-verify.yml`）与 `e2e/tsr9-codec-verify.spec.ts` 已在阶段 2（commit `f4f1b32`）撤除；结论保留在本文档 + REPORT。
+- **阶段 2 正式 `ci` run [51732130212](https://github.com/rexrui/HRVideoCreation/actions/runs/51732130212)**（head `4d3acb9`）：10 检查全绿；e2e-chromium 8 passed（5.0s）、e2e-chrome 3 passed（4.5s）、e2e-msedge 3 passed（13.1s）；其中 `smoke-import-fixture.spec.ts` 在 chrome/msedge 对 F-A(H.264) 的硬断言通过，chromium 对 VP9 硬断言通过（H.264 附件留痕，待 QA2-02 全量翻硬断言）。日志 `logs/ci-phase2-run-51732130212.log`。
 - 既有 ci.yml 未改动；三 project 配置未改动。
 
 ## 6. 结论 ② 预案（仅当 CI 与容器结论不一致时启用）

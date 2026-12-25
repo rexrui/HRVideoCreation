@@ -1,0 +1,671 @@
+hint: if you need to wait for the checks of this pull request to finish before continuing, use this instead of polling:
+    gh event listen --resource https://github.com/rexrui/HRVideoCreation/pull/1 --event com.github.pull_request.check_suite.status.changed.v1
+  - It prints the first event as a JSON line on stdout and exits; run it again to wait for the next one.
+  - Add `--timeout` to stop waiting after a while, for example `--timeout 30m`; it then exits with status 8.
+  - Each check suite, such as a workflow run, sends its own event with its conclusion when it completes; after each event, read the checks with `gh pr checks https://github.com/rexrui/HRVideoCreation/pull/1`, and if any are still pending, run the listener again.
+  - It misses changes made before it starts, so read the checks once it is running.
+  - See `gh event listen --help` for other event types.
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline qa2-tsr9-codec-verify rexrui/HRVideoCreation#1 · 51728996911
+Triggered via pull_request less than a minute ago
+
+JOBS
+* tsr9-chrome (ID 159913340567)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run pnpm exec playwright install ffmpeg
+  * Run pnpm build
+  * Run pnpm exec playwright test --project=chrome --grep=@tsr9-verify
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* tsr9-chromium (ID 159913340852)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run pnpm exec playwright install ffmpeg
+  * Run pnpm build
+  * Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* tsr9-msedge (ID 159913340954)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  * Run pnpm install --frozen-lockfile
+  * Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run pnpm exec playwright install ffmpeg
+  * Run pnpm build
+  * Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify
+  * Run actions/upload-artifact@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline qa2-tsr9-codec-verify rexrui/HRVideoCreation#1 · 51728996911
+Triggered via pull_request less than a minute ago
+
+JOBS
+* tsr9-chrome (ID 159913340567)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run pnpm exec playwright install ffmpeg
+  * Run pnpm build
+  * Run pnpm exec playwright test --project=chrome --grep=@tsr9-verify
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* tsr9-chromium (ID 159913340852)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  - Run pnpm exec playwright install ffmpeg
+  ✓ Run pnpm build
+  * Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* tsr9-msedge (ID 159913340954)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  - Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run pnpm exec playwright install ffmpeg
+  * Run pnpm build
+  * Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline qa2-tsr9-codec-verify rexrui/HRVideoCreation#1 · 51728996911
+Triggered via pull_request less than a minute ago
+
+JOBS
+* tsr9-chrome (ID 159913340567)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run pnpm exec playwright install ffmpeg
+  * Run pnpm build
+  * Run pnpm exec playwright test --project=chrome --grep=@tsr9-verify
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* tsr9-chromium (ID 159913340852)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  - Run pnpm exec playwright install ffmpeg
+  ✓ Run pnpm build
+  ✓ Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify
+  ✓ Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* tsr9-msedge (ID 159913340954)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  - Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run pnpm exec playwright install ffmpeg
+  ✓ Run pnpm build
+  * Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline qa2-tsr9-codec-verify rexrui/HRVideoCreation#1 · 51728996911
+Triggered via pull_request less than a minute ago
+
+JOBS
+* tsr9-chrome (ID 159913340567)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run pnpm exec playwright install ffmpeg
+  * Run pnpm build
+  * Run pnpm exec playwright test --project=chrome --grep=@tsr9-verify
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+✓ tsr9-chromium in 49s (ID 159913340852)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  - Run pnpm exec playwright install ffmpeg
+  ✓ Run pnpm build
+  ✓ Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Cache Playwright browsers
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* tsr9-msedge (ID 159913340954)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  - Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run pnpm exec playwright install ffmpeg
+  ✓ Run pnpm build
+  ✓ Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+tsr9-chromium: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline qa2-tsr9-codec-verify rexrui/HRVideoCreation#1 · 51728996911
+Triggered via pull_request about 1 minute ago
+
+JOBS
+* tsr9-chrome (ID 159913340567)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run pnpm exec playwright install ffmpeg
+  * Run pnpm build
+  * Run pnpm exec playwright test --project=chrome --grep=@tsr9-verify
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+✓ tsr9-chromium in 49s (ID 159913340852)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  - Run pnpm exec playwright install ffmpeg
+  ✓ Run pnpm build
+  ✓ Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Cache Playwright browsers
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ tsr9-msedge in 1m1s (ID 159913340954)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  - Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run pnpm exec playwright install ffmpeg
+  ✓ Run pnpm build
+  ✓ Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Cache Playwright browsers
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+tsr9-chromium: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+tsr9-msedge: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline qa2-tsr9-codec-verify rexrui/HRVideoCreation#1 · 51728996911
+Triggered via pull_request about 1 minute ago
+
+JOBS
+* tsr9-chrome (ID 159913340567)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run pnpm exec playwright install ffmpeg
+  * Run pnpm build
+  * Run pnpm exec playwright test --project=chrome --grep=@tsr9-verify
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+✓ tsr9-chromium in 49s (ID 159913340852)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  - Run pnpm exec playwright install ffmpeg
+  ✓ Run pnpm build
+  ✓ Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Cache Playwright browsers
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ tsr9-msedge in 1m1s (ID 159913340954)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  - Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run pnpm exec playwright install ffmpeg
+  ✓ Run pnpm build
+  ✓ Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Cache Playwright browsers
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+tsr9-chromium: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+tsr9-msedge: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline qa2-tsr9-codec-verify rexrui/HRVideoCreation#1 · 51728996911
+Triggered via pull_request about 1 minute ago
+
+JOBS
+* tsr9-chrome (ID 159913340567)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  ✓ Run pnpm exec playwright install chrome
+  - Run pnpm exec playwright install ffmpeg
+  ✓ Run pnpm build
+  * Run pnpm exec playwright test --project=chrome --grep=@tsr9-verify
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+✓ tsr9-chromium in 49s (ID 159913340852)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  - Run pnpm exec playwright install ffmpeg
+  ✓ Run pnpm build
+  ✓ Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Cache Playwright browsers
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ tsr9-msedge in 1m1s (ID 159913340954)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  - Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run pnpm exec playwright install ffmpeg
+  ✓ Run pnpm build
+  ✓ Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Cache Playwright browsers
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+tsr9-chromium: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+tsr9-msedge: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline qa2-tsr9-codec-verify rexrui/HRVideoCreation#1 · 51728996911
+Triggered via pull_request about 1 minute ago
+
+JOBS
+* tsr9-chrome (ID 159913340567)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  ✓ Run pnpm exec playwright install chrome
+  - Run pnpm exec playwright install ffmpeg
+  ✓ Run pnpm build
+  * Run pnpm exec playwright test --project=chrome --grep=@tsr9-verify
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+✓ tsr9-chromium in 49s (ID 159913340852)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  - Run pnpm exec playwright install ffmpeg
+  ✓ Run pnpm build
+  ✓ Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Cache Playwright browsers
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ tsr9-msedge in 1m1s (ID 159913340954)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  - Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run pnpm exec playwright install ffmpeg
+  ✓ Run pnpm build
+  ✓ Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Cache Playwright browsers
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+tsr9-chromium: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+tsr9-msedge: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline qa2-tsr9-codec-verify rexrui/HRVideoCreation#1 · 51728996911
+Triggered via pull_request about 1 minute ago
+
+JOBS
+* tsr9-chrome (ID 159913340567)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  ✓ Run pnpm exec playwright install chrome
+  - Run pnpm exec playwright install ffmpeg
+  ✓ Run pnpm build
+  ✓ Run pnpm exec playwright test --project=chrome --grep=@tsr9-verify
+  ✓ Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+✓ tsr9-chromium in 49s (ID 159913340852)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  - Run pnpm exec playwright install ffmpeg
+  ✓ Run pnpm build
+  ✓ Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Cache Playwright browsers
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ tsr9-msedge in 1m1s (ID 159913340954)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  - Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run pnpm exec playwright install ffmpeg
+  ✓ Run pnpm build
+  ✓ Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Cache Playwright browsers
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+tsr9-chromium: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+tsr9-msedge: .github#2
+
+✓ m0-baseline qa2-tsr9-codec-verify rexrui/HRVideoCreation#1 · 51728996911
+Triggered via pull_request about 1 minute ago
+
+JOBS
+✓ tsr9-chrome in 1m14s (ID 159913340567)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  ✓ Run pnpm exec playwright install chrome
+  - Run pnpm exec playwright install ffmpeg
+  ✓ Run pnpm build
+  ✓ Run pnpm exec playwright test --project=chrome --grep=@tsr9-verify
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Cache Playwright browsers
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ tsr9-chromium in 49s (ID 159913340852)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  - Run pnpm exec playwright install ffmpeg
+  ✓ Run pnpm build
+  ✓ Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Cache Playwright browsers
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ tsr9-msedge in 1m1s (ID 159913340954)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  - Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run pnpm exec playwright install ffmpeg
+  ✓ Run pnpm build
+  ✓ Run pnpm exec playwright test --project=msedge --grep=@tsr9-verify
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Cache Playwright browsers
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+tsr9-chromium: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+tsr9-msedge: .github#2
+

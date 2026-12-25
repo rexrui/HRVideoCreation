@@ -55,8 +55,8 @@
 | chromium（CFT 161） | 3 连 | 9/9 ✅ | 3.2s / 7.8s / 2.7s |
 | chrome（系统 159，含 H.264 硬断言） | 3 连 | 9/9 ✅ | 5.7s / 4.4s / 4.4s |
 
-日志：`logs/smoke-3runs-macos.log`。另有全量 chromium（含 dnd-probe）4 passed + TSR9 spec 按设计 skip；TSR9 临时 spec 本地 TSR9_VERIFY=1 双通道预飞 2 passed（`logs/tsr9-local-preflight.log`）。
-本机无 msedge（未安装），windows 通道以 CI 为准（DEV5-02 既有 50s 绿跑为外壳冒烟；H.264 解码由临时 job 补证）。
+日志：`logs/smoke-3runs-macos.log`。另有全量 chromium（含 dnd-probe、qa2-selftest 4 条）8 passed；TSR9 临时 spec 本地 TSR9_VERIFY=1 双通道预飞 2 passed（`logs/tsr9-local-preflight.log`）。
+**CI 实测（阶段 2 正式 `ci` run [51732130212](https://github.com/rexrui/HRVideoCreation/actions/runs/51732130212)，head `4d3acb9`，2026-12-25）**：10 检查全绿、e2e-large skipped；e2e-chromium **8 passed (5.0s)**（全量含 dnd-probe、selftest 4 条、3 条 @p0）、e2e-chrome **3 passed (4.5s)**（@p0，含 H.264 硬断言）、e2e-msedge **3 passed (13.1s)**（windows @p0，含 H.264 硬断言及 OS 拖拽）；job 墙钟 50s / 45s / 62s（日志 `logs/ci-phase2-run-51732130212.log`）。三连跑以本地 6 轮 18 用例 + CI 三通道各 1 轮为证据，0 flake。
 
 ## 4. 质量闸自查
 
@@ -74,8 +74,8 @@
 ## 6. 待 DEV-5 协同 / 阻塞清单
 
 1. **TSR-9 CI 签收（已完成）**：run [51728996911](https://github.com/rexrui/HRVideoCreation/actions/runs/51728996911) 三通道 success，结论 ① 正式成立。阶段 1 推送 commit `dd88fad` 含 QA2 助手 + 临时 spec/workflow + 6 个探测样片。
-2. **阶段 2 待 DEV-5 推送**：① 推两条新 @p0 冒烟（`e2e/smoke-import-fixture.spec.ts`、`e2e/smoke-idb-seed.spec.ts`）与 `e2e/qa2-selftest.spec.ts`；② **补齐冒烟所需 fixture**：阶段 1 只推了 6 个探测样片，冒烟 2 用到 `F-C`（`fixtures/demo-c.mp4`）尚未在远端，需连同 QA-1 的 27 件入仓样片一并推（或至少 F-C；manifest 已是全量，文件缺失会致 `fixtureByDataId('F-C')` 上传失败）；③ 撤除 `.github/workflows/qa2-tsr9-codec-verify.yml` 与 `e2e/tsr9-codec-verify.spec.ts`；④ 带 `docs/qa/qa2-01/` 报告与证据入库；⑤ 推后确认三 project `e2e` @p0 全绿（17–21 用例级）并回填 run 链接。
-3. **TSR-4 双 webServer**：按 `TSR4-双webServer需求单-DEV5.md` 实现 4173/4174 双 preview、build:test、CI 双产物（测试构建不归档 web-dist）。
+2. **阶段 2 推送与正式 `ci`（已完成）**：commit `f4f1b32`（三条冒烟 + 全量 27 件入仓 fixture + 撤除 `qa2-tsr9-codec-verify.yml` 与 `e2e/tsr9-codec-verify.spec.ts`）、`aaa524a`（QA2-01 报告/证据/日志入库）、`4d3acb9`（DEV5-02 文档）；正式 run [51732130212](https://github.com/rexrui/HRVideoCreation/actions/runs/51732130212) **全绿**（e2e-chromium 8 passed / e2e-chrome 3 passed / e2e-msedge 3 passed，10 检查全 success）。远端树与本地 QA2 文件零差异（`git diff origin/m0-baseline -- e2e docs/qa/qa2-01` 空）。
+3. **TSR-4 双 webServer**：按 `TSR4-双webServer需求单-DEV5.md` 实现 4173/4174 双 preview、build:test、CI 双产物（测试构建不归档 web-dist）——待 DEV-5 排期（M1 提测前）。
 4. **TSR-12**：DEV4 暴露 PROBE_TIMEOUT 测试构建值（10000/200 断言点），QA2-02 落断言。
-5. 阻塞：无。
+5. 阻塞：无。QA2-01 任务范围全部完成。
 6. 次生登记：probe-decode.mjs 的 playwright 解析依赖 cwd（建议 QA1/DEV5 锁定）；H.265 CI 三通道均 err4（仅 macOS 系统 Chrome 可播），TC-NFR-009 期望按 OS/通道分写；AVI 全系不解复用，与 IMP-008 失败联动一致。
