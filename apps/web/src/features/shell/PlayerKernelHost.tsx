@@ -12,6 +12,10 @@
  *   本组件不创建/撤销 ObjectURL（红线 #5）；
  * - doc/ratio/selectedClipId 经内核细粒度 selector 订阅，60fps globalMs
  *   高频态由 Player 内部 usePlayerSelector 叶子订阅，不回流壳层。
+ *
+ * 字幕叠加层不在本宿主挂 PR#34 的临时 KernelCaptionOverlay：全页唯一的
+ * caption overlay 以 PR#41 features/overlay（createCaptionOverlay）为准，
+ * 待 #41 合入后由 DEV5-04 在 PlayerStage `.edframe` videoHost 之后挂载。
  */
 import { useCallback, useMemo } from 'react';
 import type { JSX } from 'react';

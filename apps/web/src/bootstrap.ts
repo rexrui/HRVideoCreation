@@ -6,11 +6,12 @@
  *
  * DEV5-04 M1 集成期装配状态：
  * - kernel：createEditorKernel 真实内核（历史/选择器/FSM/瞬态通道）；
+ * - 素材导入：DEV4-02 features/library 的 createLibraryImportController
+ *   作为唯一导入 facade（过滤/会话去重/一条 addClips/探测回写/裁剪提示），
+ *   shell 隐藏 input、素材库导入区与后续视频轨拖放共用同一实例；
  * - media 运行时：ObjectUrlRegistry + createBrowserProbeMediaDriver 在
- *   ./bootstrap/studioRuntime 装配，导入编排见 ./bootstrap/importMedia
- *   （@hrvs/media 的 LocalFileMediaProvider 门面在当前基线尚缺——
- *   ADR-0011 §3.2/契约 §9.2 缺口，已登记给 DEV4 owner；就绪后导入面
- *   无缝换为 MediaProvider，kernel 命令/回写顺序不变）；
+ *   ./bootstrap/studioRuntime 装配；@hrvs/media 的 LocalFileMediaProvider
+ *   门面类（ADR-0011 §3.2/契约 §9.2）仍缺，MediaProvider 端口保持 null；
  * - audio：WebAudioPreview 经 AudioPreviewPort 装配（AudioContext 懒创建）；
  * - storage：仍为 null，DEV4-03 落地后在此替换为 IdbProjectStorage；
  * - merchant/navigation/ai/render：DEV5-03 四实现保持不变。
@@ -18,6 +19,7 @@
 import type {
   AiGenerationPort,
   AudioPreviewPort,
+  ClipId,
   KernelInstance,
   MediaProvider,
   MerchantContextPort,
@@ -26,6 +28,7 @@ import type {
   RenderPort,
 } from '@hrvs/core';
 import type { ObjectUrlRegistry } from '@hrvs/media';
+import type { LibraryImportController } from './features/library';
 
 import {
   ConstantMerchantContext,
@@ -35,12 +38,23 @@ import {
 } from './bootstrap/localPorts';
 import { createStudioRuntime } from './bootstrap/studioRuntime';
 import type { StudioRuntimeOptions } from './bootstrap/studioRuntime';
-import type { ImportFilesOutcome } from './bootstrap/importMedia';
 import type { StudioCommandResult } from './bootstrap/studioCommands';
 
-export type { ImportFilesOutcome } from './bootstrap/importMedia';
 export type { StudioCommandResult } from './bootstrap/studioCommands';
 export type { StudioRuntimeOptions } from './bootstrap/studioRuntime';
+
+/** shell 隐藏文件输入路径的导入结果 Toast 汇总（适配 DEV4-02 facade）。 */
+export interface ImportFilesOutcome {
+  /** 实际入工程的文件/片段数。 */
+  readonly accepted: number;
+  /** 被类型过滤跳过的文件数。 */
+  readonly skippedCount: number;
+  /** 探测失败数（DEV4-02 facade 以描述符四态承载，当前汇总恒 0，保留字段）。 */
+  readonly failedCount: number;
+  readonly clipIds: readonly ClipId[];
+  /** 探测 ready 后的裁剪自动调整提示（FR-03-4 b 冻结文案）。 */
+  readonly adjustedMessages: readonly string[];
+}
 
 export interface AppServices {
   /** 真实编辑器内核（DEV1-02/03；TimelineKernel/ClipInspector 唯一注入面）。 */
@@ -57,15 +71,17 @@ export interface AppServices {
   storage: ProjectStoragePort | null;
   /**
    * MediaProvider 门面：@hrvs/media LocalFileMediaProvider 缺口期保持 null；
-   * 导入当前由 {@link AppServices.importFiles} 应用层编排承担。
-   * DEV4-02 素材库卡片直接使用 {@link AppServices.urlRegistry} 取播放 URL。
+   * 导入/素材卡片当前由 {@link AppServices.library} facade 与
+   * {@link AppServices.urlRegistry} 承担。
    */
   media: MediaProvider | null;
   /** AudioPreviewPort：@hrvs/audio WebAudioPreview（手势内懒创建 AudioContext）。 */
   audio: AudioPreviewPort;
   /** ObjectURL 引用计数注册表（红线 #5；retain/release/liveUrlCount 唯一出口）。 */
   urlRegistry: ObjectUrlRegistry;
-  /** 导入真实视频文件：过滤→addClips→retain→探测回写（返回 Toast 汇总）。 */
+  /** DEV4-02 共享导入/素材控制器（素材库面板 controller 与 shell 输入共用）。 */
+  library: LibraryImportController;
+  /** 导入真实视频文件（shell 隐藏 input 入口；内部委托 library facade）。 */
   importFiles(files: readonly File[]): Promise<ImportFilesOutcome>;
   /** 在播放头分割选中片段（core splitClip 命令；拒绝返回 reason）。 */
   splitAtPlayhead(): StudioCommandResult;
@@ -73,7 +89,7 @@ export interface AppServices {
   deleteSelected(): StudioCommandResult;
   /** 选中片段前移/后移一条（core reorderClips 命令；DnD 排序归 DEV2-02）。 */
   moveSelected(delta: -1 | 1): StudioCommandResult;
-  /** 释放运行时（在途探测 abort；测试卸载/页面生命周期收口）。 */
+  /** 释放运行时（在途探测 abort/退订；测试卸载/页面生命周期收口）。 */
   dispose(): void;
 }
 
@@ -96,7 +112,17 @@ export function createDefaultServices(
     media: null,
     audio: runtime.audio,
     urlRegistry: runtime.registry,
-    importFiles: (files) => runtime.importer.importFiles(files),
+    library: runtime.library,
+    importFiles: async (files) => {
+      const result = await runtime.library.importFiles(files, 'file-input');
+      return {
+        accepted: result.importedCount,
+        skippedCount: result.skippedCount,
+        failedCount: 0,
+        clipIds: result.createdClipIds,
+        adjustedMessages: result.adjustedMessages,
+      };
+    },
     splitAtPlayhead: () => runtime.commands.splitAtPlayhead(),
     deleteSelected: () => runtime.commands.deleteSelected(),
     moveSelected: (delta) => runtime.commands.moveSelected(delta),

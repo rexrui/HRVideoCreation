@@ -8,14 +8,14 @@ import { useToast } from '../../components/ui/Toast';
 import type { AppServices } from '../../bootstrap';
 import { useServices } from '../../servicesContext';
 import { ClipInspector } from '../inspector';
+import { LibraryPanel } from '../library';
 import {
   createTimelineLabels,
   TimelineKernel,
   useKernelDocumentSelector,
 } from '../timeline';
-import { LibraryPanel } from './LibraryPanel';
+import { FunctionPanelHost } from './FunctionPanelHost';
 import { PlayerKernelHost } from './PlayerKernelHost';
-import { getShellTab } from './shellTabs';
 import type { ShellTabId } from './shellTabs';
 import { ToolRail } from './ToolRail';
 import { TopBar } from './TopBar';
@@ -134,10 +134,11 @@ export function EditorShell({
         if (outcome.skippedCount > 0) {
           details.push(`跳过 ${outcome.skippedCount} 个非视频文件`);
         }
-        if (outcome.failedCount > 0) {
-          details.push(`${outcome.failedCount} 个探测失败`);
-        }
         toast.success(details.join('，'));
+        // 探测 ready 后的裁剪自动调整是逐素材警告（FR-03-4 b）。
+        for (const message of outcome.adjustedMessages) {
+          toast.warning(message);
+        }
       } catch {
         toast.error('导入失败，请重试');
       }
@@ -212,8 +213,6 @@ export function EditorShell({
     }
   }, [services, toast]);
 
-  const activeTabMeta = getShellTab(activeTab);
-
   return (
     <div className={shellStyles.shell} data-testid="studio-editor">
       <TopBar
@@ -228,7 +227,15 @@ export function EditorShell({
 
       <div className={shellStyles.work}>
         <ToolRail active={activeTab} onSelect={handleSelectTab} />
-        <LibraryPanel tab={activeTabMeta} onRequestImport={requestImport} />
+        <LibraryPanel
+          kernel={kernel}
+          controller={services.library}
+          activeTab={activeTab}
+          onRequestImport={requestImport}
+          functionPanel={
+            <FunctionPanelHost activeTab={activeTab} kernel={kernel} />
+          }
+        />
         <div className={shellStyles.right}>
           <PlayerKernelHost
             kernel={kernel}
