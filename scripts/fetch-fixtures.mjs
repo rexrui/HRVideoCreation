@@ -7,11 +7,14 @@
  * - manifest 中 placeholder:true 或主机 *.placeholder.invalid 默认 skip（退出 0），
  *   --require-all 时视为失败（nightly job 用）；
  * - 参数：--manifest <path>（默认 fixtures/manifest.json）、--only <id,...>、
- *   --verify（只校验已下载）、--force（重下）、--require-all。
+ *   --verify（只校验已下载）、--force（重下）、--require-all、
+ *   --generate <id>（TSR-7：执行 manifest 条目的 generate 命令本地合成，
+ *   再做最小字节/ffprobe 规格校验并登记 <id>.report.txt）。
  *
  * 来源与 license 由 QA1-02 登记、Owner/甲SA 确认后填入，禁止私自上传分发。
  * 不接受证书错误、不读任何环境密钥。
  */
+import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   createReadStream,
@@ -22,6 +25,7 @@ import {
   renameSync,
   statSync,
   unlinkSync,
+  writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,12 +41,14 @@ function parseArgs(argv) {
     verify: false,
     force: false,
     requireAll: false,
+    generate: null,
   };
   for (let i = 2; i < argv.length; i += 1) {
     const token = argv[i];
     if (token === '--verify') args.verify = true;
     else if (token === '--force') args.force = true;
     else if (token === '--require-all') args.requireAll = true;
+    else if (token === '--generate') args.generate = String(argv[++i] ?? '');
     else if (token === '--manifest') args.manifest = argv[++i];
     else if (token === '--only') {
       args.only = String(argv[++i] ?? '')
@@ -133,6 +139,136 @@ async function download(entry, destination) {
   }
 }
 
+/**
+ * TSR-7：执行 manifest 条目的 generate 命令（仓库内可信清单；以 bash -c 运行，
+ * 工作目录固定为仓库根，stdio 直接继承以展示 ffmpeg 进度）。
+ */
+function runGenerateCommand(command) {
+  return new Promise((resolve, reject) => {
+    const child = spawn('bash', ['-c', command], {
+      cwd: repoRoot,
+      stdio: 'inherit',
+    });
+    child.on('error', reject);
+    child.on('close', (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(`generate 命令退出码 ${code}：${command}`));
+    });
+  });
+}
+
+/**
+ * TSR-7 生成后 ffprobe 规格校验：文件必须可探测、时长为正且至少含一路视频流。
+ * 返回结构化探测摘要；ffprobe 缺失/退出非 0/JSON 异常均视为校验失败。
+ */
+function probeGenerated(file) {
+  const result = spawnSync(
+    'ffprobe',
+    [
+      '-v',
+      'error',
+      '-show_entries',
+      'format=duration,size:stream=codec_type,codec_name,width,height',
+      '-of',
+      'json',
+      file,
+    ],
+    { encoding: 'utf8' },
+  );
+  if (result.error) {
+    return { ok: false, reason: `ffprobe 不可用：${result.error.message}` };
+  }
+  if (result.status !== 0) {
+    return {
+      ok: false,
+      reason: `ffprobe 校验失败：${(result.stderr || '').trim().slice(0, 300)}`,
+    };
+  }
+  let probe;
+  try {
+    probe = JSON.parse(result.stdout);
+  } catch (error) {
+    return {
+      ok: false,
+      reason: `ffprobe 输出无法解析：${error instanceof Error ? error.message : String(error)}`,
+    };
+  }
+  const durationMs = Math.round(Number(probe.format?.duration) * 1000);
+  const videoStream = (probe.streams ?? []).find(
+    (stream) => stream.codec_type === 'video',
+  );
+  if (!Number.isFinite(durationMs) || durationMs <= 0 || !videoStream) {
+    return {
+      ok: false,
+      reason: 'ffprobe 未取得正时长/视频流（生成文件可能损坏或非视频）',
+    };
+  }
+  return {
+    ok: true,
+    durationMs,
+    width: videoStream.width ?? null,
+    height: videoStream.height ?? null,
+    codec: videoStream.codec_name ?? null,
+  };
+}
+
+/**
+ * TSR-7 `--generate <id>` 主流程：执行 generate → 存在性/最小字节 →
+ * ffprobe 规格 → SHA-256 留痕 → 登记 <id>.report.txt（若生成脚本未自带报告，
+ * 由本脚本补写最小报告；已存在（如 generate-large.sh 的完整 ffprobe 报告）
+ * 则保留不覆盖）。
+ */
+async function generateEntry(entry) {
+  if (typeof entry.generate !== 'string' || entry.generate.trim() === '') {
+    throw new Error(
+      `条目 ${entry.id} 没有 generate 命令（manifest generate 字段缺失）`,
+    );
+  }
+  const destination = join(cacheDir, entry.id);
+  const reportPath = `${destination}.report.txt`;
+
+  console.log(`[generate] ${entry.id}：${entry.generate}`);
+  await runGenerateCommand(entry.generate);
+
+  if (!existsSync(destination)) {
+    throw new Error(`generate 完成但产物不存在：${destination}`);
+  }
+  const actualSize = statSync(destination).size;
+  if (typeof entry.minBytes === 'number' && actualSize < entry.minBytes) {
+    throw new Error(
+      `最小字节校验失败：实际 ${actualSize} < minBytes ${entry.minBytes}`,
+    );
+  }
+
+  const probe = probeGenerated(destination);
+  if (!probe.ok) {
+    throw new Error(probe.reason);
+  }
+  const sha256 = await hashFile(destination);
+
+  if (!existsSync(reportPath)) {
+    const lines = [
+      `id=${entry.id}`,
+      `generated_at=${new Date().toISOString()}`,
+      `generator=scripts/fetch-fixtures.mjs --generate (TSR-7)`,
+      `bytes=${actualSize}`,
+      `sha256=${sha256}`,
+      `durationMs=${probe.durationMs}`,
+      `video=${probe.codec ?? 'unknown'} ${probe.width ?? '?'}x${probe.height ?? '?'}`,
+      `spec=${entry.spec ?? ''}`,
+      '',
+    ];
+    writeFileSync(reportPath, lines.join('\n'), 'utf8');
+  }
+
+  console.log(
+    `[generated] ${entry.id}（${actualSize} 字节，${probe.durationMs}ms，` +
+      `${probe.codec ?? '?'} ${probe.width ?? '?'}x${probe.height ?? '?'}，` +
+      `sha256=${sha256.slice(0, 12)}…，报告 ${reportPath}）`,
+  );
+  return { bytes: actualSize, sha256, probe, reportPath };
+}
+
 async function main() {
   const args = parseArgs(process.argv);
   const manifestPath = join(repoRoot, args.manifest);
@@ -142,6 +278,26 @@ async function main() {
   }
   const parsed = JSON.parse(readFileSync(manifestPath, 'utf8'));
   const entries = Array.isArray(parsed) ? parsed : parsed.fixtures;
+
+  // TSR-7：本地生成分支独立于下载/校验循环；占位条目也允许经 generate 合成。
+  if (args.generate) {
+    const entry = entries.find((item) => item.id === args.generate);
+    if (!entry) {
+      console.error(`--generate 中的 id 不在 manifest：${args.generate}`);
+      process.exit(1);
+    }
+    mkdirSync(cacheDir, { recursive: true });
+    try {
+      await generateEntry(entry);
+    } catch (error) {
+      console.error(
+        `✕ 生成失败 ${entry.id}：${error instanceof Error ? error.message : String(error)}`,
+      );
+      process.exit(1);
+    }
+    return;
+  }
+
   let selected = entries;
   if (args.only.length > 0) {
     selected = entries.filter((entry) => args.only.includes(entry.id));
