@@ -14,7 +14,7 @@ import {
   useKernelDocumentSelector,
 } from '../timeline';
 import { LibraryPanel } from './LibraryPanel';
-import { PlayerArea } from './PlayerArea';
+import { PlayerKernelHost } from './PlayerKernelHost';
 import { getShellTab } from './shellTabs';
 import type { ShellTabId } from './shellTabs';
 import { ToolRail } from './ToolRail';
@@ -230,7 +230,11 @@ export function EditorShell({
         <ToolRail active={activeTab} onSelect={handleSelectTab} />
         <LibraryPanel tab={activeTabMeta} onRequestImport={requestImport} />
         <div className={shellStyles.right}>
-          <PlayerArea onRequestImport={requestImport} />
+          <PlayerKernelHost
+            kernel={kernel}
+            urlRegistry={services.urlRegistry}
+            onRequestImport={requestImport}
+          />
           <ClipInspector kernel={kernel} />
           <div className={shellStyles.timelineSlot}>
             <TimelineKernel
