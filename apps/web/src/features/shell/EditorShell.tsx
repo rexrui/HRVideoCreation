@@ -1,16 +1,22 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, JSX } from 'react';
+
+import { createSetProjectNameCommand } from '@hrvs/core';
+import { FX_STYLES, MUSIC_TRACKS } from '@hrvs/constants';
 
 import { useToast } from '../../components/ui/Toast';
 import type { AppServices } from '../../bootstrap';
 import { useServices } from '../../servicesContext';
+import { ClipInspector } from '../inspector';
+import {
+  createTimelineLabels,
+  TimelineKernel,
+  useKernelDocumentSelector,
+} from '../timeline';
 import { LibraryPanel } from './LibraryPanel';
-import { InspectorPanel } from './InspectorPanel';
 import { PlayerArea } from './PlayerArea';
-import { PROJECT_NAME_DEFAULT } from './projectName';
 import { getShellTab } from './shellTabs';
 import type { ShellTabId } from './shellTabs';
-import { TimelineArea } from './TimelineArea';
 import { ToolRail } from './ToolRail';
 import { TopBar } from './TopBar';
 import shellStyles from './EditorShell.module.css';
@@ -19,36 +25,71 @@ export interface EditorShellProps {
   /** 测试/DEV5-04 注入服务；默认取 ServicesContext（再兜底默认装配）。 */
   services?: AppServices;
   initialTab?: ShellTabId;
-  initialProjectName?: string;
   /**
-   * 当前工程片段数：壳阶段由 props 传入（默认 0=空工程，FR-01-6）；
-   * DEV5-04 接 kernel 后改由文档态订阅派生（见 bootstrap/kernelBinding）。
+   * 文件选择回调：注入时文件完全交由外部处理（测试/定制入口）；
+   * 缺省走组合根 importFiles 真实导入编排（addClips + 探测回写）。
    */
-  clipCount?: number;
-  /** 文件选择回调：DEV4-01 媒体运行时接入前，默认走占位 Toast。 */
   onImportFiles?: (files: File[]) => void;
 }
 
+/** core 命令拒绝 reason → 用户可见提示（未知 reason 给通用文案，不外露错误码）。 */
+function commandRejectionMessage(reason: string): string {
+  if (reason.includes('segment-too-short')) {
+    return '片段过短，无法在当前播放位置分割';
+  }
+  if (reason.includes('empty-selection') || reason.includes('no-selection')) {
+    return '请先在时间轴选择一个片段';
+  }
+  if (reason.includes('index-out-of-bounds') || reason.includes('no-op')) {
+    return '片段已在边界位置';
+  }
+  return '当前操作无法完成';
+}
+
 /**
- * Studio 应用壳（DEV5-03；M1 其他模块的宿主）：
+ * Studio 应用壳（DEV5-03 骨架；DEV5-04 集成宿主）：
  * 顶栏 + 三列栅格（工具轨/素材库/右侧 2×2 工作区）+ 隐藏文件选择器。
- * 本组件只持有壳状态（激活 Tab、作品名、缩放），不实现编辑业务。
+ *
+ * DEV5-04 起本组件只持有壳状态（激活 Tab）；作品名/片段数/选中/缩放/播放头
+ * 全部来自真实 EditorKernel 订阅（F-1 细粒度选择器，见 bootstrap/kernelBinding
+ * 与 TimelineKernel），业务组件（TimelineKernel/ClipInspector）内部不再由壳传态。
  */
 export function EditorShell({
   services: servicesProp,
   initialTab = 'materials',
-  initialProjectName = PROJECT_NAME_DEFAULT,
-  clipCount = 0,
   onImportFiles,
 }: EditorShellProps): JSX.Element {
   const contextServices = useServices();
   const services = servicesProp ?? contextServices;
+  const { kernel } = services;
   const toast = useToast();
 
   const [activeTab, setActiveTab] = useState<ShellTabId>(initialTab);
-  const [projectName, setProjectName] = useState(initialProjectName);
-  const [zoom, setZoom] = useState(1);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // F-1：原始值 selector + Object.is；作品名/片段数变化才重渲壳，
+  // 播放头高频更新走 TimelineKernel 内部叶子订阅，不进本组件。
+  const projectName = useKernelDocumentSelector(kernel, (doc) => doc.name);
+  const clipCount = useKernelDocumentSelector(
+    kernel,
+    (doc) => doc.clips.length,
+  );
+
+  // 枚举 id → 中文标签字典在组合根壳层构造一次（DEV2-01 labels 缝）。
+  const timelineLabels = useMemo(
+    () =>
+      createTimelineLabels({
+        musicTracks: MUSIC_TRACKS.map((track) => ({
+          id: track.id,
+          label: track.label,
+        })),
+        fxStyles: FX_STYLES.map((style) => ({
+          id: style.id,
+          label: style.label,
+        })),
+      }),
+    [],
+  );
 
   const requestImport = useCallback((): void => {
     fileInputRef.current?.click();
@@ -69,27 +110,54 @@ export function EditorShell({
     [],
   );
 
-  const handleFilesChange = (event: ChangeEvent<HTMLInputElement>): void => {
-    const files = Array.from(event.target.files ?? []);
-    // 允许重复选择同一文件再次触发 change。
-    event.target.value = '';
-    if (files.length === 0) {
-      return;
-    }
-    if (onImportFiles) {
-      onImportFiles(files);
-      return;
-    }
-    // 占位：媒体导入（DEV4-01）与素材库卡片（DEV4-02）落地后替换为 MediaProvider。
-    toast.info(
-      `已选择 ${files.length} 个文件；素材导入链路将在 DEV4-01/DEV4-02 接入。`,
-    );
-  };
+  const handleFilesChange = useCallback(
+    async (event: ChangeEvent<HTMLInputElement>): Promise<void> => {
+      const files = Array.from(event.target.files ?? []);
+      // 允许重复选择同一文件再次触发 change。
+      event.target.value = '';
+      if (files.length === 0) {
+        return;
+      }
+      if (onImportFiles) {
+        onImportFiles(files);
+        return;
+      }
+      try {
+        const outcome = await services.importFiles(files);
+        if (outcome.accepted === 0) {
+          toast.warning(
+            '未识别到可导入的视频文件（支持 mp4/mov/webm/mkv/avi）',
+          );
+          return;
+        }
+        const details: string[] = [`已导入 ${outcome.accepted} 个视频`];
+        if (outcome.skippedCount > 0) {
+          details.push(`跳过 ${outcome.skippedCount} 个非视频文件`);
+        }
+        if (outcome.failedCount > 0) {
+          details.push(`${outcome.failedCount} 个探测失败`);
+        }
+        toast.success(details.join('，'));
+      } catch {
+        toast.error('导入失败，请重试');
+      }
+    },
+    [onImportFiles, services, toast],
+  );
 
-  const handleCommitName = useCallback((validName: string): void => {
-    setProjectName(validName);
-    // TODO(DEV1-02/DEV5-04)：FR-01-3 名称编辑可撤销（FR-16），kernel 接入后走 dispatch。
-  }, []);
+  const handleCommitName = useCallback(
+    (validName: string): void => {
+      // FR-01-3：名称编辑可撤销（FR-16），唯一写路径是 setProjectName 命令。
+      const result = createSetProjectNameCommand({
+        next: validName,
+        prev: kernel.getDocument().name,
+      });
+      if (result.ok) {
+        kernel.dispatch(result.command);
+      }
+    },
+    [kernel],
+  );
 
   const handleSave = useCallback((): void => {
     // FR-01-6：空工程保存阻止并给出明确提示（原型 alert → P1 Toast，D-1）。
@@ -112,9 +180,37 @@ export function EditorShell({
 
   const handleExport = useCallback((): void => {
     // FR-01-6：空工程允许导出空方案（clips=[]），与原型一致；
-    // 真实 JSON 导出由 DEV4-03 经 @hrvs/io 完成。
+    // 真实 JSON 导出由 DEV4-03 经 @hrvs/io + DEV1-04 DTO 完成。
     toast.info('导出编辑方案将在 DEV4-03 接入；空工程导出空方案的口径已保留。');
   }, [toast]);
+
+  const handleSplit = useCallback((): void => {
+    const result = services.splitAtPlayhead();
+    if (!result.ok) {
+      toast.warning(commandRejectionMessage(result.reason));
+    }
+  }, [services, toast]);
+
+  const handleDelete = useCallback((): void => {
+    const result = services.deleteSelected();
+    if (!result.ok) {
+      toast.warning(commandRejectionMessage(result.reason));
+    }
+  }, [services, toast]);
+
+  const handleMovePrev = useCallback((): void => {
+    const result = services.moveSelected(-1);
+    if (!result.ok) {
+      toast.warning(commandRejectionMessage(result.reason));
+    }
+  }, [services, toast]);
+
+  const handleMoveNext = useCallback((): void => {
+    const result = services.moveSelected(1);
+    if (!result.ok) {
+      toast.warning(commandRejectionMessage(result.reason));
+    }
+  }, [services, toast]);
 
   const activeTabMeta = getShellTab(activeTab);
 
@@ -135,13 +231,19 @@ export function EditorShell({
         <LibraryPanel tab={activeTabMeta} onRequestImport={requestImport} />
         <div className={shellStyles.right}>
           <PlayerArea onRequestImport={requestImport} />
-          <InspectorPanel />
-          <TimelineArea
-            zoom={zoom}
-            onZoomChange={setZoom}
-            onOpenTab={handleOpenTabFromTrack}
-            onRequestImport={requestImport}
-          />
+          <ClipInspector kernel={kernel} />
+          <div className={shellStyles.timelineSlot}>
+            <TimelineKernel
+              kernel={kernel}
+              labels={timelineLabels}
+              onRequestImport={requestImport}
+              onOpenTab={handleOpenTabFromTrack}
+              onSplit={handleSplit}
+              onDelete={handleDelete}
+              onMovePrev={handleMovePrev}
+              onMoveNext={handleMoveNext}
+            />
+          </div>
         </div>
       </div>
 

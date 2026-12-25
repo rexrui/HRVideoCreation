@@ -34,6 +34,21 @@
   min-height: 0;
 }
 
+/* DEV5-04：TimelineKernel（features/timeline 自有根样式）占据底部整行；
+   壳侧只负责栅格跨列与最小尺寸约束，不覆盖业务组件内部样式。 */
+.timelineSlot {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.timelineSlot > * {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
 /* 原型 @media(max-width:900px)：收窄固定列、隐藏商家上下文 */
 @media (max-width: 900px) {
   .work {

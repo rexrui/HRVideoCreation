@@ -1,8 +1,40 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { createAddClipsCommand } from '@hrvs/core';
+import type { Clip, ClipId, MediaId } from '@hrvs/core';
+
+import { createDefaultServices } from '../../bootstrap';
 import { renderShell } from '../../test/renderShell';
+
+const SEEDED_CLIP_ID = 'clip_aaaaaaaa-0001-4000-8000-000000000001' as ClipId;
+
+function seededClip(): Clip {
+  return {
+    id: SEEDED_CLIP_ID,
+    kind: 'video',
+    name: 'clip-a.mp4',
+    trim: { sourceStartMs: 0, sourceEndMs: 8000 },
+    mediaId: 'media_11111111-1111-4111-8111-111111111111' as MediaId,
+    aiPrompt: null,
+    trimState: 'confirmed',
+    trimAdjustedByProbe: false,
+  };
+}
+
+/** 构造已含一个片段的真实 services（DEV5-04：clipCount 改由内核文档订阅）。 */
+function servicesWithClips(): ReturnType<typeof createDefaultServices> {
+  const services = createDefaultServices({ attachDebugSurface: false });
+  const result = createAddClipsCommand([seededClip()]);
+  if (!result.ok) {
+    throw new Error(`测试夹具命令失败：${result.reason}`);
+  }
+  act(() => {
+    services.kernel.dispatch(result.command);
+  });
+  return services;
+}
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -256,9 +288,9 @@ describe('EditorShell 顶栏动作占位与空工程提示', () => {
     expect(region).toHaveAttribute('aria-live', 'polite');
   });
 
-  it('非空工程（clipCount>0）保存/批量进入后续任务占位提示', async () => {
+  it('非空工程（内核 clips>0）保存/批量进入后续任务占位提示', async () => {
     const user = userEvent.setup();
-    renderShell({ clipCount: 2 });
+    renderShell({ services: servicesWithClips() });
 
     await user.click(screen.getByTestId('studio-save-button'));
     expect(await screen.findByText(/保存作品将在 DEV4-03/)).toBeInTheDocument();
@@ -271,9 +303,16 @@ describe('EditorShell 顶栏动作占位与空工程提示', () => {
 });
 
 describe('EditorShell 文件选择与缩放', () => {
-  it('未注入 onImportFiles 时选择文件给出占位 Toast', async () => {
+  it('未注入 onImportFiles 时文件交组合根 importFiles 编排并汇总 Toast', async () => {
     const user = userEvent.setup();
-    renderShell();
+    const services = createDefaultServices({ attachDebugSurface: false });
+    const importSpy = vi.spyOn(services, 'importFiles').mockResolvedValue({
+      accepted: 1,
+      skippedCount: 0,
+      failedCount: 0,
+      clipIds: [SEEDED_CLIP_ID],
+    });
+    renderShell({ services });
     const input = screen.getByTestId('studio-file-input') as HTMLInputElement;
 
     await user.upload(
@@ -281,8 +320,31 @@ describe('EditorShell 文件选择与缩放', () => {
       new File(['x'], 'clip-a.mp4', { type: 'video/mp4' }),
     );
 
+    await vi.waitFor(() => expect(importSpy).toHaveBeenCalledTimes(1));
+    expect(importSpy.mock.calls[0]?.[0]).toHaveLength(1);
+    expect(importSpy.mock.calls[0]?.[0]?.[0]?.name).toBe('clip-a.mp4');
+    expect(await screen.findByText(/已导入 1 个视频/)).toBeInTheDocument();
+  });
+
+  it('导入 0 个视频（全部被类型过滤）给出警告 Toast', async () => {
+    const services = createDefaultServices({ attachDebugSurface: false });
+    vi.spyOn(services, 'importFiles').mockResolvedValue({
+      accepted: 0,
+      skippedCount: 1,
+      failedCount: 0,
+      clipIds: [],
+    });
+    renderShell({ services });
+    const input = screen.getByTestId('studio-file-input') as HTMLInputElement;
+
+    // 直接派发 change 携带 txt（绕过文件选择器 accept 过滤，等价未来拖放入口；
+    // 类型收窄的单测在 bootstrap/importMedia.test.ts）。
+    fireEvent.change(input, {
+      target: { files: [new File(['x'], 'notes.txt', { type: 'text/plain' })] },
+    });
+
     expect(
-      await screen.findByText(/已选择 1 个文件；素材导入链路/),
+      await screen.findByText(/未识别到可导入的视频文件/),
     ).toBeInTheDocument();
   });
 
