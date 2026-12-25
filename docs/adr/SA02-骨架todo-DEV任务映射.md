@@ -3,11 +3,11 @@
 | 项 | 内容 |
 | --- | --- |
 | 产出 | 乙方 SA（SA-02），2026-12-25，应甲SA 评审 P1-3 |
-| 基线 | `packages/core`、`packages/constants` 当前快照：**53 个 `it.todo` + 12 处 notImplemented 符号**；vitest 实测 45 passed / 53 todo |
+| 基线 | `packages/core`、`packages/constants` 当前快照：**54 个 `it.todo` + 12 处 notImplemented 符号**（2026-12-25 QA-1 Q2 补丁 +1 ε 集成 todo）；vitest 实测 46 passed / 54 todo |
 | 用途 | ① Owner/PM 派 DEV1-01～DEV1-05、DEV4-03 任务书的输入；② 每个 DEV PR 验收要求「名下 todo 全部转正（真实断言）或显式书面移交流向」；③ M0 出口甲SA 核无孤儿 |
 | 规则 | todo 标题与契约节号/TC 号一一对应；转正 = 删除 `it.todo` 改为真实断言，不得空断言（红线 §7）；notImplemented 消息串已含任务号，转正时删除占位抛错 |
 
-## 1. `it.todo` 逐条映射（按测试文件，共 53）
+## 1. `it.todo` 逐条映射（按测试文件，共 54；18+8+9+14+5）
 
 ### 1.1 `packages/core/src/command/commands.test.ts`（18 条 → 全归 DEV1-02，22h）
 
@@ -32,7 +32,7 @@
 | 17 | undo/redo 后 playhead 超长钳 totalMs（空工程 0），不入栈不触发播放 | DEV1-02（接线），依赖 DEV1-03 的 clampPlayheadMs | §7.2 总则；FR-16-4 |
 | 18 | zoom/ratio/activeTab 在任何历史操作中不被改动 | DEV1-02 | §7.2/§7.6 |
 
-### 1.2 `packages/core/src/probe/revalidate.test.ts`（7 条 → DEV1-02）
+### 1.2 `packages/core/src/probe/revalidate.test.ts`（8 条 → DEV1-02）
 
 | # | todo 要点 | 归属 | 依据 |
 | --- | --- | --- | --- |
@@ -42,9 +42,12 @@
 | 4 | 分支4 4000/5000@3000→[0,3000] 无 1ms 残段（TC-IMP-015） | DEV1-02 | 行4；验收单 TC-IMP-015 |
 | 5 | 分支5 unknown/failed/非有限/片段不存在/AI 占位：不变 | DEV1-02 | 行5 |
 | 6 | 8200@12000 不变；8200@8000 钳 8000 | DEV1-02 | §5.3；ADR-0006 §2.4 矩阵 |
-| 7 | 内核集成：经 dispatchTransient，past.length 不变 | DEV1-02 | §7.5；ADR-0006 §2.2-9 |
+| 7 | **QA-1 Q2 ε 集成**：fake driver 7.9997 秒→取整 8000 后 revalidate 按整数处理（TC-IMP-007）；入口对浮点入参防御 Math.round | DEV1-02 | 契约 §5.4（Q2 补丁） |
+| 8 | 内核集成：经 dispatchTransient，past.length 不变 | DEV1-02 | §7.5；ADR-0006 §2.2-9 |
 
-另：该文件含 1 条真实占位断言（skeleton throw），转正时随实现删除，不计 todo。
+另：该文件含 1 条真实占位断言（skeleton throw），转正时随实现删除，不计 todo。ε 取整纯函数断言（`roundToMs(7.9997)===8000` 等）已在 `model/time.test.ts` 为真实断言，不计 todo。
+
+**DEV4-01 侧 Q2 要求（packages/media 落地时，本仓尚无该包故无 todo 行）**：`MediaProbeDriver` 实现必须在驱动边界对 `video.duration` 执行唯一取整 `Math.round(seconds*1000)`（契约 §5.4-1），并自带 ε 用例（fake/真实元素返回 7.9997 秒 → `ProbeResult.ready.durationMs===8000`；`+Infinity`→unknown-duration；NaN/≤0/取整 0→failed/invalid-duration）；禁止把浮点秒或 floor 截断值写入 MediaRef。
 
 ### 1.3 `packages/core/src/selectors/selectors.test.ts`（9 条）
 
@@ -109,7 +112,7 @@
 | `isProjectDTO`/`isExportProjectDTO`/`narrowMusicId`/`narrowFxId`（dto/guards.ts） | DEV1-04 | 1.4-4/5/6/10/11 |
 | `createDtoMigrationRegistry`（dto/migrate.ts） | DEV1-04 | 1.4-7/8/9 |
 | `validateBatchSlots`（batch/validate.ts） | DEV1-05 | 1.5 全部 |
-| 六端口 + 6 seam（ports/*，仅接口无 throw） | 实现归 DEV4-01（Media/URL/探测）、DEV4-03（Storage）、DEV3-04（Ai 占位 apps/web 实现）、DEV5-03（Render unsupported/Merchant/Navigation 装配）、audio 包 DEV3-04（AudioPreviewPort 合成器） | ADR-0011 §3；bootstrap 唯一装配在 DEV5-03 |
+| 六端口 + 6 seam（ports/*，仅接口无 throw） | 实现归 DEV4-01（Media/URL/探测；**Q2：MediaProbeDriver 边界 Math.round 取整 + ε 用例，见 §1.2 末**）、DEV4-03（Storage）、DEV3-04（Ai 占位 apps/web 实现）、DEV5-03（Render unsupported/Merchant/Navigation 装配）、audio 包 DEV3-04（AudioPreviewPort 合成器） | ADR-0011 §3；契约 §5.4；bootstrap 唯一装配在 DEV5-03 |
 | IDB v1 记录/迁移常量（idb/records.ts，IDB_V1_MIGRATION 已是真实实现） | DEV4-03 直接消费；存储层迁移实现归 DEV4-03 | §11；1.4-12/13/14 |
 
 ## 3. constants 侧（DEV1-01，3h）

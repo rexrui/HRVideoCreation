@@ -37,10 +37,17 @@ export interface RuntimeMedia extends MediaRef {
   readonly probeGeneration: number;
 }
 
-/** MediaProbeDriver seam 的探测结果（ports/seams 引用）。 */
+/**
+ * MediaProbeDriver seam 的探测结果（ports/seams 引用）。
+ * 取整/归类规则见数据契约 §5.4（QA-1 Q2）：
+ * - ready.durationMs 必须是驱动边界 Math.round(seconds*1000) 后的非零正整数；
+ * - +Infinity（可解码但时长未知）→ unknown-duration（不是 failed）；
+ * - NaN / 有限但 ≤0 / 取整为 0 → failed('invalid-duration')。
+ */
 export type ProbeResult =
   | {
       readonly outcome: 'ready';
+      /** 已取整正整数毫秒（roundToMs；禁止浮点秒/截断值）。 */
       readonly durationMs: number;
       readonly width: number | null;
       readonly height: number | null;
@@ -53,9 +60,5 @@ export type ProbeResult =
   | {
       readonly outcome: 'failed';
       readonly reason:
-        | 'timeout'
-        | 'decode-error'
-        | 'infinite'
-        | 'invalid-duration'
-        | 'unknown';
+        'timeout' | 'decode-error' | 'invalid-duration' | 'unknown';
     };

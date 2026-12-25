@@ -19,6 +19,9 @@ describe('revalidateClipAfterProbe（DEV1-02 实现）', () => {
   );
   it.todo('分支5 unknown/failed/非有限值/片段不存在/AI 占位：文档不变');
   it.todo('8200@12000 裁剪点不变；8200@8000 钳制到 8000');
+  it.todo(
+    'QA-1 Q2 ε 素材集成：fake driver 返回 7.9997 秒 → roundToMs=8000 后 revalidate 按 8000 整数处理（TC-IMP-007）；入口对浮点入参防御 Math.round 归一',
+  );
   it.todo('内核集成：回写经 dispatchTransient，past.length 前后不变');
 
   it('当前为骨架占位（DEV 实现后删除）', () => {

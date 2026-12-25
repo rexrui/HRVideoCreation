@@ -27,6 +27,16 @@ describe('time — 整数毫秒与 1ms 唯一容差（契约 §0.1，裁决 1）
     expect(roundToMs(0.005)).toBe(5);
   });
 
+  it('QA-1 Q2 ε 素材：浮点 duration 秒在探测边界 Math.round 到整数毫秒（契约 §5.4）', () => {
+    // Chrome 可能把真实 8000ms 素材报成 7999.7ms：必须落 8000，TC-IMP-007 期望 8000ms
+    expect(roundToMs(7.9997)).toBe(8000);
+    // 非进位侧：7999.4ms 保持 7999（Math.round，非 floor 截断）
+    expect(roundToMs(7.9994)).toBe(7999);
+    // 常见浮点噪声不产生误差累积
+    expect(roundToMs(12.300000000000002)).toBe(12300);
+    expect(Number.isInteger(roundToMs(7.9997))).toBe(true);
+  });
+
   it('clampMs', () => {
     expect(clampMs(-5, 0, 100)).toBe(0);
     expect(clampMs(50, 0, 100)).toBe(50);
