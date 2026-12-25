@@ -34,7 +34,14 @@ export type ContractWarning =
         | 'mime'
         | 'size'
         | 'ext'
-        | 'name';
+        | 'name'
+        /**
+         * 契约 §11.8-3：assets 有记录而信封 media[] 无对应描述符（Blob 多/投影缺失）。
+         * 非 MediaRef 字段名，而是信封冗余投影集合 media[] 的成员关系哨兵；
+         * 该取值为 DEV1-04 对 §11.8-3「发 mismatch warning」未细化字段的实现补全，
+         * 待乙SA/甲SA G1 回写契约（同 PR 评审项）。
+         */
+        | 'media[]';
     };
 
 export interface WarningSink {
