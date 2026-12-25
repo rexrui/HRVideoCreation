@@ -1,0 +1,2767 @@
+hint: if you need to wait for the checks of this pull request to finish before continuing, use this instead of polling:
+    gh event listen --resource https://github.com/rexrui/HRVideoCreation/pull/1 --event com.github.pull_request.check_suite.status.changed.v1
+  - It prints the first event as a JSON line on stdout and exits; run it again to wait for the next one.
+  - Add `--timeout` to stop waiting after a while, for example `--timeout 30m`; it then exits with status 8.
+  - Each check suite, such as a workflow run, sends its own event with its conclusion when it completes; after each event, read the checks with `gh pr checks https://github.com/rexrui/HRVideoCreation/pull/1`, and if any are still pending, run the listener again.
+  - It misses changes made before it starts, so read the checks once it is running.
+  - See `gh event listen --help` for other event types.
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline ci rexrui/HRVideoCreation#1 · 51711153242
+Triggered via pull_request less than a minute ago
+
+JOBS
+✓ install in 11s (ID 159855386895)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run node scripts/check-large-files.mjs
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* lint (ID 159855507853)
+* unit (ID 159855507862)
+* build (ID 159855507866)
+* typecheck (ID 159855507884)
+* circular (ID 159855507899)
+* deps-guard (ID 159855507925)
+- e2e-large in 0s (ID 159855509954)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+install: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline ci rexrui/HRVideoCreation#1 · 51711153242
+Triggered via pull_request less than a minute ago
+
+JOBS
+✓ install in 11s (ID 159855386895)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run node scripts/check-large-files.mjs
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* lint (ID 159855507853)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  * Run actions/setup-node@v4
+  * Run pnpm install --frozen-lockfile
+  * Run pnpm lint
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* unit (ID 159855507862)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  * Run actions/setup-node@v4
+  * Run pnpm install --frozen-lockfile
+  * Run pnpm test:unit -- --coverage
+  * Run actions/upload-artifact@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* build (ID 159855507866)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  * Run actions/setup-node@v4
+  * Run pnpm install --frozen-lockfile
+  * Run pnpm build
+  * Run node scripts/check-bundle.mjs
+  * Run actions/upload-artifact@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* typecheck (ID 159855507884)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  * Run pnpm install --frozen-lockfile
+  * Run pnpm typecheck
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* circular (ID 159855507899)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  * Run pnpm install --frozen-lockfile
+  * Run pnpm madge
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* deps-guard (ID 159855507925)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  * Run actions/setup-node@v4
+  * Run pnpm install --frozen-lockfile
+  * Run pnpm check:deps
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+- e2e-large in 0s (ID 159855509954)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+install: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline ci rexrui/HRVideoCreation#1 · 51711153242
+Triggered via pull_request less than a minute ago
+
+JOBS
+✓ install in 11s (ID 159855386895)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run node scripts/check-large-files.mjs
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* lint (ID 159855507853)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  * Run pnpm lint
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* unit (ID 159855507862)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  * Run pnpm test:unit -- --coverage
+  * Run actions/upload-artifact@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* build (ID 159855507866)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm build
+  * Run node scripts/check-bundle.mjs
+  * Run actions/upload-artifact@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* typecheck (ID 159855507884)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm typecheck
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+✓ circular in 10s (ID 159855507899)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm madge
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* deps-guard (ID 159855507925)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm check:deps
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+- e2e-large in 0s (ID 159855509954)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+install: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline ci rexrui/HRVideoCreation#1 · 51711153242
+Triggered via pull_request less than a minute ago
+
+JOBS
+✓ install in 11s (ID 159855386895)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run node scripts/check-large-files.mjs
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* lint (ID 159855507853)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  * Run pnpm lint
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* unit (ID 159855507862)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm test:unit -- --coverage
+  ✓ Run actions/upload-artifact@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+✓ build in 15s (ID 159855507866)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm build
+  ✓ Run node scripts/check-bundle.mjs
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ typecheck in 13s (ID 159855507884)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm typecheck
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ circular in 10s (ID 159855507899)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm madge
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ deps-guard in 14s (ID 159855507925)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm check:deps
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+- e2e-large in 0s (ID 159855509954)
+* e2e-chromium (ID 159855656057)
+* e2e-msedge (ID 159855656081)
+* e2e-chrome (ID 159855656092)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+install: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline ci rexrui/HRVideoCreation#1 · 51711153242
+Triggered via pull_request less than a minute ago
+
+JOBS
+✓ install in 11s (ID 159855386895)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run node scripts/check-large-files.mjs
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ lint in 20s (ID 159855507853)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm lint
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ unit in 18s (ID 159855507862)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm test:unit -- --coverage
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ build in 15s (ID 159855507866)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm build
+  ✓ Run node scripts/check-bundle.mjs
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ typecheck in 13s (ID 159855507884)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm typecheck
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ circular in 10s (ID 159855507899)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm madge
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ deps-guard in 14s (ID 159855507925)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm check:deps
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+- e2e-large in 0s (ID 159855509954)
+* e2e-chromium (ID 159855656057)
+* e2e-msedge (ID 159855656081)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Run actions/setup-node@v4
+  * Run corepack enable
+  * Run actions/setup-node@v4
+  * Run pnpm install --frozen-lockfile
+  * Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=msedge --grep @p0
+  * Run actions/upload-artifact@v4
+  * Post Run actions/checkout@v4
+* e2e-chrome (ID 159855656092)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+install: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline ci rexrui/HRVideoCreation#1 · 51711153242
+Triggered via pull_request less than a minute ago
+
+JOBS
+✓ install in 11s (ID 159855386895)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run node scripts/check-large-files.mjs
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ lint in 20s (ID 159855507853)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm lint
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ unit in 18s (ID 159855507862)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm test:unit -- --coverage
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ build in 15s (ID 159855507866)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm build
+  ✓ Run node scripts/check-bundle.mjs
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ typecheck in 13s (ID 159855507884)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm typecheck
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ circular in 10s (ID 159855507899)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm madge
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ deps-guard in 14s (ID 159855507925)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm check:deps
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+- e2e-large in 0s (ID 159855509954)
+* e2e-chromium (ID 159855656057)
+* e2e-msedge (ID 159855656081)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Run actions/setup-node@v4
+  * Run corepack enable
+  * Run actions/setup-node@v4
+  * Run pnpm install --frozen-lockfile
+  * Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=msedge --grep @p0
+  * Run actions/upload-artifact@v4
+  * Post Run actions/checkout@v4
+* e2e-chrome (ID 159855656092)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+install: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline ci rexrui/HRVideoCreation#1 · 51711153242
+Triggered via pull_request less than a minute ago
+
+JOBS
+✓ install in 11s (ID 159855386895)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run node scripts/check-large-files.mjs
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ lint in 20s (ID 159855507853)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm lint
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ unit in 18s (ID 159855507862)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm test:unit -- --coverage
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ build in 15s (ID 159855507866)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm build
+  ✓ Run node scripts/check-bundle.mjs
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ typecheck in 13s (ID 159855507884)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm typecheck
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ circular in 10s (ID 159855507899)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm madge
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ deps-guard in 14s (ID 159855507925)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm check:deps
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+- e2e-large in 0s (ID 159855509954)
+* e2e-chromium (ID 159855656057)
+* e2e-msedge (ID 159855656081)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  * Run actions/setup-node@v4
+  * Run corepack enable
+  * Run actions/setup-node@v4
+  * Run pnpm install --frozen-lockfile
+  * Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=msedge --grep @p0
+  * Run actions/upload-artifact@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* e2e-chrome (ID 159855656092)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  * Run actions/setup-node@v4
+  * Run corepack enable
+  * Run actions/setup-node@v4
+  * Run pnpm install --frozen-lockfile
+  * Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chrome --grep @p0
+  * Run actions/upload-artifact@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+install: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline ci rexrui/HRVideoCreation#1 · 51711153242
+Triggered via pull_request about 1 minute ago
+
+JOBS
+✓ install in 11s (ID 159855386895)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run node scripts/check-large-files.mjs
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ lint in 20s (ID 159855507853)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm lint
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ unit in 18s (ID 159855507862)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm test:unit -- --coverage
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ build in 15s (ID 159855507866)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm build
+  ✓ Run node scripts/check-bundle.mjs
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ typecheck in 13s (ID 159855507884)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm typecheck
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ circular in 10s (ID 159855507899)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm madge
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ deps-guard in 14s (ID 159855507925)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm check:deps
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+- e2e-large in 0s (ID 159855509954)
+* e2e-chromium (ID 159855656057)
+* e2e-msedge (ID 159855656081)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  * Run actions/setup-node@v4
+  * Run pnpm install --frozen-lockfile
+  * Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=msedge --grep @p0
+  * Run actions/upload-artifact@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* e2e-chrome (ID 159855656092)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  * Run actions/setup-node@v4
+  * Run pnpm install --frozen-lockfile
+  * Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chrome --grep @p0
+  * Run actions/upload-artifact@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+install: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline ci rexrui/HRVideoCreation#1 · 51711153242
+Triggered via pull_request about 1 minute ago
+
+JOBS
+✓ install in 11s (ID 159855386895)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run node scripts/check-large-files.mjs
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ lint in 20s (ID 159855507853)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm lint
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ unit in 18s (ID 159855507862)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm test:unit -- --coverage
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ build in 15s (ID 159855507866)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm build
+  ✓ Run node scripts/check-bundle.mjs
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ typecheck in 13s (ID 159855507884)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm typecheck
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ circular in 10s (ID 159855507899)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm madge
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ deps-guard in 14s (ID 159855507925)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm check:deps
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+- e2e-large in 0s (ID 159855509954)
+* e2e-chromium (ID 159855656057)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Run actions/setup-node@v4
+  * Run corepack enable
+  * Run actions/setup-node@v4
+  * Run pnpm install --frozen-lockfile
+  * Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chromium 
+  * Run actions/upload-artifact@v4
+  * Post Run actions/checkout@v4
+* e2e-msedge (ID 159855656081)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  * Run actions/setup-node@v4
+  * Run pnpm install --frozen-lockfile
+  * Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=msedge --grep @p0
+  * Run actions/upload-artifact@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* e2e-chrome (ID 159855656092)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chrome --grep @p0
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+install: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline ci rexrui/HRVideoCreation#1 · 51711153242
+Triggered via pull_request about 1 minute ago
+
+JOBS
+✓ install in 11s (ID 159855386895)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run node scripts/check-large-files.mjs
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ lint in 20s (ID 159855507853)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm lint
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ unit in 18s (ID 159855507862)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm test:unit -- --coverage
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ build in 15s (ID 159855507866)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm build
+  ✓ Run node scripts/check-bundle.mjs
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ typecheck in 13s (ID 159855507884)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm typecheck
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ circular in 10s (ID 159855507899)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm madge
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ deps-guard in 14s (ID 159855507925)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm check:deps
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+- e2e-large in 0s (ID 159855509954)
+* e2e-chromium (ID 159855656057)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  * Run actions/setup-node@v4
+  * Run corepack enable
+  * Run actions/setup-node@v4
+  * Run pnpm install --frozen-lockfile
+  * Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chromium 
+  * Run actions/upload-artifact@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* e2e-msedge (ID 159855656081)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  * Run pnpm install --frozen-lockfile
+  * Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=msedge --grep @p0
+  * Run actions/upload-artifact@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* e2e-chrome (ID 159855656092)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chrome --grep @p0
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+install: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline ci rexrui/HRVideoCreation#1 · 51711153242
+Triggered via pull_request about 1 minute ago
+
+JOBS
+✓ install in 11s (ID 159855386895)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run node scripts/check-large-files.mjs
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ lint in 20s (ID 159855507853)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm lint
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ unit in 18s (ID 159855507862)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm test:unit -- --coverage
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ build in 15s (ID 159855507866)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm build
+  ✓ Run node scripts/check-bundle.mjs
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ typecheck in 13s (ID 159855507884)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm typecheck
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ circular in 10s (ID 159855507899)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm madge
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ deps-guard in 14s (ID 159855507925)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm check:deps
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+- e2e-large in 0s (ID 159855509954)
+* e2e-chromium (ID 159855656057)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  * Run actions/setup-node@v4
+  * Run pnpm install --frozen-lockfile
+  * Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chromium 
+  * Run actions/upload-artifact@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* e2e-msedge (ID 159855656081)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  * Run pnpm install --frozen-lockfile
+  * Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=msedge --grep @p0
+  * Run actions/upload-artifact@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* e2e-chrome (ID 159855656092)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chrome --grep @p0
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+install: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline ci rexrui/HRVideoCreation#1 · 51711153242
+Triggered via pull_request about 1 minute ago
+
+JOBS
+✓ install in 11s (ID 159855386895)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run node scripts/check-large-files.mjs
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ lint in 20s (ID 159855507853)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm lint
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ unit in 18s (ID 159855507862)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm test:unit -- --coverage
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ build in 15s (ID 159855507866)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm build
+  ✓ Run node scripts/check-bundle.mjs
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ typecheck in 13s (ID 159855507884)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm typecheck
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ circular in 10s (ID 159855507899)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm madge
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ deps-guard in 14s (ID 159855507925)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm check:deps
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+- e2e-large in 0s (ID 159855509954)
+* e2e-chromium (ID 159855656057)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chromium 
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* e2e-msedge (ID 159855656081)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  - Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=msedge --grep @p0
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* e2e-chrome (ID 159855656092)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chrome --grep @p0
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+install: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline ci rexrui/HRVideoCreation#1 · 51711153242
+Triggered via pull_request about 1 minute ago
+
+JOBS
+✓ install in 11s (ID 159855386895)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run node scripts/check-large-files.mjs
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ lint in 20s (ID 159855507853)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm lint
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ unit in 18s (ID 159855507862)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm test:unit -- --coverage
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ build in 15s (ID 159855507866)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm build
+  ✓ Run node scripts/check-bundle.mjs
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ typecheck in 13s (ID 159855507884)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm typecheck
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ circular in 10s (ID 159855507899)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm madge
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ deps-guard in 14s (ID 159855507925)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm check:deps
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+- e2e-large in 0s (ID 159855509954)
+* e2e-chromium (ID 159855656057)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chromium 
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* e2e-msedge (ID 159855656081)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  - Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run actions/download-artifact@v4
+  X Run pnpm exec playwright test --project=msedge --grep @p0
+  ✓ Run actions/upload-artifact@v4
+  - Post Cache Playwright browsers
+  - Post Run actions/setup-node@v4
+  - Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+* e2e-chrome (ID 159855656092)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chrome --grep @p0
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+install: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline ci rexrui/HRVideoCreation#1 · 51711153242
+Triggered via pull_request about 1 minute ago
+
+JOBS
+✓ install in 11s (ID 159855386895)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run node scripts/check-large-files.mjs
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ lint in 20s (ID 159855507853)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm lint
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ unit in 18s (ID 159855507862)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm test:unit -- --coverage
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ build in 15s (ID 159855507866)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm build
+  ✓ Run node scripts/check-bundle.mjs
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ typecheck in 13s (ID 159855507884)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm typecheck
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ circular in 10s (ID 159855507899)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm madge
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ deps-guard in 14s (ID 159855507925)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm check:deps
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+- e2e-large in 0s (ID 159855509954)
+* e2e-chromium (ID 159855656057)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chromium 
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+X e2e-msedge in 43s (ID 159855656081)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  - Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run actions/download-artifact@v4
+  X Run pnpm exec playwright test --project=msedge --grep @p0
+  ✓ Run actions/upload-artifact@v4
+  - Post Cache Playwright browsers
+  - Post Run actions/setup-node@v4
+  - Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* e2e-chrome (ID 159855656092)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chrome --grep @p0
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+install: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline ci rexrui/HRVideoCreation#1 · 51711153242
+Triggered via pull_request about 1 minute ago
+
+JOBS
+✓ install in 11s (ID 159855386895)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run node scripts/check-large-files.mjs
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ lint in 20s (ID 159855507853)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm lint
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ unit in 18s (ID 159855507862)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm test:unit -- --coverage
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ build in 15s (ID 159855507866)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm build
+  ✓ Run node scripts/check-bundle.mjs
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ typecheck in 13s (ID 159855507884)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm typecheck
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ circular in 10s (ID 159855507899)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm madge
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ deps-guard in 14s (ID 159855507925)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm check:deps
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+- e2e-large in 0s (ID 159855509954)
+* e2e-chromium (ID 159855656057)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chromium 
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+X e2e-msedge in 43s (ID 159855656081)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  - Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run actions/download-artifact@v4
+  X Run pnpm exec playwright test --project=msedge --grep @p0
+  ✓ Run actions/upload-artifact@v4
+  - Post Cache Playwright browsers
+  - Post Run actions/setup-node@v4
+  - Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* e2e-chrome (ID 159855656092)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chrome --grep @p0
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+install: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline ci rexrui/HRVideoCreation#1 · 51711153242
+Triggered via pull_request about 1 minute ago
+
+JOBS
+✓ install in 11s (ID 159855386895)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run node scripts/check-large-files.mjs
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ lint in 20s (ID 159855507853)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm lint
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ unit in 18s (ID 159855507862)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm test:unit -- --coverage
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ build in 15s (ID 159855507866)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm build
+  ✓ Run node scripts/check-bundle.mjs
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ typecheck in 13s (ID 159855507884)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm typecheck
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ circular in 10s (ID 159855507899)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm madge
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ deps-guard in 14s (ID 159855507925)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm check:deps
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+- e2e-large in 0s (ID 159855509954)
+* e2e-chromium (ID 159855656057)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chromium 
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+X e2e-msedge in 43s (ID 159855656081)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  - Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run actions/download-artifact@v4
+  X Run pnpm exec playwright test --project=msedge --grep @p0
+  ✓ Run actions/upload-artifact@v4
+  - Post Cache Playwright browsers
+  - Post Run actions/setup-node@v4
+  - Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* e2e-chrome (ID 159855656092)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chrome --grep @p0
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+install: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline ci rexrui/HRVideoCreation#1 · 51711153242
+Triggered via pull_request about 1 minute ago
+
+JOBS
+✓ install in 11s (ID 159855386895)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run node scripts/check-large-files.mjs
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ lint in 20s (ID 159855507853)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm lint
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ unit in 18s (ID 159855507862)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm test:unit -- --coverage
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ build in 15s (ID 159855507866)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm build
+  ✓ Run node scripts/check-bundle.mjs
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ typecheck in 13s (ID 159855507884)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm typecheck
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ circular in 10s (ID 159855507899)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm madge
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ deps-guard in 14s (ID 159855507925)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm check:deps
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+- e2e-large in 0s (ID 159855509954)
+* e2e-chromium (ID 159855656057)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  * Run pnpm exec playwright install --with-deps chromium
+  * Run pnpm exec playwright install chrome
+  * Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chromium 
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+X e2e-msedge in 43s (ID 159855656081)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  - Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run actions/download-artifact@v4
+  X Run pnpm exec playwright test --project=msedge --grep @p0
+  ✓ Run actions/upload-artifact@v4
+  - Post Cache Playwright browsers
+  - Post Run actions/setup-node@v4
+  - Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* e2e-chrome (ID 159855656092)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  ✓ Run pnpm exec playwright install chrome
+  ✓ Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chrome --grep @p0
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+install: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline ci rexrui/HRVideoCreation#1 · 51711153242
+Triggered via pull_request about 1 minute ago
+
+JOBS
+✓ install in 11s (ID 159855386895)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run node scripts/check-large-files.mjs
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ lint in 20s (ID 159855507853)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm lint
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ unit in 18s (ID 159855507862)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm test:unit -- --coverage
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ build in 15s (ID 159855507866)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm build
+  ✓ Run node scripts/check-bundle.mjs
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ typecheck in 13s (ID 159855507884)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm typecheck
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ circular in 10s (ID 159855507899)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm madge
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ deps-guard in 14s (ID 159855507925)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm check:deps
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+- e2e-large in 0s (ID 159855509954)
+* e2e-chromium (ID 159855656057)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chromium 
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+X e2e-msedge in 43s (ID 159855656081)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  - Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run actions/download-artifact@v4
+  X Run pnpm exec playwright test --project=msedge --grep @p0
+  ✓ Run actions/upload-artifact@v4
+  - Post Cache Playwright browsers
+  - Post Run actions/setup-node@v4
+  - Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* e2e-chrome (ID 159855656092)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  ✓ Run pnpm exec playwright install chrome
+  ✓ Run actions/download-artifact@v4
+  * Run pnpm exec playwright test --project=chrome --grep @p0
+  * Run actions/upload-artifact@v4
+  * Post Cache Playwright browsers
+  * Post Run actions/setup-node@v4
+  * Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+install: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline ci rexrui/HRVideoCreation#1 · 51711153242
+Triggered via pull_request about 1 minute ago
+
+JOBS
+✓ install in 11s (ID 159855386895)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run node scripts/check-large-files.mjs
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ lint in 20s (ID 159855507853)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm lint
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ unit in 18s (ID 159855507862)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm test:unit -- --coverage
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ build in 15s (ID 159855507866)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm build
+  ✓ Run node scripts/check-bundle.mjs
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ typecheck in 13s (ID 159855507884)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm typecheck
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ circular in 10s (ID 159855507899)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm madge
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ deps-guard in 14s (ID 159855507925)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm check:deps
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+- e2e-large in 0s (ID 159855509954)
+* e2e-chromium (ID 159855656057)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run actions/download-artifact@v4
+  ✓ Run pnpm exec playwright test --project=chromium 
+  - Run actions/upload-artifact@v4
+  ✓ Post Cache Playwright browsers
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+X e2e-msedge in 43s (ID 159855656081)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  - Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run actions/download-artifact@v4
+  X Run pnpm exec playwright test --project=msedge --grep @p0
+  ✓ Run actions/upload-artifact@v4
+  - Post Cache Playwright browsers
+  - Post Run actions/setup-node@v4
+  - Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* e2e-chrome (ID 159855656092)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  ✓ Run pnpm exec playwright install chrome
+  ✓ Run actions/download-artifact@v4
+  ✓ Run pnpm exec playwright test --project=chrome --grep @p0
+  - Run actions/upload-artifact@v4
+  ✓ Post Cache Playwright browsers
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  * Post Run actions/checkout@v4
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+install: .github#2
+
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* m0-baseline ci rexrui/HRVideoCreation#1 · 51711153242
+Triggered via pull_request about 1 minute ago
+
+JOBS
+✓ install in 11s (ID 159855386895)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run node scripts/check-large-files.mjs
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ lint in 20s (ID 159855507853)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm lint
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ unit in 18s (ID 159855507862)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm test:unit -- --coverage
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ build in 15s (ID 159855507866)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm build
+  ✓ Run node scripts/check-bundle.mjs
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ typecheck in 13s (ID 159855507884)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm typecheck
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ circular in 10s (ID 159855507899)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm madge
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ deps-guard in 14s (ID 159855507925)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm check:deps
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+- e2e-large in 0s (ID 159855509954)
+✓ e2e-chromium in 56s (ID 159855656057)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run actions/download-artifact@v4
+  ✓ Run pnpm exec playwright test --project=chromium 
+  - Run actions/upload-artifact@v4
+  ✓ Post Cache Playwright browsers
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X e2e-msedge in 43s (ID 159855656081)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  - Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run actions/download-artifact@v4
+  X Run pnpm exec playwright test --project=msedge --grep @p0
+  ✓ Run actions/upload-artifact@v4
+  - Post Cache Playwright browsers
+  - Post Run actions/setup-node@v4
+  - Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ e2e-chrome in 1m6s (ID 159855656092)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  ✓ Run pnpm exec playwright install chrome
+  ✓ Run actions/download-artifact@v4
+  ✓ Run pnpm exec playwright test --project=chrome --grep @p0
+  - Run actions/upload-artifact@v4
+  ✓ Post Cache Playwright browsers
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+install: .github#2
+
+X m0-baseline ci rexrui/HRVideoCreation#1 · 51711153242
+Triggered via pull_request about 2 minutes ago
+
+JOBS
+✓ install in 11s (ID 159855386895)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run node scripts/check-large-files.mjs
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ lint in 20s (ID 159855507853)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm lint
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ unit in 18s (ID 159855507862)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm test:unit -- --coverage
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ build in 15s (ID 159855507866)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm build
+  ✓ Run node scripts/check-bundle.mjs
+  ✓ Run actions/upload-artifact@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ typecheck in 13s (ID 159855507884)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm typecheck
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ circular in 10s (ID 159855507899)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm madge
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ deps-guard in 14s (ID 159855507925)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Run pnpm check:deps
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+- e2e-large in 0s (ID 159855509954)
+✓ e2e-chromium in 56s (ID 159855656057)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run actions/download-artifact@v4
+  ✓ Run pnpm exec playwright test --project=chromium 
+  - Run actions/upload-artifact@v4
+  ✓ Post Cache Playwright browsers
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X e2e-msedge in 43s (ID 159855656081)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  - Run pnpm exec playwright install --with-deps chromium
+  - Run pnpm exec playwright install chrome
+  ✓ Run actions/download-artifact@v4
+  X Run pnpm exec playwright test --project=msedge --grep @p0
+  ✓ Run actions/upload-artifact@v4
+  - Post Cache Playwright browsers
+  - Post Run actions/setup-node@v4
+  - Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ e2e-chrome in 1m6s (ID 159855656092)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-node@v4
+  ✓ Run corepack enable
+  ✓ Run actions/setup-node@v4
+  ✓ Run pnpm install --frozen-lockfile
+  ✓ Cache Playwright browsers
+  ✓ Run pnpm exec playwright install --with-deps chromium
+  ✓ Run pnpm exec playwright install chrome
+  ✓ Run actions/download-artifact@v4
+  ✓ Run pnpm exec playwright test --project=chrome --grep @p0
+  - Run actions/upload-artifact@v4
+  ✓ Post Cache Playwright browsers
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/setup-node@v4
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+install: .github#2
+

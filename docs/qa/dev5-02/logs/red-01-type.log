@@ -1,0 +1,11 @@
+typecheck	Run pnpm typecheck	﻿2026-12-25T03:08:54.8043930Z ##[group]Run pnpm typecheck
+typecheck	Run pnpm typecheck	2026-12-25T03:08:54.8044429Z ^[[36;1mpnpm typecheck^[[0m
+typecheck	Run pnpm typecheck	2026-12-25T03:08:54.8083835Z shell: /usr/bin/bash -e {0}
+typecheck	Run pnpm typecheck	2026-12-25T03:08:54.8084122Z ##[endgroup]
+typecheck	Run pnpm typecheck	2026-12-25T03:08:55.2064265Z 
+typecheck	Run pnpm typecheck	2026-12-25T03:08:55.2065582Z > hrvideo-creation@0.0.0 typecheck /home/runner/work/HRVideoCreation/HRVideoCreation
+typecheck	Run pnpm typecheck	2026-12-25T03:08:55.2066792Z > tsc -b --force
+typecheck	Run pnpm typecheck	2026-12-25T03:08:58.9895794Z 
+typecheck	Run pnpm typecheck	2026-12-25T03:08:58.9928895Z ##[error]packages/core/src/index.ts(57,14): error TS2322: Type 'string' is not assignable to type 'number'.
+typecheck	Run pnpm typecheck	2026-12-25T03:08:59.0270411Z  ELIFECYCLE  Command failed with exit code 2.
+typecheck	Run pnpm typecheck	2026-12-25T03:08:59.0532351Z ##[error]Process completed with exit code 2.

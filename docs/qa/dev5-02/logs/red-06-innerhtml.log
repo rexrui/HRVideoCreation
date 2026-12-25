@@ -1,0 +1,16 @@
+lint	Run pnpm lint	﻿2026-12-25T03:22:23.2789491Z ##[group]Run pnpm lint
+lint	Run pnpm lint	2026-12-25T03:22:23.2789736Z ^[[36;1mpnpm lint^[[0m
+lint	Run pnpm lint	2026-12-25T03:22:23.2825744Z shell: /usr/bin/bash -e {0}
+lint	Run pnpm lint	2026-12-25T03:22:23.2825992Z ##[endgroup]
+lint	Run pnpm lint	2026-12-25T03:22:23.5554000Z 
+lint	Run pnpm lint	2026-12-25T03:22:23.5555054Z > hrvideo-creation@0.0.0 lint /home/runner/work/HRVideoCreation/HRVideoCreation
+lint	Run pnpm lint	2026-12-25T03:22:23.5555657Z > eslint . --report-unused-disable-directives && prettier --check .
+lint	Run pnpm lint	2026-12-25T03:22:23.5555892Z 
+lint	Run pnpm lint	2026-12-25T03:22:28.2025360Z 
+lint	Run pnpm lint	2026-12-25T03:22:28.2056050Z /home/runner/work/HRVideoCreation/HRVideoCreation/apps/web/src/ci-proof-inner-html.ts
+lint	Run pnpm lint	2026-12-25T03:22:28.2114007Z ##[error]  2:3  error  禁止 .innerHTML 赋值（react/no-danger 同源红线，ADR-0004）  no-restricted-syntax
+lint	Run pnpm lint	2026-12-25T03:22:28.2122043Z 
+lint	Run pnpm lint	2026-12-25T03:22:28.2122830Z ✖ 1 problem (1 error, 0 warnings)
+lint	Run pnpm lint	2026-12-25T03:22:28.2123281Z 
+lint	Run pnpm lint	2026-12-25T03:22:28.3865713Z  ELIFECYCLE  Command failed with exit code 1.
+lint	Run pnpm lint	2026-12-25T03:22:28.4099391Z ##[error]Process completed with exit code 1.

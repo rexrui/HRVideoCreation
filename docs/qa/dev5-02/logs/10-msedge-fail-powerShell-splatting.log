@@ -1,0 +1,6 @@
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep @p0	﻿2026-12-25T02:42:29.2709886Z ##[group]Run pnpm exec playwright test --project=msedge --grep @p0
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep @p0	2026-12-25T02:42:29.2710475Z ^[[36;1mpnpm exec playwright test --project=msedge --grep @p0^[[0m
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep @p0	2026-12-25T02:42:29.2780593Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep @p0	2026-12-25T02:42:29.2780948Z ##[endgroup]
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep @p0	2026-12-25T02:42:30.7388857Z error: option '-g, --grep <grep>' argument missing
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep @p0	2026-12-25T02:42:30.8177636Z ##[error]Process completed with exit code 1.
