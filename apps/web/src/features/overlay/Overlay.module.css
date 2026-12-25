@@ -1,0 +1,121 @@
+/*
+ * DEV3-02 花字字幕叠加层全部样式（FR-06 / FR-11-5；Q1-03 PLY-07；TSR-11 golden）。
+ *
+ * 唯一视觉源（禁止臆造值）：
+ * - 原型 L5：.edcaption 基础规则、.fx1–.fx9 差异规则、@keyframes popfx；
+ * - 原型 L1818–1819：后置 .fx10–.fx14（D-5 易漏，五项齐备）。
+ * 本文件为 CSS Modules：fx0–fx14 局部类携带真实声明；组件同时挂同名字面量
+ * 全局类 fx0–fx14 作为 Q1-03/TC-AUD-010 的被断言锚点（类在、样式由哈希类承载）。
+ * 结构定位值为 PLY-07 冻结计算断言：absolute / bottom 22% / left+right 5% /
+ * 水平居中 / pointer-events:none。
+ */
+
+/* ── 基础层：原型 .fxsample,.edcaption 共享规则 + .edcaption 定位/动画 ─────── */
+.overlay {
+  position: absolute;
+  bottom: 22%;
+  left: 5%;
+  right: 5%;
+  z-index: 2;
+  box-sizing: border-box;
+  margin: 0;
+  padding: calc(9px * var(--caption-scale, 1));
+  border: 0;
+  border-radius: calc(7px * var(--caption-scale, 1));
+  background: #282a38;
+  /* styleId=null 的未选样式态兜底；选中样式时组件内联 color（原型 colors 表/caption28）。 */
+  color: #ffe34d;
+  font-size: calc(20px * var(--caption-scale, 1));
+  font-weight: 900;
+  line-height: 1.4;
+  text-align: center;
+  text-shadow: 1px 2px 2px #000;
+  pointer-events: none;
+  user-select: none;
+  animation: popfx 1.5s infinite;
+}
+
+/* popfx（L5 @keyframes 逐字）：scale .95 ↔ 1.08。 */
+@keyframes popfx {
+  0%,
+  100% {
+    transform: scale(0.95);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+/* ── fx0 爆炸重点：原型无独立 .fx0 规则，默认外观即 .overlay（深色底/900/黑投影）；
+   此处显式锁定枚举映射与 1500ms 动画参数（FX_STYLES[0].animation.durationMs）。 ── */
+.fx0 {
+  animation-duration: 1.5s;
+}
+
+/* fx1 弹跳综艺 / fx4 气泡提示 / fx9 可爱糖果：popfx 1.4s（L5 分组规则）。 */
+.fx1,
+.fx4,
+.fx9 {
+  animation-duration: 1.4s;
+}
+
+/* fx2 金色大字 / fx7 红色冲击：斜体（L5）。 */
+.fx2,
+.fx7 {
+  font-style: italic;
+}
+
+/* fx3 霓虹描边 / fx6 蓝白科技：青色外发光 0 0 8px cyan（L5）。 */
+.fx3,
+.fx6 {
+  text-shadow: 0 0 8px cyan;
+}
+
+/* fx5 手写强调：font-family: serif（L5）。 */
+.fx5 {
+  font-family: serif;
+}
+
+/* fx8 双色撞色：2px solid #fc88c0（L5）。 */
+.fx8 {
+  border: 2px solid #fc88c0;
+}
+
+/* ── 后置样式 fx10–fx14（原型 L1818–1819，逐项移植，禁止漏项/改值） ────────── */
+
+/* fx10 爆款热卖：900 字重、.5px #ffd856 描边、红/橙双层投影。 */
+.fx10 {
+  font-weight: 900;
+  -webkit-text-stroke: 0.5px #ffd856;
+  text-shadow:
+    2px 2px 0 #b51d22,
+    0 0 12px #ffae42;
+}
+
+/* fx11 流光鎏金：900 字重、字距 1px、金色外发光 + 暗金投影。 */
+.fx11 {
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-shadow:
+    0 1px 2px #8a5a16,
+    0 0 10px #f6c96c;
+}
+
+/* fx12 极简商务：仅柔和投影 0 2px 5px #25233b。 */
+.fx12 {
+  text-shadow: 0 2px 5px #25233b;
+}
+
+/* fx13 活力弹跳：popfx 1.4s + 橙色描边投影 0 2px 0 #bf3d18（原型 .edcaption.fx13）。 */
+.fx13 {
+  animation: popfx 1.4s infinite;
+  text-shadow: 0 2px 0 #bf3d18;
+}
+
+/* fx14 霓虹潮流：斜体 + 紫色双层外发光。 */
+.fx14 {
+  font-style: italic;
+  text-shadow:
+    0 0 6px #b465ff,
+    0 0 14px #7751ff;
+}
