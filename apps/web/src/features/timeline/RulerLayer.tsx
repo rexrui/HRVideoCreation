@@ -23,12 +23,18 @@ export interface RulerLayerProps {
   readonly zoom: number;
   /** 点击刻度尺回调，参数为换算后的全局整数毫秒；缺省 = 纯展示。 */
   readonly onSeekMs?: ((globalMs: number) => void) | undefined;
+  /**
+   * B7-6 双击刻度尺：seek 到该点并开始播放。浏览器先派两次 click（单击只 seek
+   * 已由 onClick 完成）再派 dblclick，这里保证精确 seek 后通知播放。
+   */
+  readonly onPlayMs?: ((globalMs: number) => void) | undefined;
 }
 
 export function RulerLayer({
   ticks,
   zoom,
   onSeekMs,
+  onPlayMs,
 }: RulerLayerProps): JSX.Element {
   const scale = pxPerMs(zoom);
   // 相邻主密度刻度之间的 CSS 次级细线（5 等分），纯装饰不产生 testid 节点。
@@ -37,13 +43,25 @@ export function RulerLayer({
     '--tick-minor-px': `${minorStepPx}px`,
   } as CSSProperties;
 
+  const resolveMs = (event: MouseEvent<HTMLDivElement>): number => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    return rulerClientXToMs(event.clientX, rect.left, scale);
+  };
+
   const handleClick = (event: MouseEvent<HTMLDivElement>): void => {
     if (onSeekMs === undefined) {
       return;
     }
-    const rect = event.currentTarget.getBoundingClientRect();
-    const globalMs = rulerClientXToMs(event.clientX, rect.left, scale);
-    onSeekMs(globalMs);
+    onSeekMs(resolveMs(event));
+  };
+
+  const handleDoubleClick = (event: MouseEvent<HTMLDivElement>): void => {
+    if (onPlayMs === undefined) {
+      return;
+    }
+    const globalMs = resolveMs(event);
+    onSeekMs?.(globalMs);
+    onPlayMs(globalMs);
   };
 
   return (
@@ -56,6 +74,7 @@ export function RulerLayer({
       style={rulerStyle}
       aria-label="时间刻度尺"
       onClick={handleClick}
+      onDoubleClick={handleDoubleClick}
     >
       {ticks.map((tick) => (
         <span

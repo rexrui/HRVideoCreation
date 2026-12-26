@@ -253,13 +253,12 @@ describe('LIB-01～07 面板骨架 / 空态 / 标题（FR-04-1，TC-IMP-009）',
     expect(screen.getByTestId('studio-import-zone')).toBeInTheDocument();
   });
 
-  it('LIB-03 标题随 activeTab 切换（六 Tab 冻结映射）', () => {
+  it('LIB-03 标题随 activeTab 切换（FR-M15-05 五 Tab 冻结映射）', () => {
     const { rerender } = renderLibrary({ activeTab: 'materials' });
     const title = () => screen.getByTestId('studio-library-title');
     expect(title()).toHaveTextContent('我的素材');
 
     for (const [tab, text] of [
-      ['join', '我的素材'],
       ['cut', '视频剪辑'],
       ['ai', 'AI视频素材生成'],
       ['music', '音频'],
@@ -281,7 +280,7 @@ describe('LIB-01～07 面板骨架 / 空态 / 标题（FR-04-1，TC-IMP-009）',
       );
       expect(title()).toHaveTextContent(text);
       // 功能型 Tab 渲染 studio-panel-<id> 挂载点且不渲染素材网格
-      if (tab === 'materials' || tab === 'join') {
+      if (tab === 'materials') {
         expect(screen.getByTestId('studio-material-view')).toBeInTheDocument();
       } else {
         expect(screen.getByTestId(`studio-panel-${tab}`)).toBeInTheDocument();

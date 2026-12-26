@@ -27,6 +27,10 @@ export function CutPanel({ canSplit, onSplit }: CutPanelProps): JSX.Element {
       <p className={styles.editHint} data-testid="studio-edit-hint">
         在当前播放位置分割选中片段；播放头不在片段开区间时，将按片段中点分割。
       </p>
+      {/* FR-M15-05/B5.2：拼接心智迁移说明（testid 待 QA-1 契约 v2 冻结）。 */}
+      <p className={styles.editHint} data-testid="studio-edit-join-hint">
+        导入多段视频即自动首尾相接，拖动片段可调整顺序。
+      </p>
       <Button
         variant="primary"
         size="sm"

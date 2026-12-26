@@ -296,3 +296,138 @@ describe('TimelineView PR-A：结构/刻度尺/工具条（DEV2-01）', () => {
     expect(onRedo).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('TimelineView B7-5 Ctrl/Cmd+滚轮锚点缩放', () => {
+  let clientWidthPx = 1000;
+  let scrollLeftBacking = 0;
+
+  beforeEach(() => {
+    clientWidthPx = 1000;
+    scrollLeftBacking = 0;
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(
+      function mockClientWidth(this: HTMLElement): number {
+        return this.getAttribute('data-testid') === 'studio-timeline-body'
+          ? clientWidthPx
+          : 0;
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, 'scrollLeft', 'get').mockImplementation(
+      function mockScrollLeft(this: HTMLElement): number {
+        return this.getAttribute('data-testid') === 'studio-timeline-body'
+          ? scrollLeftBacking
+          : 0;
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, 'scrollLeft', 'set').mockImplementation(
+      function mockScrollLeftSet(this: HTMLElement, value: number): void {
+        if (this.getAttribute('data-testid') === 'studio-timeline-body') {
+          scrollLeftBacking = value;
+        }
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      x: 0,
+      y: 0,
+      top: 0,
+      left: 0,
+      right: 1000,
+      bottom: 0,
+      width: 1000,
+      height: 0,
+      toJSON: () => ({}),
+    } as DOMRect);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  function wheel(init: WheelEventInit): WheelEvent {
+    const event = new WheelEvent('wheel', {
+      deltaY: 0,
+      bubbles: true,
+      cancelable: true,
+      ...init,
+    });
+    // happy-dom 的 WheelEvent 构造不透传 MouseEventInit（clientX/ctrlKey/metaKey
+    // 均丢失）；逐一定义属性模拟真实事件，浏览器/E2E 无此问题。
+    if (init.ctrlKey !== undefined) {
+      Object.defineProperty(event, 'ctrlKey', { value: init.ctrlKey });
+    }
+    if (init.metaKey !== undefined) {
+      Object.defineProperty(event, 'metaKey', { value: init.metaKey });
+    }
+    if (init.clientX !== undefined) {
+      Object.defineProperty(event, 'clientX', { value: init.clientX });
+    }
+    screen.getByTestId('studio-timeline-body').dispatchEvent(event);
+    return event;
+  }
+
+  it('ctrl+wheel 上滚放大 0.25；preventDefault 阻止浏览器缩放；下滚缩小', () => {
+    const onZoomChange = vi.fn();
+    render(
+      <TimelineView doc={makeDoc([])} zoom={1} onZoomChange={onZoomChange} />,
+    );
+
+    const up = wheel({ deltaY: -100, ctrlKey: true, clientX: 280 });
+    expect(up.defaultPrevented).toBe(true);
+    expect(onZoomChange).toHaveBeenLastCalledWith(1.25);
+
+    wheel({ deltaY: 100, ctrlKey: true, clientX: 280 });
+    expect(onZoomChange).toHaveBeenLastCalledWith(0.75);
+
+    // Cmd 键同效
+    wheel({ deltaY: -100, metaKey: true, clientX: 280 });
+    expect(onZoomChange).toHaveBeenLastCalledWith(1.25);
+  });
+
+  it('普通滚轮（无修饰键）不缩放、不 preventDefault', () => {
+    const onZoomChange = vi.fn();
+    render(
+      <TimelineView doc={makeDoc([])} zoom={1} onZoomChange={onZoomChange} />,
+    );
+
+    const event = wheel({ deltaY: -100, clientX: 280 });
+    expect(event.defaultPrevented).toBe(false);
+    expect(onZoomChange).not.toHaveBeenCalled();
+  });
+
+  it('边界 [0.5,4] 继续滚动不产生 zoom 变化', () => {
+    const onZoomChange = vi.fn();
+    render(
+      <TimelineView doc={makeDoc([])} zoom={4} onZoomChange={onZoomChange} />,
+    );
+    wheel({ deltaY: -100, ctrlKey: true, clientX: 280 });
+    expect(onZoomChange).not.toHaveBeenCalled();
+  });
+
+  it('zoom 应用帧按锚点回写 scrollLeft（指针下时间点不动）', async () => {
+    const onZoomChange = vi.fn();
+    const { rerender } = render(
+      <TimelineView doc={makeDoc([])} zoom={1} onZoomChange={onZoomChange} />,
+    );
+    // scrollLeft=1000、指针 x=280 → 锚点 (1000+280)/0.056 ≈ 22857ms
+    scrollLeftBacking = 1000;
+    wheel({ deltaY: -100, ctrlKey: true, clientX: 280 });
+    const nextZoom = onZoomChange.mock.calls[0]?.[0] as number;
+
+    await act(async () => {
+      rerender(
+        <TimelineView
+          doc={makeDoc([])}
+          zoom={nextZoom}
+          onZoomChange={onZoomChange}
+        />,
+      );
+      await Promise.resolve();
+    });
+
+    // scrollLeft' = anchorMs×pxPerMs(1.25) − 280
+    const pxPerMsBefore = 0.056;
+    const anchorMs = (1000 + 280) / pxPerMsBefore;
+    const expected = anchorMs * 0.056 * 1.25 - 280;
+    expect(scrollLeftBacking).toBeCloseTo(expected, 5);
+  });
+});

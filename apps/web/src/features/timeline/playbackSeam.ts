@@ -15,4 +15,10 @@
 export interface TimelinePlaybackSeam {
   /** 刻度尺点击/外部 seek 入口；globalMs 为全局时间轴整数毫秒。 */
   seekGlobal(globalMs: number): void;
+  /**
+   * B7-6 双击定位后的开始播放入口（可选；结构与 PlaybackController.requestPlay
+   * 逐字兼容——无播放源片段走 AI Toast 口径，不改变 FSM 真相归属）。
+   * 未注入（纯内核/组件测试）时双击只 seek 不播放。
+   */
+  requestPlay?(): void;
 }

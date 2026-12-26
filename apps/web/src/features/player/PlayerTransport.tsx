@@ -26,7 +26,7 @@ export interface PlayerTransportProps {
   readonly onToggleFullscreen: () => void;
 }
 
-/** PLY-09：`当前 / 总时长` HH:MM:SS，data-current-ms/data-total-ms 整数只读投影。 */
+/** PLY-09 v2（B7-8）：`当前 / 总时长` MM:SS.s，data-current-ms/data-total-ms 整数毫秒只读投影。 */
 function PlayerTime({
   controller,
   totalMs,

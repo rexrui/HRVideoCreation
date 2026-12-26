@@ -382,3 +382,73 @@ describe('BlockLayer 指针拖拽（6px 阈值/Esc/缘 resize/按钮）', () => 
     expect(onSelect).not.toHaveBeenCalled();
   });
 });
+
+describe('BlockLayer B7 双击与方向键让位（FR-M15-07）', () => {
+  it('B7-6：双击 music 块=onActivate（选中+起点播放），不触发 caption 激活', () => {
+    const onActivate = vi.fn();
+    const onCaptionActivate = vi.fn();
+    setup({
+      kind: 'music',
+      doc: doc({ musicBlocks: [musicBlock({ startMs: 1000 })] }),
+      onActivate,
+      onCaptionActivate,
+    });
+    fireEvent.doubleClick(blockNode('blk_m1'));
+    expect(onActivate).toHaveBeenCalledWith(
+      { kind: 'music', id: 'blk_m1' },
+      1000,
+    );
+    expect(onCaptionActivate).not.toHaveBeenCalled();
+  });
+
+  it('B7-6：双击 audio 块同样 onActivate 到块起点', () => {
+    const onActivate = vi.fn();
+    setup({
+      kind: 'audio',
+      doc: doc({ audioBlocks: [audioBlock({ startMs: 2500 })] }),
+      onActivate,
+    });
+    fireEvent.doubleClick(blockNode('blk_a1'));
+    expect(onActivate).toHaveBeenCalledWith(
+      { kind: 'audio', id: 'blk_a1' },
+      2500,
+    );
+  });
+
+  it('B7-6：双击 caption 块沿用 A1 编辑语义（onCaptionActivate），不派发 onActivate', () => {
+    const onActivate = vi.fn();
+    const onCaptionActivate = vi.fn();
+    setup({
+      kind: 'caption',
+      doc: doc({ captionBlocks: [captionBlock()] }),
+      onActivate,
+      onCaptionActivate,
+    });
+    fireEvent.doubleClick(blockNode('blk_c1'));
+    expect(onCaptionActivate).toHaveBeenCalledTimes(1);
+    expect(onActivate).not.toHaveBeenCalled();
+  });
+
+  it('B7-4：焦点在块上时 ↑/↓ 拦截不冒泡（全局上一段/下一段让位），不派 move 命令', () => {
+    const { onMove } = setup({
+      kind: 'music',
+      doc: doc({ musicBlocks: [musicBlock()] }),
+    });
+    const node = blockNode('blk_m1');
+    const upEvent = new KeyboardEvent('keydown', {
+      key: 'ArrowUp',
+      bubbles: true,
+      cancelable: true,
+    });
+    node.dispatchEvent(upEvent);
+    expect(upEvent.defaultPrevented).toBe(true);
+    const downEvent = new KeyboardEvent('keydown', {
+      key: 'ArrowDown',
+      bubbles: true,
+      cancelable: true,
+    });
+    node.dispatchEvent(downEvent);
+    expect(downEvent.defaultPrevented).toBe(true);
+    expect(onMove).not.toHaveBeenCalled();
+  });
+});

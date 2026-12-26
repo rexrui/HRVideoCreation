@@ -72,9 +72,9 @@ describe('EditorShell 布局骨架', () => {
       expect(screen.getByTestId(testid)).toBeInTheDocument();
     }
 
-    // 播放器传输条初始零时间码
+    // 播放器传输条初始零时间码（B7-8：MM:SS.s）
     expect(screen.getByTestId('studio-time')).toHaveTextContent(
-      '00:00:00 / 00:00:00',
+      '00:00.0 / 00:00.0',
     );
   });
 
@@ -103,7 +103,8 @@ describe('EditorShell 布局骨架', () => {
   });
 });
 
-// TC-SHL-001：6 Tab 顺序/激活态/标题/面板切换。
+// TC-SHL-001 v2 / TC-M15-033：FR-M15-05 后 5 Tab 顺序/激活态/标题/面板切换。
+// M15-T2 退役锚点：studio-panel-join 与 data-edtool=1 不复存在、值不重用。
 describe('EditorShell 工具轨 Tab 切换', () => {
   const EXPECTED_TABS = [
     {
@@ -119,13 +120,6 @@ describe('EditorShell 工具轨 Tab 切换', () => {
       title: '视频剪辑',
       grid: false,
       edTool: '0',
-    },
-    {
-      id: 'join',
-      label: '视频拼接',
-      title: '我的素材',
-      grid: true,
-      edTool: '1',
     },
     {
       id: 'ai',
@@ -144,12 +138,12 @@ describe('EditorShell 工具轨 Tab 切换', () => {
     },
   ] as const;
 
-  it('6 个 Tab 顺序、文案、data-studio-tab/data-edtool 与默认素材激活态正确', () => {
+  it('5 个 Tab 顺序、文案、data-studio-tab/data-edtool 与默认素材激活态正确（join 退役）', () => {
     renderShell();
 
     const rail = screen.getByTestId('studio-tool-rail');
     const buttons = within(rail).getAllByRole('button');
-    expect(buttons).toHaveLength(6);
+    expect(buttons).toHaveLength(5);
     EXPECTED_TABS.forEach((expected, index) => {
       const button = buttons[index];
       expect(button).toHaveTextContent(expected.label);
@@ -160,6 +154,9 @@ describe('EditorShell 工具轨 Tab 切换', () => {
         expect(button).toHaveAttribute('data-edtool', expected.edTool);
       }
     });
+    // M15-T2：data-edtool=1 退役不重用，任何现存按钮都不得携带该值。
+    expect(rail.querySelector('[data-edtool="1"]')).toBeNull();
+    expect(rail.querySelector('[data-studio-tab="join"]')).toBeNull();
 
     expect(buttons[0]).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTestId('studio-library-title')).toHaveTextContent(
@@ -193,7 +190,7 @@ describe('EditorShell 工具轨 Tab 切换', () => {
     },
   );
 
-  it('素材/拼接 Tab 显示素材网格；切回素材恢复网格', async () => {
+  it('切到功能 Tab 隐藏素材网格；切回素材恢复网格', async () => {
     const user = userEvent.setup();
     renderShell();
 
@@ -212,7 +209,7 @@ describe('EditorShell 工具轨 Tab 切换', () => {
     expect(screen.getByTestId('studio-material-view')).toBeInTheDocument();
   });
 
-  it('点击「视频拼接」在切换同时打开文件选择器（FR-02-2）', async () => {
+  it('FR-M15-05：切 Tab 无副作用（不再存在拼接 Tab，切视频剪辑不打开文件选择器）', async () => {
     const user = userEvent.setup();
     const clickSpy = vi
       .spyOn(HTMLInputElement.prototype, 'click')
@@ -221,18 +218,15 @@ describe('EditorShell 工具轨 Tab 切换', () => {
 
     await user.click(
       within(screen.getByTestId('studio-tool-rail')).getByRole('button', {
-        name: /视频拼接/,
+        name: /视频剪辑/,
       }),
     );
 
-    expect(clickSpy).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId('studio-library-title')).toHaveTextContent(
-      '我的素材',
-    );
-    expect(screen.getByTestId('studio-material-view')).toBeInTheDocument();
+    expect(clickSpy).not.toHaveBeenCalled();
+    expect(screen.getByTestId('studio-panel-cut')).toBeInTheDocument();
     expect(
       within(screen.getByTestId('studio-tool-rail')).getByRole('button', {
-        name: /视频拼接/,
+        name: /视频剪辑/,
       }),
     ).toHaveAttribute('aria-pressed', 'true');
   });

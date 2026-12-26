@@ -47,23 +47,24 @@ describe('playerTime F-1 currentTime 换算', () => {
   });
 });
 
-describe('formatTimecode（PLY-09 HH:MM:SS）', () => {
+describe('formatTimecode（B7-8 MM:SS.s，1 位小数）', () => {
   it('零值与整数秒', () => {
-    expect(formatTimecode(0)).toBe('00:00:00');
-    expect(formatTimecode(8000)).toBe('00:00:08');
-    expect(formatTimecode(12_300)).toBe('00:00:12');
+    expect(formatTimecode(0)).toBe('00:00.0');
+    expect(formatTimecode(8000)).toBe('00:08.0');
+    expect(formatTimecode(12_300)).toBe('00:12.3');
   });
 
-  it('分/时进位与亚秒向下取整', () => {
-    expect(formatTimecode(65_000)).toBe('00:01:05');
-    expect(formatTimecode(3_661_000)).toBe('01:01:01');
-    expect(formatTimecode(3_661_999)).toBe('01:01:01');
+  it('分钟进位与十分位向下取整', () => {
+    expect(formatTimecode(65_000)).toBe('01:05.0');
+    // 分钟不封顶小时：3661.999s → 61:01.9（短工程口径）。
+    expect(formatTimecode(3_661_000)).toBe('61:01.0');
+    expect(formatTimecode(3_661_999)).toBe('61:01.9');
   });
 
   it('非法/负值归零，不输出 NaN', () => {
-    expect(formatTimecode(Number.NaN)).toBe('00:00:00');
-    expect(formatTimecode(Number.POSITIVE_INFINITY)).toBe('00:00:00');
-    expect(formatTimecode(-500)).toBe('00:00:00');
+    expect(formatTimecode(Number.NaN)).toBe('00:00.0');
+    expect(formatTimecode(Number.POSITIVE_INFINITY)).toBe('00:00.0');
+    expect(formatTimecode(-500)).toBe('00:00.0');
   });
 });
 

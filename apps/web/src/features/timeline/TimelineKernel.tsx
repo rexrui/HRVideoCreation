@@ -28,15 +28,10 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { JSX } from 'react';
 
 import {
-  clipAtTime,
-  createDeleteAudioBlockCommand,
-  createDeleteCaptionBlockCommand,
   createDeleteClipsCommand,
-  createDeleteMusicBlockCommand,
   createMoveBlockCommand,
   createReorderClipsCommand,
   createResizeBlockCommand,
-  createRestoreClipAudioCommand,
   createSetAudioBlockMutedCommand,
   createSetBlockVolumeCommand,
   createSplitClipCommand,
@@ -62,6 +57,11 @@ import type { BlockSelection } from './blockSelection';
 import type { BlockMoveRequest, BlockResizeRequest } from './BlockLayer';
 import type { TimelineLabelDictionary } from './labels';
 import type { TimelinePlaybackSeam } from './playbackSeam';
+import {
+  blockSelectionExists,
+  deleteBlockSelection,
+  seekTimeline,
+} from './timelineActions';
 import {
   defaultCreateTimelineClipId,
   resolveSplitRequestedSourceMs,
@@ -259,16 +259,10 @@ export function TimelineKernel({
   useEffect(() => {
     const selection = blockSelectionStore.getSelection();
     if (selection === null) return;
-    const list =
-      selection.kind === 'music'
-        ? doc.musicBlocks
-        : selection.kind === 'audio'
-          ? doc.audioBlocks
-          : doc.captionBlocks;
-    if (!list.some((block) => block.id === selection.id)) {
+    if (!blockSelectionExists(kernel, selection)) {
       blockSelectionStore.select(null);
     }
-  }, [doc, blockSelectionStore]);
+  }, [doc, kernel, blockSelectionStore]);
 
   // ── M1.5-A1 块命令收口（工厂 ok:false 一律不 dispatch）───────────────
 
@@ -295,22 +289,8 @@ export function TimelineKernel({
   };
 
   const handleDeleteBlock = (kind: BlockTrackKind, blockId: BlockId): void => {
-    const current = kernel.getDocument();
-    if (kind === 'music') {
-      const result = createDeleteMusicBlockCommand(current, blockId);
-      if (result.ok) kernel.dispatch(result.command);
-    } else if (kind === 'caption') {
-      const result = createDeleteCaptionBlockCommand(current, blockId);
-      if (result.ok) kernel.dispatch(result.command);
-    } else {
-      const block = current.audioBlocks.find((item) => item.id === blockId);
-      // linked 块删除 = 恢复原音 composite（删块 + clipMuted=false，B6.4）。
-      const result =
-        block !== undefined && block.linkedClipId !== null
-          ? createRestoreClipAudioCommand(current, blockId)
-          : createDeleteAudioBlockCommand(current, blockId);
-      if (result.ok) kernel.dispatch(result.command);
-    }
+    // 与全局 Delete 快捷键（features/shell）共用同一条收口（timelineActions）。
+    deleteBlockSelection(kernel, { kind, id: blockId });
     if (
       blockSelectionStore.getSelection()?.kind === kind &&
       blockSelectionStore.getSelection()?.id === blockId
@@ -379,27 +359,34 @@ export function TimelineKernel({
   };
 
   const handleSeek = (globalMs: number): void => {
-    const currentDoc = kernel.getDocument();
-    // FR-08-5：空工程点击无效（TimelineView 已按 clips 守卫，这里双保险）。
-    if (currentDoc.clips.length === 0) {
-      return;
+    // 刻度尺点击/双击/方向键/块选中 seek 与壳层快捷键共用同一收口。
+    seekTimeline(kernel, playback, globalMs);
+  };
+
+  // B7-6：双击刻度尺=seek 并开始播放（单击仍只 seek）。
+  const handlePlayFrom = (globalMs: number): void => {
+    seekTimeline(kernel, playback, globalMs);
+    playback?.requestPlay?.();
+  };
+
+  // B7-6：双击视频片段=选中+seek 到全局起点+播放。
+  const handleActivateClip = (clipId: ClipId, globalMs: number): void => {
+    if (kernel.getSession().selectedClipId !== clipId) {
+      kernel.setSelectedClip(clipId);
     }
-    // clipAtTime 左闭右开；终点/越界由 clampPlayheadMs 与 FSM 末段终点语义处理。
-    const locatedClipId = clipAtTime(currentDoc, globalMs);
-    if (
-      locatedClipId !== null &&
-      locatedClipId !== kernel.getSession().selectedClipId
-    ) {
-      // FR-08-5：跨片段 seek 同步切换选中（工具条分割/Inspector 跟随）。
-      kernel.setSelectedClip(locatedClipId);
-    }
-    if (playback !== undefined && playback !== null) {
-      // 同一 PlaybackState 入口（DEV3-01 controller → FSM → kernelSink 镜像）。
-      playback.seekGlobal(globalMs);
-    } else {
-      // 无播放适配层的独立挂载：直接写会话镜像，KernelPlayhead 即时移动。
-      kernel.setPlayhead(globalMs);
-    }
+    seekTimeline(kernel, playback, globalMs);
+    playback?.requestPlay?.();
+  };
+
+  // B7-6：双击配乐/音频块=选中+seek 到块起点+播放
+  // （字幕块双击沿用 A1「打开字幕面板并聚焦输入」，不播放）。
+  const handleActivateBlock = (
+    selection: BlockSelection,
+    globalMs: number,
+  ): void => {
+    blockSelectionStore.select(selection);
+    seekTimeline(kernel, playback, globalMs);
+    playback?.requestPlay?.();
   };
 
   return (
@@ -424,6 +411,9 @@ export function TimelineKernel({
       onMovePrev={onMovePrev ?? (() => handleMove(-1))}
       onMoveNext={onMoveNext ?? (() => handleMove(1))}
       onSeek={handleSeek}
+      onPlayFrom={handlePlayFrom}
+      onActivateClip={handleActivateClip}
+      onActivateBlock={handleActivateBlock}
       onReorder={handleReorder}
       onDropFiles={onDropFiles}
       onDropMaterial={onDropMaterial}

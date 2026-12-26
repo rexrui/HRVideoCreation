@@ -75,6 +75,29 @@ export type {
 export { PlayheadLayer, KernelPlayhead } from './PlayheadLayer';
 export type { PlayheadLayerProps } from './PlayheadLayer';
 
+export { PlayheadFollowScroll } from './PlayheadFollowScroll';
+export type { PlayheadFollowScrollProps } from './PlayheadFollowScroll';
+
+export {
+  blockSelectionExists,
+  deleteBlockSelection,
+  seekTimeline,
+} from './timelineActions';
+
+export {
+  FOLLOW_REST_RATIO,
+  FOLLOW_SCROLL_EPSILON_PX,
+  FOLLOW_TRIGGER_RATIO,
+  followScrollLeftPx,
+  isFollowTriggered,
+  isUserScroll,
+  playheadOffsetPx,
+  shouldFollowPlayhead,
+} from './playheadFollow';
+
+export { clampTimelineZoom, zoomAtTime } from './timelineZoom';
+export type { ZoomAtTimeInput, ZoomAtTimeResult } from './timelineZoom';
+
 export { createTimelineLabels, IDENTITY_TIMELINE_LABELS } from './labels';
 export type { TimelineLabelDictionary, LabelTableEntry } from './labels';
 

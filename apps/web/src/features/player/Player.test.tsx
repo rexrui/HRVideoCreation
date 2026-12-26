@@ -176,7 +176,7 @@ describe('Player 空态与传输条骨架（PLY-01/05/06/08/09/13）', () => {
     expect(screen.queryByTestId('studio-player-video')).toBeNull();
 
     const time = screen.getByTestId('studio-time');
-    expect(time).toHaveTextContent('00:00:00 / 00:00:00');
+    expect(time).toHaveTextContent('00:00.0 / 00:00.0');
     expect(time).toHaveAttribute('data-current-ms', '0');
     expect(time).toHaveAttribute('data-total-ms', '0');
 
@@ -233,7 +233,7 @@ describe('Player FSM 派发与 currentTime 换算的 DOM 行为（F-1）', () =>
     });
     const time = screen.getByTestId('studio-time');
     expect(time).toHaveAttribute('data-current-ms', '2500');
-    expect(time).toHaveTextContent('00:00:02 / 00:00:05');
+    expect(time).toHaveTextContent('00:02.5 / 00:05.0');
 
     // 点击画面（stage）等价暂停。
     fireEvent.click(screen.getByTestId('studio-player-stage'));
