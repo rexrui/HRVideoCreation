@@ -473,6 +473,14 @@ export function BlockLayer({
             data-block-kind={kind}
             data-selected={selected ? 'true' : 'false'}
             data-muted={muted ? 'true' : 'false'}
+            {...(kind === 'audio'
+              ? {
+                  'data-linked':
+                    (block as AudioBlock).linkedClipId !== null
+                      ? 'true'
+                      : 'false',
+                }
+              : {})}
             data-gesture={gestureMode}
             data-start-ms={block.startMs}
             data-end-ms={block.startMs + block.durationMs}
@@ -590,6 +598,17 @@ export function BlockLayer({
             >
               ×
             </button>
+
+            {kind === 'audio' && (block as AudioBlock).linkedClipId === null ? (
+              <span
+                className={styles.blockUnlinkedFlag}
+                data-testid="studio-block-unlinked-badge"
+                title="已与原视频解链：此后独立移动/修剪不再跟随片段"
+                aria-label="已与原视频解链"
+              >
+                ↗
+              </span>
+            ) : null}
 
             {isGesturing && gesture?.active ? (
               <span
