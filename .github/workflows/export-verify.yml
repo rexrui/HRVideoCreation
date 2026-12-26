@@ -1,0 +1,214 @@
+name: export-verify
+
+# M1.5-C4（甲SA G1 C1 报告 C1-G1-2 / R8 分层 CI 裁决，PM 2026-12-26 裁决）：
+# 产物级 ffprobe/条码帧序/节拍音画同步/内存实测的**独立孵化作业**。
+#
+# 触发策略（任务 C4-1 硬要求）：
+#   - 仅 workflow_dispatch（手动勾选）+ 每日定时；**没有 pull_request 触发**，
+#     因此 PR 不被本作业阻断，作业名也不进入 branch protection required checks
+#     （required 列表仍只对应 ci.yml 的作业）；
+#   - 先非阻断孵化 1–2 周：ubuntu 系统 Google Chrome channel 稳定产出
+#     yuv420p/color_range=tv 且节拍/内存证据稳定后，由 PM/甲SA 决定是否提升。
+#
+# 供应链评审说明（甲SA G1 C4 评审点）：
+#   - Actions 全部使用与 ci.yml 相同的官方 action 主版本 tag（checkout/setup-node/
+#     cache/upload-artifact @v4）+ 官方 actions/setup-python@v5；
+#   - ffmpeg 优先使用 ubuntu-latest runner 预装版本，缺失时仅用 Ubuntu 官方源
+#     apt 安装 ffmpeg（无第三方 apt 源、无 curl | bash）；
+#   - Pillow 从 PyPI 安装**精确钉版** pillow==11.2.1（与乙方本地实证同版，
+#     仅 make_fixtures.py 绘制 PNG 使用，不进产品依赖图、不进 pnpm lock）；
+#   - 浏览器使用 Playwright 官方 `playwright install chrome` 安装的 Google Chrome
+#     stable（系统 channel），不用 Playwright 内置 Chromium 承担色彩硬断言。
+
+on:
+  schedule:
+    # UTC 18:47（北京 02:47），与 ci.yml e2e-large 的 18:00 错峰。
+    - cron: '47 18 * * *'
+  workflow_dispatch:
+    inputs:
+      run_verify:
+        description: 'verify.mjs 四规格产物断言（ffprobe/R1 条码/moov/色彩）'
+        type: boolean
+        default: true
+      run_memory_short:
+        description: '内存实测 short 场景（12s/1080p）'
+        type: boolean
+        default: true
+      run_memory_long:
+        description: '内存实测 long 场景（≥10min/720p，耗时很长，仅手动）'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read # 无密钥、无写操作
+
+concurrency:
+  group: export-verify-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # ── 产物级验证：系统 Chrome + ffmpeg + Pillow + 节拍 fixture ──────────────
+  verify-products:
+    name: verify-products (chrome-channel)
+    if: github.event_name == 'schedule' || inputs.run_verify == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # runner 镜像通常预装 ffmpeg；缺失时才走 Ubuntu 官方源安装。
+      - name: Ensure ffmpeg (Ubuntu official archive only)
+        run: |
+          if ! ffmpeg -version >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | head -1
+          ffprobe -version | head -1
+
+      - name: Install Pillow (pinned PyPI version, fixture generation only)
+        run: python -m pip install --disable-pip-version-check pillow==11.2.1
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Cache generated fixtures (.fixtures-cache is gitignored)
+        uses: actions/cache@v4
+        with:
+          path: .fixtures-cache/export-verify
+          key: export-verify-fixtures-v1-${{ hashFiles('scripts/export-verify/make_fixtures.py') }}
+
+      # 系统 Google Chrome stable channel（R8 分层裁决的色彩断言通道）。
+      - name: Install Google Chrome (stable channel)
+        run: pnpm exec playwright install --with-deps chrome
+
+      - name: Build production bundle
+        run: pnpm build
+
+      - name: Generate beat fixtures (3s + 10s, burned framecode + 500ms beats)
+        run: python3 scripts/export-verify/make_fixtures.py --beats
+
+      - name: Beat sync self-check (fixture audio vs frame grid, <=80ms)
+        run: |
+          node scripts/export-verify/beat_sync.mjs \
+            --input .fixtures-cache/export-verify/beatburn-720x1280-3s.mp4 \
+            --label fixture-self-3s
+          node scripts/export-verify/beat_sync.mjs \
+            --input .fixtures-cache/export-verify/beatburn-720x1280-10s.mp4 \
+            --label fixture-self-10s
+
+      # C3 音频总装合入前，verify 四规格为 video-only：视频项硬断言全跑，
+      # 节拍项在 evidence 中为 skipped(no-audio-track)；C3 合入后产物含 AAC
+      # 音轨，verify.mjs 会自动执行节拍 ≤80ms 断言（无需再改本 workflow）。
+      - name: Run export verify (system Chrome channel)
+        env:
+          EXPORT_VERIFY_CHANNEL: chrome
+        run: node scripts/export-verify/verify.mjs --skip-build
+
+      - name: Print beat evidence summary
+        if: always()
+        run: |
+          for f in .fixtures-cache/export-verify/beat-evidence/*.json; do
+            [ -e "$f" ] || continue
+            echo "===== $f ====="
+            cat "$f"
+            echo
+          done
+
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: export-verify-evidence-${{ github.run_id }}
+          path: |
+            .fixtures-cache/export-verify/out/evidence.json
+            .fixtures-cache/export-verify/out/*.mp4
+            .fixtures-cache/export-verify/beat-evidence/*.json
+          retention-days: 14
+
+  # ── 内存实测 short（每日定时，非阻断孵化；阈值/崩溃证据化）────────────────
+  memory-short:
+    name: memory-short (12s/1080p)
+    if: github.event_name == 'schedule' || inputs.run_memory_short == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Ensure ffmpeg (Ubuntu official archive only)
+        run: |
+          if ! ffmpeg -version >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | head -1
+      - name: Install Google Chrome (stable channel)
+        run: pnpm exec playwright install --with-deps chrome
+      - run: pnpm build
+      - name: Memory run (12s/1080p, precise memory info, 1.5GB threshold)
+        env:
+          EXPORT_VERIFY_CHANNEL: chrome
+        run: node scripts/export-verify/memory.mjs --scenario=short --channel=chrome
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: export-memory-short-${{ github.run_id }}
+          path: .fixtures-cache/export-verify/memory/*short*.json
+          retention-days: 14
+
+  # ── 内存实测 long（≥10min/720p；仅手动 dispatch，避免每日长作业）─────────
+  memory-long:
+    name: memory-long (600s/720p)
+    if: github.event_name == 'workflow_dispatch' && inputs.run_memory_long == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install ffmpeg for generated long fixture
+        run: |
+          if ! ffmpeg -version >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | head -1
+      - name: Install Google Chrome (stable channel)
+        run: pnpm exec playwright install --with-deps chrome
+      - run: pnpm build
+      - name: Memory run (600s/720p, precise memory info, 1.5GB threshold)
+        env:
+          EXPORT_VERIFY_CHANNEL: chrome
+        run: node scripts/export-verify/memory.mjs --scenario=long --channel=chrome
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: export-memory-long-${{ github.run_id }}
+          path: .fixtures-cache/export-verify/memory/*long*.json
+          retention-days: 14
