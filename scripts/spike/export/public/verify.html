@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>ADR-0012 产物播放验证</title>
+    <style>
+      body { font: 13px/1.5 -apple-system, sans-serif; background: #111; color: #ddd; margin: 16px; }
+      video { width: 300px; height: 533px; background: #000; border: 1px solid #444; }
+      pre { white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <video id="v" controls playsinline></video>
+    <pre id="out">verifying…</pre>
+    <script type="module">
+      const file = new URLSearchParams(location.search).get('file');
+      const v = document.getElementById('v');
+      const out = document.getElementById('out');
+      const report = { file, done: false, ok: false, mediaErrorCode: null, mediaErrorMessage: null };
+      window.__verify = report;
+      const log = (m) => { out.textContent += '\n' + m; };
+      // MediaError: 1 ABORTED / 2 NETWORK / 3 DECODE / 4 SRC_NOT_SUPPORTED
+      try {
+        v.src = file;
+        await new Promise((resolve) => {
+          v.onloadedmetadata = resolve;
+          v.onerror = () => {
+            report.mediaErrorCode = v.error?.code ?? null;
+            report.mediaErrorMessage = v.error?.message ?? '';
+            log(`metadata error code=${report.mediaErrorCode} message=${report.mediaErrorMessage}`);
+            resolve();
+          };
+        });
+        if (report.mediaErrorCode !== null) {
+          report.done = true;
+          log('FAIL at metadata');
+        } else {
+          report.duration = v.duration;
+          report.videoWidth = v.videoWidth;
+          report.videoHeight = v.videoHeight;
+          log(`metadata: ${v.videoWidth}x${v.videoHeight} duration=${v.duration.toFixed(3)}`);
+          v.currentTime = Math.min(1.5, (v.duration || 3) / 2);
+          await new Promise((resolve, reject) => {
+            v.onseeked = resolve;
+            v.onerror = () => reject(new Error(`seek decode error code=${v.error?.code}`));
+            setTimeout(() => reject(new Error('seek timeout')), 10000);
+          });
+          report.seekOk = true;
+          report.currentTime = v.currentTime;
+          try {
+            await v.play();
+            await new Promise((r) => setTimeout(r, 400));
+            report.playedTo = v.currentTime;
+            v.pause();
+            report.ok = true;
+            log(`playback ok; played to ${v.currentTime.toFixed(3)}s`);
+          } catch (playError) {
+            // 自动播放策略拒绝不算解码失败：metadata+seek 已成功即认为可播放
+            report.playRejected = String(playError?.message ?? playError);
+            report.ok = true;
+            log(`metadata+seek ok; play() rejected (${report.playRejected}) — 视为可解码`);
+          }
+        }
+      } catch (e) {
+        report.error = String(e?.stack ?? e);
+        log('FAIL: ' + report.error);
+      } finally {
+        report.done = true;
+      }
+    </script>
+  </body>
+</html>

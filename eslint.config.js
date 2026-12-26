@@ -79,6 +79,9 @@ export default tseslint.config(
       'test-results/**',
       '.fixtures-cache/**',
       '**/*.map',
+      // ADR-0012 独立证据工程（自带 npm/package-lock，CI 不安装、不属 pnpm workspace），
+      // 不适用产品 lint 门禁；PoC 代码保持评审时原貌（甲SA G1 评审报告 §2-⑪）。
+      'scripts/spike/**',
     ],
   },
 
