@@ -663,7 +663,7 @@ describe('M1.5-A1 G1 S2：audioBlock 是持久化引用根（信封计数/删除
     await h.storage.close();
   });
 
-  it('删 linked 块后保存计数下降：快照删除级联物理回收独占 asset', async () => {
+  it('删除含 unlinked audioBlock 的整快照：仅块引用的独占 asset 同事务级联物理回收', async () => {
     const h = setup();
     await h.storage.putAsset(makeAssetRecord(MEDIA_1), makeBlob([1]));
     const meta = await h.storage.saveSnapshot(

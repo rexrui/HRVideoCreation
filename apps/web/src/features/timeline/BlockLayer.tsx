@@ -380,10 +380,15 @@ export function BlockLayer({
       ? KEYBOARD_MOVE_FINE_STEP_MS
       : KEYBOARD_MOVE_STEP_MS;
     const delta = event.key === 'ArrowRight' ? step : -step;
+    const desiredStartMs = block.startMs + delta;
+    // PM 裁决 N3：钳制后起点不变（边界按键）时不派发——不产生「只解链不移位」
+    // 历史；clampBlockMove 是提交钳制的同源口径。
+    const clampedStart = clampBlockMove(doc, kind, block.id, desiredStartMs);
+    if (clampedStart === null || clampedStart === block.startMs) return;
     onMove({
       kind,
       blockId: block.id,
-      desiredStartMs: block.startMs + delta,
+      desiredStartMs,
       gestureId: nextGestureId(`blk-key-${block.id}`),
       detachLinked:
         kind === 'audio' && (block as AudioBlock).linkedClipId !== null,

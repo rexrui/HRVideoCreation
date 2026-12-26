@@ -507,11 +507,12 @@ export function createSplitClipCommand(
 }
 
 /**
- * 结构投影专用命令（G1 S5 独立 kind）：只出现在 trim/reorder 的 composite 内，
- * 用已校验的下一块快照整体替换 audioBlock（不经用户 resize 钳制——linked
- * 投影允许短于 200ms，随片段长度）。coalesceKey=null（并入 composite 原子历史）。
- * 载荷结构与 ResizeBlockPayload 一致（GC 递归覆盖、调试面可序列化），
- * gestureId 固定 'structural-projection'。
+ * 结构投影专用命令（G1 S5 独立 kind）：**仅出现在 splitClip composite 内**
+ * （trim/reorder 的 linked 块投影是命令 apply 内联 applyAudioProjections，
+ * 不产出该命令）；用已校验的下一块快照整体替换 audioBlock（不经用户 resize
+ * 钳制——linked 投影允许短于 200ms，随片段长度）。coalesceKey=null（并入
+ * composite 原子历史）。载荷结构与 ResizeBlockPayload 一致（GC 递归覆盖、
+ * 调试面可序列化），gestureId 固定 'structural-projection'。
  */
 export interface ProjectLinkedAudioCommand extends DocumentCommand {
   readonly kind: 'projectLinkedAudio';

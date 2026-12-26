@@ -249,6 +249,32 @@ describe('BlockLayer 单击/键盘（PRD §B2.6）', () => {
     expect(calls[2]?.desiredStartMs).toBe(1010);
     expect(new Set(calls.map((c) => c.gestureId)).size).toBe(3);
   });
+
+  it('G1 N3：linked 块在边界按方向键（钳后起点不变）不派发，不产生只解链不移位历史', () => {
+    const { onMove } = setup({
+      kind: 'audio',
+      doc: doc({
+        audioBlocks: [
+          audioBlock({
+            linkedClipId: 'clip-1' as AudioBlock['linkedClipId'],
+            startMs: 0,
+            durationMs: 5000,
+          }),
+        ],
+      }),
+    });
+    const node = blockNode('blk_a1');
+    // 起点 0 再按 ←：clampBlockMove 回 0 → 不派发（无 detach-only 历史）。
+    fireEvent.keyDown(node, { key: 'ArrowLeft' });
+    expect(onMove).not.toHaveBeenCalled();
+
+    // → 100ms：真实位移，携带 detachLinked（移动即解链）。
+    fireEvent.keyDown(node, { key: 'ArrowRight' });
+    expect(onMove).toHaveBeenCalledTimes(1);
+    const call = onMove.mock.calls[0]?.[0] as BlockMoveRequest;
+    expect(call.desiredStartMs).toBe(100);
+    expect(call.detachLinked).toBe(true);
+  });
 });
 
 describe('BlockLayer 指针拖拽（6px 阈值/Esc/缘 resize/按钮）', () => {

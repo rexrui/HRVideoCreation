@@ -106,6 +106,11 @@ export interface ClipTrimBinding {
   ): void;
   onEdgePointerMove(event: ReactPointerEvent<HTMLElement>): void;
   onEdgePointerUp(event: ReactPointerEvent<HTMLElement>): void;
+  /**
+   * 指针被浏览器手势接管（触摸板/触屏 pointercancel）：仅清视觉态，
+   * **零命令**——cancel 不能按松手路径提交 trimClip（G1 重要项）。
+   */
+  onEdgePointerCancel(): void;
 }
 
 export interface ClipBlockProps {
@@ -233,7 +238,7 @@ export const ClipBlock = memo(function ClipBlock({
               onPointerDown={(event) => trim.onEdgePointerDown('start', event)}
               onPointerMove={trim.onEdgePointerMove}
               onPointerUp={trim.onEdgePointerUp}
-              onPointerCancel={trim.onEdgePointerUp}
+              onPointerCancel={trim.onEdgePointerCancel}
               onClick={(event) => event.stopPropagation()}
             />
             <span
@@ -243,7 +248,7 @@ export const ClipBlock = memo(function ClipBlock({
               onPointerDown={(event) => trim.onEdgePointerDown('end', event)}
               onPointerMove={trim.onEdgePointerMove}
               onPointerUp={trim.onEdgePointerUp}
-              onPointerCancel={trim.onEdgePointerUp}
+              onPointerCancel={trim.onEdgePointerCancel}
               onClick={(event) => event.stopPropagation()}
             />
           </>
@@ -494,6 +499,7 @@ export function ClipLayer({
           onEdgePointerDown: handleTrimPointerDown,
           onEdgePointerMove: handleTrimPointerMove,
           onEdgePointerUp: handleTrimPointerUp,
+          onEdgePointerCancel: () => setTrimGesture(null),
         };
 
   const resetDrag = (): void => {

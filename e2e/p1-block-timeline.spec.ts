@@ -310,7 +310,7 @@ test.describe('TC-M15-019/020 真实鼠标块移动与缘 resize', () => {
 });
 
 test.describe('TC-M15-021 片段边缘修剪 ripple', () => {
-  test('前段右缘缩短 2s：后段整体左移 2s，零空隙；undo 复原', async ({
+  test('TC-M15-021 @p0：前段右缘缩短 2s（真实缘手势）：后段整体左移 2s，零空隙；undo 复原', async ({
     page,
   }) => {
     await gotoCleanEditor(page);
