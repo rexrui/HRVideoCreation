@@ -151,6 +151,8 @@ class FakeEncoder implements VideoEncoderLike {
   queueSize = 0;
   /** true = encode 后队列堆积，由测试 drain() 释放。 */
   holdQueue = false;
+  /** N2：true = flush 返回永不 resolve 的 Promise（测 abort 竞速）。 */
+  holdFlush = false;
   ondequeue: (() => void) | null = null;
   constructor(
     private readonly callbacks: {
@@ -182,6 +184,7 @@ class FakeEncoder implements VideoEncoderLike {
     );
   }
   async flush(): Promise<void> {
+    if (this.holdFlush) return new Promise<void>(() => undefined);
     this.flushed = true;
     this.queueSize = 0;
   }
@@ -245,7 +248,14 @@ interface Harness {
   options: RenderVideoOptions;
   deps: RendererDeps;
   encoder: FakeEncoder;
-  muxer: ExportMuxer & { readonly chunks: unknown[]; finalized: boolean };
+  muxer: ExportMuxer & {
+    readonly chunks: unknown[];
+    readonly audioCalls: unknown[][];
+    finalized: boolean;
+    addVideoChunk: ReturnType<typeof vi.fn>;
+    addAudioChunk: ReturnType<typeof vi.fn>;
+    finalize: ReturnType<typeof vi.fn>;
+  };
   videos: FakeVideo[];
   release: ReturnType<typeof vi.fn>;
   progress: ReturnType<typeof vi.fn>;
@@ -263,6 +273,7 @@ function buildHarness(
     readonly failureOverride?: RenderVideoOptions['failureOverride'];
     readonly readOverrides?: RendererDeps['readOverrides'];
     readonly holdQueue?: boolean;
+    readonly pendingFlush?: boolean;
     readonly signal?: AbortSignal;
     readonly encoderError?: Error;
   } = {},
@@ -284,22 +295,26 @@ function buildHarness(
   const videos: FakeVideo[] = [];
   let encoder!: FakeEncoder;
   const chunks: unknown[] = [];
+  const audioCalls: unknown[][] = [];
   const muxer = {
     chunks,
+    audioCalls,
     finalized: false,
     addVideoChunk: vi.fn((chunk: unknown) => {
       chunks.push(chunk);
+    }),
+    addAudioChunk: vi.fn((...args: unknown[]) => {
+      audioCalls.push(args);
     }),
     finalize: vi.fn(() => {
       muxer.finalized = true;
     }),
   };
-  const muxerFactory: MuxerFactory =
-    overrides.muxerFactory ??
-    (async (): Promise<MuxerHandle> => ({
-      muxer,
-      getBuffer: () => new ArrayBuffer(128),
-    }));
+  const muxerFactoryMock = vi.fn(async (): Promise<MuxerHandle> => ({
+    muxer,
+    getBuffer: () => new ArrayBuffer(128),
+  }));
+  const muxerFactory: MuxerFactory = overrides.muxerFactory ?? muxerFactoryMock;
 
   const release = vi.fn();
   const progress = vi.fn();
@@ -317,6 +332,7 @@ function buildHarness(
     createEncoder: (callbacks) => {
       encoder = new FakeEncoder(callbacks);
       if (overrides.holdQueue) encoder.holdQueue = true;
+      if (overrides.pendingFlush) encoder.holdFlush = true;
       if (overrides.encoderError) {
         const pendingError = overrides.encoderError;
         queueMicrotask(() => encoder.emitError(pendingError));
@@ -603,5 +619,141 @@ describe('renderVideo 失败/取消映射与资源释放', () => {
     );
     expect(e2?.kind).toBe('mux');
     expect(h2.release).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('renderVideo C3 音频总装缝（甲SA G1 §二-7）', () => {
+  it('audio.config 传 muxer 工厂；音频块在 finalize 前按第三参写入；ready/beforeFinalize 钩子顺序正确', async () => {
+    const h = buildHarness();
+    const ready = vi.fn();
+    const beforeFinalize = vi.fn();
+    const audioChunks = [
+      {
+        chunk: {
+          type: 'key',
+          timestamp: 0,
+          duration: 1024,
+          byteLength: 5,
+        } as EncodedChunkShape,
+        meta: { decoderConfig: { codec: 'mp4a.40.2' } },
+        timestampUs: 2112,
+      },
+      {
+        chunk: {
+          type: 'delta',
+          timestamp: 1024,
+          duration: 1024,
+          byteLength: 7,
+        } as EncodedChunkShape,
+        timestampUs: 3136,
+      },
+    ];
+    await renderVideo({
+      ...h.options,
+      audio: {
+        config: { codec: 'aac', sampleRate: 48000, numberOfChannels: 2 },
+        chunks: audioChunks,
+      },
+      onMuxerReady: ready,
+      beforeFinalize,
+    });
+
+    // 工厂收到音频轨配置（mp4-muxer 建轨必须在构造期）。
+    const factory = h.deps.muxerFactory as ReturnType<typeof vi.fn>;
+    expect(factory).toHaveBeenCalledOnce();
+    expect(factory.mock.calls[0]![0]).toMatchObject({
+      width: 720,
+      height: 1280,
+      audio: { codec: 'aac', sampleRate: 48000, numberOfChannels: 2 },
+    });
+
+    // 两个音频块原样 + priming 第三参写入。
+    expect(h.muxer.addAudioChunk).toHaveBeenCalledTimes(2);
+    expect(h.muxer.audioCalls[0]).toEqual([
+      audioChunks[0]!.chunk,
+      audioChunks[0]!.meta,
+      2112,
+    ]);
+    expect(h.muxer.audioCalls[1]).toEqual([
+      audioChunks[1]!.chunk,
+      undefined,
+      3136,
+    ]);
+
+    // 顺序：onMuxerReady 早于视频块；音频与 beforeFinalize 早于 finalize。
+    expect(ready).toHaveBeenCalledOnce();
+    expect(ready.mock.invocationCallOrder[0]).toBeLessThan(
+      h.muxer.addVideoChunk.mock.invocationCallOrder[0]!,
+    );
+    const lastAudioOrder = h.muxer.addAudioChunk.mock.invocationCallOrder[1]!;
+    const beforeFinalizeOrder = beforeFinalize.mock.invocationCallOrder[0]!;
+    const finalizeOrder = h.muxer.finalize.mock.invocationCallOrder[0]!;
+    expect(lastAudioOrder).toBeLessThan(beforeFinalizeOrder);
+    expect(beforeFinalizeOrder).toBeLessThan(finalizeOrder);
+  });
+
+  it('chunks 支持 Thenable/异步可迭代；无 audio 选项时不调 addAudioChunk（video-only harness 路径）', async () => {
+    const h = buildHarness();
+    const asyncChunks = (async function* () {
+      yield {
+        chunk: {
+          type: 'key',
+          timestamp: 0,
+          duration: 1024,
+          byteLength: 1,
+        } as EncodedChunkShape,
+      };
+    })();
+    await renderVideo({
+      ...h.options,
+      audio: {
+        config: { codec: 'aac', sampleRate: 48000, numberOfChannels: 2 },
+        chunks: Promise.resolve(asyncChunks),
+      },
+    });
+    expect(h.muxer.addAudioChunk).toHaveBeenCalledTimes(1);
+
+    const h2 = buildHarness();
+    await renderVideo(h2.options);
+    expect(h2.muxer.addAudioChunk).not.toHaveBeenCalled();
+  });
+});
+
+describe('renderVideo N2 取消/失败竞速（甲SA G1 N2）', () => {
+  it('背压等待中 encoder fatal → 1s 内 reject encoder，不干等 ondequeue', async () => {
+    const h = buildHarness({ holdQueue: true });
+    const rendered = renderVideo(h.options);
+    await vi.waitFor(() => expect(h.encoder.calls.length).toBe(9));
+    const started = Date.now();
+    h.encoder.emitError(new Error('fatal while queue drained'));
+    const error = await rendered.then(
+      () => null,
+      (e: unknown) => e as ExportError,
+    );
+    expect(Date.now() - started).toBeLessThan(1000);
+    expect(error?.kind).toBe('encoder');
+    expect(error?.message).toContain('fatal while queue drained');
+    expect(h.release).toHaveBeenCalledTimes(1);
+    expect(h.encoder.closed).toBe(true);
+  });
+
+  it('flush 挂起期间 abort → 1s 内 cancelled，encoder.close 与 release 执行', async () => {
+    const controller = new AbortController();
+    const h = buildHarness({
+      signal: controller.signal,
+      pendingFlush: true,
+    });
+    const rendered = renderVideo(h.options);
+    await vi.waitFor(() => expect(h.encoder.calls.length).toBe(30));
+    const started = Date.now();
+    controller.abort();
+    const error = await rendered.then(
+      () => null,
+      (e: unknown) => e as ExportError,
+    );
+    expect(Date.now() - started).toBeLessThan(1000);
+    expect(error?.kind).toBe('cancelled');
+    expect(h.encoder.closed).toBe(true);
+    expect(h.release).toHaveBeenCalledTimes(1);
   });
 });

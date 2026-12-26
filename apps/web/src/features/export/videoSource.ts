@@ -202,12 +202,11 @@ export class PingPongSourcePool {
 
   private teardownLoadListeners(slot: Slot): void {
     if (slot.loadListeners) {
-      slot.video.removeEventListener(
-        'loadeddata',
-        slot.loadListeners.onReady,
-        true,
-      );
-      slot.video.removeEventListener('error', slot.loadListeners.onError, true);
+      // N1（甲SA G1）：capture 标志必须与 addEventListener 时一致——添加用
+      // `{ once: true }`（capture=false），此处若传 true 会因 capture 不匹配
+      // 导致 removeEventListener 实际 no-op（靠 once/boundUrl 守卫兜底过）。
+      slot.video.removeEventListener('loadeddata', slot.loadListeners.onReady);
+      slot.video.removeEventListener('error', slot.loadListeners.onError);
       slot.loadListeners = null;
     }
     slot.loadReject = null;

@@ -20,7 +20,24 @@ class FakeVideo implements ExportVideoElement {
   /** false = 永不触发 seeked（测超时/取消）。 */
   autoSeek = true;
   loadCount = 0;
+  /** N1 回归：按 type+capture 分键，模拟真实 EventTarget 的 capture 匹配。 */
   private listeners = new Map<string, Set<Handler>>();
+
+  private listenerKey(
+    type: string,
+    options?: AddEventListenerOptions | boolean,
+  ): string {
+    const capture =
+      options === true ||
+      (typeof options === 'object' && options?.capture === true);
+    return `${type}:${capture ? 'capture' : 'bubble'}`;
+  }
+
+  listenerCount(type: string, capture = false): number {
+    return (
+      this.listeners.get(`${type}:${capture ? 'capture' : 'bubble'}`)?.size ?? 0
+    );
+  }
 
   get currentTime(): number {
     return this._currentTime;
@@ -36,21 +53,33 @@ class FakeVideo implements ExportVideoElement {
     }
   }
 
-  addEventListener(type: string, listener: Handler): void {
-    let set = this.listeners.get(type);
+  addEventListener(
+    type: string,
+    listener: Handler,
+    options?: AddEventListenerOptions | boolean,
+  ): void {
+    const key = this.listenerKey(type, options);
+    let set = this.listeners.get(key);
     if (!set) {
       set = new Set();
-      this.listeners.set(type, set);
+      this.listeners.set(key, set);
     }
     set.add(listener);
   }
 
-  removeEventListener(type: string, listener: Handler): void {
-    this.listeners.get(type)?.delete(listener);
+  removeEventListener(
+    type: string,
+    listener: Handler,
+    options?: EventListenerOptions | boolean,
+  ): void {
+    const key = this.listenerKey(type, options);
+    this.listeners.get(key)?.delete(listener);
   }
 
   dispatch(type: string): void {
-    for (const handler of [...(this.listeners.get(type) ?? [])]) handler();
+    for (const handler of [...(this.listeners.get(`${type}:bubble`) ?? [])]) {
+      handler();
+    }
   }
 
   load(): void {
@@ -113,6 +142,23 @@ describe('PingPongSourcePool 乒乓切换', () => {
 
     // 活动槽已是目标：不再切换。
     expect(await pool.activate('blob:media-b', undefined)).toBe(v1);
+    pool.dispose();
+  });
+
+  it('N1：同槽 replace 绑定时旧 loadeddata/error 监听器被同 capture 匹配移除（不残留）', async () => {
+    const { pool, videos } = makePool();
+    const slotVideo = videos[1]!; // prime 固定使用非活动槽 index=1
+    // 首次绑定后、loadeddata 微任务触发前，监听器应在（计数 1）。
+    const pA = pool.prime('blob:a');
+    expect(slotVideo.listenerCount('loadeddata')).toBe(1);
+    expect(slotVideo.listenerCount('error')).toBe(1);
+    void pA.catch(() => undefined); // 被 URL b 取代后旧加载 promise 不再 settle
+    // 同槽立即改绑 URL b：teardown 必须真正移除旧监听再挂新监听（capture 不
+    // 匹配的旧实现会残留为 2）。断言在 loadeddata 触发 teardown 前同步进行。
+    const pB = pool.prime('blob:b');
+    expect(slotVideo.listenerCount('loadeddata')).toBe(1);
+    expect(slotVideo.listenerCount('error')).toBe(1);
+    await pB;
     pool.dispose();
   });
 

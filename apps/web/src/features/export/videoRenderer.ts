@@ -41,7 +41,9 @@ import { arrayBufferMuxerFactory } from './mp4MuxerAdapter';
 import type {
   EncodedChunkMetadataShape,
   EncodedChunkShape,
+  MuxerCreateOptions,
   MuxerFactory,
+  MuxerHandle,
 } from './mp4MuxerAdapter';
 import type { ExportSchedule } from './schedule';
 import type { CanvasSize, ExportResolution } from './settings';
@@ -137,6 +139,36 @@ export interface RenderVideoOptions {
   readonly deps?: RendererDeps;
   /** 每帧绘制完成钩子（harness 源帧指纹/像素比对；C3 一般不用）。 */
   readonly onAfterPaint?: PaintFrameInput['onAfterPaint'];
+  /**
+   * C3 音频总装缝（甲SA G1 C1-G1-2/§二-7）：提供后 muxer 创建时带 AAC
+   * 音轨，视频 flush 后、finalize 前 await 排空 chunks 并逐块
+   * `addAudioChunk`，保证「音频全部写入后再 finalize」。C3 产品路径必须
+   * 提供音频（全程无声也喂 C2 静音 AAC 立体声床）；video-only 当前仅
+   * export-harness 工具页使用，不得触达用户下载入口。
+   */
+  readonly audio?: RenderAudioOptions;
+  /** muxer 创建后、任何 chunk 写入前 await（C3 取句柄做流式音频/自定义封装）。 */
+  readonly onMuxerReady?: (handle: MuxerHandle) => void | Promise<void>;
+  /** finalize 前 await：C3 可在此经 handle.muxer.addAudioChunk 总装；resolve 后才 finalize。 */
+  readonly beforeFinalize?: (handle: MuxerHandle) => void | Promise<void>;
+}
+
+/** C2 编码音频块的最小写入面（与 audioMixer 的 EncodedAacChunk 结构兼容）。 */
+export interface RenderAudioChunk {
+  readonly chunk: EncodedChunkShape;
+  readonly meta?: EncodedChunkMetadataShape;
+  /** C2 priming 补偿后的第三参时间戳（mp4-muxer 要求非负有限）；缺省透传 undefined。 */
+  readonly timestampUs?: number;
+}
+
+/** 音频注入选项（见 {@link RenderVideoOptions.audio}）。 */
+export interface RenderAudioOptions {
+  readonly config: NonNullable<MuxerCreateOptions['audio']>;
+  /** C2 renderAudioMix resolve 的块列表；支持数组/同步可迭代/异步可迭代/Thenable。 */
+  readonly chunks:
+    | Iterable<RenderAudioChunk>
+    | AsyncIterable<RenderAudioChunk>
+    | Promise<Iterable<RenderAudioChunk> | AsyncIterable<RenderAudioChunk>>;
 }
 
 export interface RenderVideoResult {
@@ -208,6 +240,9 @@ function waitForDrain(
   encoder: VideoEncoderLike,
   signal: AbortSignal | undefined,
   clock: SeekClock,
+  // N2：encoder fatal 的 rejection 作为竞速输入；失败时走同一 finish 清理
+  // （清轮询 timer/abort 监听），避免 ondequeue 永不触发且轮询泄漏。
+  encoderFailure?: Promise<never>,
 ): Promise<void> {
   if (encoder.encodeQueueSize <= 8) return Promise.resolve();
   return new Promise((resolve, reject) => {
@@ -228,6 +263,15 @@ function waitForDrain(
       if (encoder.encodeQueueSize <= 8) finish(null);
     };
     signal?.addEventListener('abort', onAbort, { once: true });
+    encoderFailure?.then(undefined, (error: unknown) => {
+      finish(
+        error instanceof ExportError
+          ? error
+          : new ExportError('encoder', '编码器失败导致背压等待中止。', {
+              cause: error,
+            }),
+      );
+    });
     // 兜底轮询：某些 fake/实现 ondequeue 语义不完整（生产不触发，200ms 粒度）。
     const tick = (): void => {
       if (settled) return;
@@ -274,6 +318,9 @@ export async function renderVideo(
     onProgress,
     onSourcesRelease,
     onAfterPaint,
+    audio,
+    onMuxerReady,
+    beforeFinalize,
   } = options;
 
   const deps = options.deps ?? {};
@@ -361,13 +408,29 @@ export async function renderVideo(
       muxerHandle = await muxerFactory({
         width: canvas.width,
         height: canvas.height,
+        ...(audio ? { audio: audio.config } : {}),
       });
     } catch (error) {
       throw toExportError(error, 'mux');
     }
+    await onMuxerReady?.(muxerHandle);
 
     // ── 编码器（输出直连 muxer；错误事件收口为 ExportError）────────────────
+    // N2（甲SA G1）：encoder 致命错误除写变量外还要 reject 一个 deferred，
+    // 让背压排空/flush 的 await 立即竞速退出，不在 ondequeue 永不触发时干等。
     let encoderFailure: ExportError | null = null;
+    let rejectEncoderFailure!: (error: ExportError) => void;
+    const encoderFailurePromise = new Promise<never>((_resolve, reject) => {
+      rejectEncoderFailure = reject;
+    });
+    // 失败可能在循环顶部被 encoderFailure 变量先行消费（未到 drain/flush
+    // 竞速点），挂一个 no-op 避免 deferred rejection 成为 unhandledRejection。
+    encoderFailurePromise.catch(() => undefined);
+    const raiseEncoderFailure = (error: ExportError): void => {
+      if (encoderFailure) return;
+      encoderFailure = error;
+      rejectEncoderFailure(error);
+    };
     let encodedBytes = 0;
     encoder = createEncoder({
       output: (chunk, meta) => {
@@ -375,14 +438,16 @@ export async function renderVideo(
         try {
           muxerHandle.muxer.addVideoChunk(chunk, meta);
         } catch (error) {
-          encoderFailure = toExportError(error, 'mux');
+          raiseEncoderFailure(toExportError(error, 'mux'));
         }
       },
       error: (error) => {
-        encoderFailure = new ExportError(
-          'encoder',
-          `VideoEncoder 中途失败：${error?.message ?? String(error)}`,
-          { cause: error },
+        raiseEncoderFailure(
+          new ExportError(
+            'encoder',
+            `VideoEncoder 中途失败：${error?.message ?? String(error)}`,
+            { cause: error },
+          ),
         );
       },
     });
@@ -512,7 +577,8 @@ export async function renderVideo(
       }
 
       if (encoder.encodeQueueSize > 8) {
-        await waitForDrain(encoder, signal, clock);
+        // N2：encoder fatal 时 ondequeue 可能永不触发，failure 竞速进同一清理。
+        await waitForDrain(encoder, signal, clock, encoderFailurePromise);
       }
       if (encoderFailure) throw encoderFailure;
 
@@ -524,10 +590,54 @@ export async function renderVideo(
       });
     }
 
-    // ── flush + 封装 ──────────────────────────────────────────────────────
+    // ── flush（响应 abort/encoder failure，N2）+ 音频总装 + 封装 ───────────
     onPhase?.('finalizing');
-    await encoder.flush();
+    if (signal?.aborted) throw new ExportError('cancelled', '导出已取消。');
+    const activeEncoder = encoder;
+    if (!activeEncoder) {
+      throw new ExportError('encoder', '编码器未初始化。');
+    }
+    await new Promise<void>((resolve, reject) => {
+      const onAbort = (): void =>
+        reject(new ExportError('cancelled', '导出已取消。'));
+      signal?.addEventListener('abort', onAbort, { once: true });
+      Promise.race([activeEncoder.flush(), encoderFailurePromise]).then(
+        () => {
+          signal?.removeEventListener('abort', onAbort);
+          resolve();
+        },
+        (error: unknown) => {
+          signal?.removeEventListener('abort', onAbort);
+          reject(error);
+        },
+      );
+    });
+    if (signal?.aborted) throw new ExportError('cancelled', '导出已取消。');
     if (encoderFailure) throw encoderFailure;
+
+    // C3 音频缝（甲SA G1 §二-7）：C2 的全部 AAC 块在 finalize 前写入同一 muxer。
+    if (audio) {
+      const audioChunks = await audio.chunks;
+      for await (const item of audioChunks) {
+        if (signal?.aborted) {
+          throw new ExportError('cancelled', '导出已取消。');
+        }
+        if (!muxerHandle.muxer.addAudioChunk) {
+          throw new ExportError(
+            'mux',
+            '当前 muxer 不支持 addAudioChunk；音频总装需要 mp4-muxer 工厂。',
+          );
+        }
+        muxerHandle.muxer.addAudioChunk(
+          item.chunk,
+          item.meta,
+          item.timestampUs,
+        );
+      }
+    }
+    // C3 备选收尾缝：钩子 resolve 后才 finalize（也可在此自行 addAudioChunk）。
+    await beforeFinalize?.(muxerHandle);
+    if (signal?.aborted) throw new ExportError('cancelled', '导出已取消。');
     muxerHandle.muxer.finalize();
     const buffer = muxerHandle.getBuffer();
     const blob = new Blob([buffer], { type: 'video/mp4' });
