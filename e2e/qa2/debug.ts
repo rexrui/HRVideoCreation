@@ -35,7 +35,8 @@ type DebugMethodName =
   | 'deleteProject'
   | 'probeActivity'
   | 'probeTimeoutMs'
-  | 'timelineAudio';
+  | 'timelineAudio'
+  | 'renderJobs';
 
 /** M1.5-A2 TimelineAudioDriver 调试状态（window.__hrvsDebug.timelineAudio）。 */
 export interface TimelineAudioDebug {
@@ -108,3 +109,20 @@ export const debugProbeActivity = (page: Page): Promise<ProbeActivity> =>
 
 export const debugTimelineAudio = (page: Page): Promise<TimelineAudioDebug> =>
   callDebug(page, 'timelineAudio') as Promise<TimelineAudioDebug>;
+
+/** M1.5-C3 导出作业快照（window.__hrvsDebug.renderJobs）。 */
+export interface RenderJobDebug {
+  id: string;
+  active: boolean;
+  phase: string;
+  progressPercent: number;
+  renderedMs: number;
+  totalMs: number;
+  route: string | null;
+  resolution: string | null;
+  errorCode: string | null;
+  updatedAt: number;
+}
+
+export const debugRenderJobs = (page: Page): Promise<RenderJobDebug[]> =>
+  callDebug(page, 'renderJobs') as Promise<RenderJobDebug[]>;

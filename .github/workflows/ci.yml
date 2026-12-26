@@ -259,6 +259,10 @@ jobs:
       # 不自带（红 run 51713337262: ffmpeg-win64.exe missing），必须显式安装。
       - if: runner.os == 'Windows'
         run: pnpm exec playwright install ffmpeg
+      # M1.5-C3 TC-M15-011：导出 MP4 下载后在 spec 内经 ffprobe 断言
+      # H.264/yuv420p/30fps/帧数/AAC 48k 立体声/moov 前置（ADR-0012 §8）。
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - uses: actions/download-artifact@v4
         with:
           name: web-dist

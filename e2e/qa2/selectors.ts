@@ -156,6 +156,29 @@ export const S = {
   aiInsertButton: 'studio-ai-insert-button',
   aiUnconnectedBadge: 'studio-ai-unconnected-badge',
 
+  /* M1.5-C3 视频导出对话框（PRD §B1.2 五态；QA-1 v2 契约） */
+  exportVideoButton: 'studio-export-video-button',
+  exportDialog: 'studio-export-dialog',
+  exportSettings: 'studio-export-settings',
+  exportSummary: 'studio-export-summary',
+  exportResolution: 'studio-export-resolution',
+  exportFormat: 'studio-export-format',
+  exportPreflight: 'studio-export-preflight',
+  exportStartButton: 'studio-export-start-button',
+  exportProgress: 'studio-export-progress',
+  exportCancelButton: 'studio-export-cancel-button',
+  exportBgWarning: 'studio-export-bg-warning',
+  exportSuccess: 'studio-export-success',
+  exportAnotherButton: 'studio-export-another-button',
+  exportDoneButton: 'studio-export-done-button',
+  exportCancelled: 'studio-export-cancelled',
+  exportRestartButton: 'studio-export-restart-button',
+  exportError: 'studio-export-error',
+  exportRetryButton: 'studio-export-retry-button',
+  exportCompatRetryButton: 'studio-export-compat-retry-button',
+  exportBackButton: 'studio-export-back-button',
+  exportIssueAction: 'studio-export-issue-action',
+
   /* M0 别名（PLY-005 冻结别名，迁移完成前保留） */
   editorEmptyStateAlias: 'editor-empty-state',
 } as const;

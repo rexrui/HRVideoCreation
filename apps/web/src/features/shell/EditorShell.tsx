@@ -1,13 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, JSX } from 'react';
 
-import { createSetProjectNameCommand, totalMs } from '@hrvs/core';
+import {
+  clipDurationMs,
+  createSetProjectNameCommand,
+  totalMs,
+} from '@hrvs/core';
 import type { MediaId } from '@hrvs/core';
 import { FX_STYLES, MUSIC_TRACKS } from '@hrvs/constants';
 
 import { useToast } from '../../components/ui/Toast';
 import type { AppServices } from '../../bootstrap';
 import { useServices } from '../../servicesContext';
+import { ExportVideoDialog } from '../export/ExportVideoDialog';
+import type { PreflightIssue } from '../export';
 import { ClipInspector } from '../inspector';
 import { LibraryPanel } from '../library';
 import {
@@ -76,9 +82,13 @@ export function EditorShell({
   const contextServices = useServices();
   const services = servicesProp ?? contextServices;
   const { kernel } = services;
+  // M1.5-C3：导出视频对话框单槽开关（打开即模态锁定编辑面；必须先于
+  // useGlobalUndoRedo/useEditorShortcuts 的 enabled 闸门声明）。
+  const [exportVideoOpen, setExportVideoOpen] = useState(false);
   // TC-UND-018 键盘通道：全局 Cmd/Ctrl+Z、Cmd/Ctrl+Shift+Z、Ctrl+Y，
   // 与时间轴工具条按钮共用 kernel.undo/redo；编辑控件聚焦时 hook 内部让位。
-  useGlobalUndoRedo(kernel);
+  // M1.5-C3：导出模态打开期间整体禁用（TC-M15-010 historyDepth 不变）。
+  useGlobalUndoRedo(kernel, { enabled: !exportVideoOpen });
   // TC-PLY-002：唯一 PlaybackController 同时供 Player 与 TimelineKernel 刻度尺 seek。
   const playback = useStudioPlayback(kernel, services.urlRegistry);
   // M1.5-A2：配乐块/分离音频块随连播时钟混音（AudioContext 懒创建于首次播放手势）。
@@ -296,6 +306,43 @@ export function EditorShell({
     toast.info('导出编辑方案将在 DEV4-03 接入；空工程导出空方案的口径已保留。');
   }, [toast, persistence]);
 
+  // M1.5-C3：打开导出视频对话框——模态锁定前置：停止预览、播放头回 0
+  // （PRD §B1.5），编辑面指针由 Modal 遮罩拦截、快捷键由 enabled 闸门禁用。
+  const handleOpenExportVideo = useCallback((): void => {
+    playback.pause();
+    seekTimeline(kernel, playback, 0);
+    setExportVideoOpen(true);
+  }, [kernel, playback]);
+
+  // S2 预检「去处理」：关框后选中对应片段（并定位到其起点）或选中音频块。
+  const handleLocateExportIssue = useCallback(
+    (issue: PreflightIssue): void => {
+      setExportVideoOpen(false);
+      const doc = kernel.getDocument();
+      if (issue.segmentIndex !== undefined) {
+        const clip = doc.clips[issue.segmentIndex - 1];
+        if (clip) {
+          blockSelectionStore.select(null);
+          kernel.setSelectedClip(clip.id);
+          let startMs = 0;
+          for (const item of doc.clips) {
+            if (item.id === clip.id) break;
+            startMs += clipDurationMs(item);
+          }
+          seekTimeline(kernel, playback, startMs);
+        }
+        return;
+      }
+      if (issue.blockId !== undefined) {
+        blockSelectionStore.select({
+          kind: 'audio',
+          id: issue.blockId as `blk_${string}`,
+        });
+      }
+    },
+    [kernel, playback, blockSelectionStore],
+  );
+
   const handleSplit = useCallback((): void => {
     const result = services.splitAtPlayhead();
     if (!result.ok) {
@@ -388,13 +435,16 @@ export function EditorShell({
   // Space/K：等价主播放按钮（PlaybackController.toggle；AI 片段 Toast 口径不变）。
   const handleTogglePlay = useCallback(() => playback.toggle(), [playback]);
 
-  useEditorShortcuts({
-    onTogglePlay: handleTogglePlay,
-    onSelectAdjacent: handleSelectAdjacentClip,
-    onSplit: handleSplit,
-    onDeleteSelection: handleDeleteSelection,
-    onNudgePlayhead: handleNudgePlayhead,
-  });
+  useEditorShortcuts(
+    {
+      onTogglePlay: handleTogglePlay,
+      onSelectAdjacent: handleSelectAdjacentClip,
+      onSplit: handleSplit,
+      onDeleteSelection: handleDeleteSelection,
+      onNudgePlayhead: handleNudgePlayhead,
+    },
+    { enabled: !exportVideoOpen },
+  );
 
   return (
     <BlockSelectionProvider store={blockSelectionStore}>
@@ -408,6 +458,7 @@ export function EditorShell({
           onBatch={handleBatch}
           onSave={handleSave}
           onExport={handleExport}
+          onExportVideo={handleOpenExportVideo}
           statusSlot={persistence !== null ? <SaveStatusPill /> : null}
         />
 
@@ -463,6 +514,16 @@ export function EditorShell({
           hidden
           data-testid="studio-file-input"
           onChange={handleFilesChange}
+        />
+
+        <ExportVideoDialog
+          open={exportVideoOpen}
+          onClose={() => setExportVideoOpen(false)}
+          kernel={kernel}
+          registry={services.urlRegistry}
+          missingMediaIds={missingMediaIds}
+          storageDegraded={persistence?.banner?.state === 'unavailable'}
+          onLocateIssue={handleLocateExportIssue}
         />
       </div>
     </BlockSelectionProvider>
