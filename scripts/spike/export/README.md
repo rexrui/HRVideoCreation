@@ -49,6 +49,6 @@ contain 适配 + 上下黑边 / 一条黄色花字（x=48,y=210）/ 原音 + 三
 
 ## 素材出处（G1 评审 M6）
 
-- `public/assets/demo-a-8s-aac.mp4` 为主仓 `fixtures/demo-a.mp4` 的副本（ffmpeg 合成彩条，非第三方版权素材；SHA-256 与主仓文件一致，前缀 `a6a297f1…b8a08`，完整值见 `out/evidence.json`）。
+- `public/assets/demo-a-8s-aac.mp4` 为主仓 `fixtures/demo-a.mp4` 的副本（ffmpeg 合成彩条，非第三方版权素材；SHA-256 与主仓文件完全一致：`a6a297f143bd90a6f2aad6fdecbcca6bc64a00b75158fcc8e7c1ad62580b8a08`）。
 - `public/assets/clip-3s-silent.mp4` 由前者去音轨生成：
   `ffmpeg -i demo-a-8s-aac.mp4 -an -c:v copy -t 3 clip-3s-silent.mp4`。
