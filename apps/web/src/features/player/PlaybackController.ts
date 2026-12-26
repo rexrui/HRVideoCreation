@@ -1,5 +1,6 @@
 /**
- * PlaybackController —— 播放适配层唯一有状态对象（DEV3-01；F-1/R-P1-001）。
+ * PlaybackController —— 播放适配层唯一有状态对象（DEV3-01；F-1/R-P1-001；
+ * M1.5-A2 §C.5 整片连播）。
  *
  * 职责（ADR-0003 §2.5）：
  * 1. 持有 core 纯 FSM 的 PlaybackState，播放/暂停/seek/select 全部经
@@ -13,6 +14,15 @@
  *    正常播放中的 tick 不回写（避免与解码器抢位置）；
  * 5. 把派生的 playing/globalMs 单向投影到可选 kernelSink（kernel 会话态是
  *    PlaybackState 的派生镜像，不是数据源）。
+ *
+ * M1.5-A2：
+ * - 整片连播：FSM 到片段终点自动接续下一段（playing@next），控制器即时换源
+ *   （硬切无转场；metadata 未就绪期间挂起 autoplay），到全片 totalMs 才停止；
+ * - 自动接续的片段无播放源（AI 占位/素材缺失）→ 停止+onUnavailableClip；
+ * - 自动接续经 onActiveClipChange 回声内核选中（PR#46 选中回声防护在
+ *   usePlayerPlayback 拦截回流）；
+ * - 当前片段 clipVolume/clipMuted 即时应用到 `<video>.volume/muted`
+ *   （默认 100/false 不改变现有响度），随选中与连播跨段切换。
  *
  * 框架无关（不 import React），可在 Node/happy-dom 直接单测；React 绑定见
  * usePlayerPlayback（PR-B）。
@@ -73,6 +83,13 @@ export interface PlaybackControllerOptions {
   /** 无播放源片段（AI 占位）点击播放：UI 接 Toast「示例片段无实际视频，无法播放。」 */
   onUnavailableClip?: ((clip: Clip) => void) | undefined;
   onVideoError?: ((clip: Clip) => void) | undefined;
+  /**
+   * 连播自动接续（M1.5 §C.5）时的片段回声：仅在播放态 FSM 自动换段
+   * （tick/clipEnded/documentChanged 到点接续）时调用一次，供组合根
+   * kernel.setSelectedClip 同步时间轴/Inspector 选中。手动 select/seek
+   * 的选中回流由调用方先行处理，且 usePlayerPlayback 会拦截回声，不经过此口。
+   */
+  onActiveClipChange?: ((clipId: ClipId) => void) | undefined;
 }
 
 /** 上一段/下一段边界（FR-05-6：首/尾夹紧不循环）。 */
@@ -133,6 +150,9 @@ export class PlaybackController {
   private readonly raf: RafDriver;
   private readonly onUnavailableClip: ((clip: Clip) => void) | undefined;
   private readonly onVideoError: ((clip: Clip) => void) | undefined;
+  private readonly onActiveClipChange:
+    | ((clipId: ClipId) => void)
+    | undefined;
 
   private state: PlaybackState;
   private snapshot: PlaybackSnapshot;
@@ -161,6 +181,7 @@ export class PlaybackController {
     this.raf = options.raf ?? createBrowserRaf();
     this.onUnavailableClip = options.onUnavailableClip;
     this.onVideoError = options.onVideoError;
+    this.onActiveClipChange = options.onActiveClipChange;
 
     const doc = this.getDocument();
     const initialId = options.initialClipId ?? null;
@@ -304,13 +325,26 @@ export class PlaybackController {
         break;
       case 'tick':
       case 'clipEnded':
-        // FSM 到点 → idle：停 rAF、暂停元素并把 currentTime 钳到片段终点投影。
-        if (prev.phase === 'playing' && next.phase === 'idle') {
+        if (prev.phase !== 'playing') break;
+        if (next.phase === 'playing' && next.clipId !== prev.clipId) {
+          // M1.5 §C.5 自动接续：换源 autoplay（metadata 就绪后起播），回声选中。
+          this.handleClipAdvance(next, doc);
+        } else if (next.phase === 'idle') {
+          // 末片段到全片 totalMs：停 rAF、暂停元素并钳 currentTime 到终点投影。
           this.handleReachedEnd(next, doc);
         }
         break;
       case 'documentChanged':
         this.applyDocumentChanged(next, doc);
+        // 裁短到点触发的自动接续（FSM documentChanged 分支）同样回声选中。
+        if (
+          prev.phase === 'playing' &&
+          next.phase === 'playing' &&
+          next.clipId !== null &&
+          next.clipId !== prev.clipId
+        ) {
+          this.onActiveClipChange?.(next.clipId);
+        }
         break;
     }
   }
@@ -403,6 +437,18 @@ export class PlaybackController {
     this.bindClip(clip, state, false);
   }
 
+  /**
+   * M1.5 §C.5 自动接续：回声内核选中（时间轴高亮/Inspector/音量随段切换），
+   * 停旧源 rAF，绑定下一源并 autoplay；无播放源时 bindClip 走停止+提示。
+   */
+  private handleClipAdvance(state: PlaybackState, doc: Project): void {
+    const clip = this.findClip(doc, state.clipId);
+    if (clip === undefined) return;
+    this.onActiveClipChange?.(clip.id);
+    this.stopRaf();
+    this.bindClip(clip, state, true);
+  }
+
   private handleReachedEnd(state: PlaybackState, doc: Project): void {
     this.stopRaf();
     const clip = this.findClip(doc, state.clipId);
@@ -417,6 +463,18 @@ export class PlaybackController {
     }
   }
 
+  /**
+   * FR-M15-04①：片段原声音量/静音 → 唯一播放 `<video>` 的原生通道
+   * （不进 WebAudio）。随选中/连播段切换与音量命令即时应用。
+   */
+  private applyClipAudio(clip: Clip): void {
+    const video = this.video;
+    if (video === null) return;
+    const volume = Math.min(1, Math.max(0, clip.clipVolume / 100));
+    video.volume = volume;
+    video.muted = clip.clipMuted;
+  }
+
   private applyDocumentChanged(state: PlaybackState, doc: Project): void {
     const clip = this.findClip(doc, state.clipId);
     const video = this.video;
@@ -429,6 +487,8 @@ export class PlaybackController {
       this.bindClip(clip, state, state.phase === 'playing');
       return;
     }
+    // 音量/静音命令（或裁剪投影变化）：即时写原生通道，播放中不打断解码器。
+    this.applyClipAudio(clip);
     // 裁剪起点变化等：暂停态把元素位置同步到新的模型投影；播放中不打断解码器。
     if (
       state.phase === 'idle' &&
@@ -458,11 +518,19 @@ export class PlaybackController {
     if (video === null) return;
     const url = this.resolveSource(clip);
     if (url === null) {
+      // 连播/播放中跨片段 seek 进入无播放源片段（AI 占位/素材缺失）：
+      // FSM 不能停在谎称 playing 的状态——回退 idle 并走不可用提示口径。
+      if (autoplay && state.phase === 'playing') {
+        this.onUnavailableClip?.(clip);
+        this.dispatch({ type: 'pause' });
+      }
       this.clearSource();
       return;
     }
 
     this.boundClipId = clip.id;
+    // FR-M15-04①：当前片段原声音量/静音随绑定即时应用（默认 100/false）。
+    this.applyClipAudio(clip);
     const targetSeconds = localMsToSourceSeconds(
       clip.trim.sourceStartMs,
       state.localMs,
@@ -526,13 +594,18 @@ export class PlaybackController {
   };
 
   private readonly handleEnded = (): void => {
-    // 媒体自然结束与到点 tick 同态：FSM 停在本片段终点，不推进下一段。
+    // 媒体自然结束与到点 tick 同态：M1.5 §C.5 播放中自动接续下一段，
+    // 末片段才 idle@total（非播放态残余 ended 由 FSM 停在本片段终点）。
     this.dispatch({ type: 'clipEnded' });
   };
 
   private readonly handleError = (): void => {
     const clip = this.currentClip();
     this.metaReady = false;
+    if (this.state.phase === 'playing') {
+      // 连播遇到 failed 片段（error 事件）：停止，同播放不可用口径（M15 §C.5）。
+      this.dispatch({ type: 'pause' });
+    }
     if (clip !== undefined) this.onVideoError?.(clip);
     this.publishSnapshot();
   };

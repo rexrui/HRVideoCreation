@@ -31,6 +31,11 @@ export interface UsePlayerPlaybackOptions {
   readonly onUnavailableClip?: ((clipId: ClipId) => void) | undefined;
   readonly onVideoError?: ((clipId: ClipId) => void) | undefined;
   /**
+   * M1.5 §C.5：连播自动接续换段时的选中回声（组合根接 kernel.setSelectedClip）。
+   * 手动 select/seek 的回流由本 hook 的 selectedClipId 回声防护拦截，不走此口。
+   */
+  readonly onActiveClipChange?: ((clipId: ClipId) => void) | undefined;
+  /**
    * TC-PLY-002：组合根（shell）持有的唯一共享控制器。传入时本 hook 直接复用，
    * 不再新建、卸载时也不 dispose（生命周期归组合根）；缺省保持组件自测的自建模式。
    */
@@ -63,6 +68,8 @@ export function usePlayerPlayback(
         onUnavailableClip: (clip) =>
           optionsRef.current.onUnavailableClip?.(clip.id),
         onVideoError: (clip) => optionsRef.current.onVideoError?.(clip.id),
+        onActiveClipChange: (clipId) =>
+          optionsRef.current.onActiveClipChange?.(clipId),
       }),
   );
   // 外部注入的控制器由组合根负责 dispose；自建控制器仍在卸载时清理。
