@@ -62,6 +62,7 @@ import {
   deleteBlockSelection,
   seekTimeline,
 } from './timelineActions';
+import type { DeleteBlockResult } from './timelineActions';
 import {
   defaultCreateTimelineClipId,
   resolveSplitRequestedSourceMs,
@@ -113,6 +114,13 @@ export interface TimelineKernelProps extends TimelineCommandSeams {
    */
   readonly missingMediaIds?: ReadonlySet<MediaId> | undefined;
   /**
+   * M1.5-A2 B6.4：块删除提交后的副作用口（shell 接 Toast）。
+   * linked 音频块删除走 restoreClipAudio composite，result.restoredLinkedAudio
+   * 为 true 时 shell 提示「已恢复原视频声音」；组件自身不依赖 ToastProvider。
+   */
+  readonly onAfterDeleteBlock?:
+    ((result: DeleteBlockResult) => void) | undefined;
+  /**
    * TL-19 附加副作用：工具条「✂ 分割」在 dispatch 前调用一次（DEV5-04 用它
    * 先切到 `cut` 视频剪辑面板，Q1-03 TL-19/TSR5 §1-5）；不替代命令本身。
    */
@@ -134,6 +142,7 @@ export function TimelineKernel({
   onDropMaterial,
   onBeforeSplit,
   missingMediaIds,
+  onAfterDeleteBlock,
 }: TimelineKernelProps): JSX.Element {
   const doc = useSyncExternalStore(
     (listener) => kernel.subscribeDocument(listener),
@@ -290,13 +299,14 @@ export function TimelineKernel({
 
   const handleDeleteBlock = (kind: BlockTrackKind, blockId: BlockId): void => {
     // 与全局 Delete 快捷键（features/shell）共用同一条收口（timelineActions）。
-    deleteBlockSelection(kernel, { kind, id: blockId });
+    const result = deleteBlockSelection(kernel, { kind, id: blockId });
     if (
       blockSelectionStore.getSelection()?.kind === kind &&
       blockSelectionStore.getSelection()?.id === blockId
     ) {
       blockSelectionStore.select(null);
     }
+    if (result.dispatched) onAfterDeleteBlock?.(result);
   };
 
   const handleToggleBlockMute = (

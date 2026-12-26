@@ -338,20 +338,32 @@ export function EditorShell({
     [kernel],
   );
 
+  // B6.4：删除 linked 分离音频块（×/Delete 同收口）= 恢复原音 composite，
+  // 不弹确认；Toast 冻结文案「已恢复原视频声音」，撤销走全局 Cmd/Ctrl+Z。
+  const notifyBlockDeleted = useCallback(
+    (result: { restoredLinkedAudio: boolean }): void => {
+      if (result.restoredLinkedAudio) {
+        toast.success('已恢复原视频声音');
+      }
+    },
+    [toast],
+  );
+
   // Delete/Backspace：选中块优先（music/caption 普通删除、audio linked 走
   // restoreClipAudio composite），否则删选中视频片段（deleteClips 夹紧语义）。
   const handleDeleteSelection = useCallback((): void => {
     const selection = blockSelectionStore.getSelection();
     if (selection !== null && blockSelectionExists(kernel, selection)) {
-      deleteBlockSelection(kernel, selection);
+      const result = deleteBlockSelection(kernel, selection);
       blockSelectionStore.select(null);
+      if (result.dispatched) notifyBlockDeleted(result);
       return;
     }
     const result = services.deleteSelected();
     if (!result.ok) {
       toast.warning(commandRejectionMessage(result.reason));
     }
-  }, [blockSelectionStore, kernel, services, toast]);
+  }, [blockSelectionStore, kernel, services, toast, notifyBlockDeleted]);
 
   // ←/→ 步进播放头：整数毫秒钳 [0,totalMs]，只 seek 不改播放状态
   // （FSM seek 保持当前 phase；跨片段同步选中由 seekTimeline 收口）。
@@ -419,7 +431,7 @@ export function EditorShell({
               onRequestImport={requestImport}
               controller={playback}
             />
-            <ClipInspector kernel={kernel} />
+            <ClipInspector kernel={kernel} missingMediaIds={missingMediaIds} />
             <div className={shellStyles.timelineSlot}>
               <TimelineKernel
                 kernel={kernel}
@@ -432,6 +444,7 @@ export function EditorShell({
                 onDelete={handleDelete}
                 onMovePrev={handleMovePrev}
                 onMoveNext={handleMoveNext}
+                onAfterDeleteBlock={notifyBlockDeleted}
               />
             </div>
           </div>

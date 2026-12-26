@@ -8,20 +8,26 @@
  * - 片段身份来自内核会话态 `selectedClipId` + 文档态 `clips.find(id)` 派生，
  *   禁止下标贯穿（Q1-03 §1.2）。
  * - 提交唯一写路径是 core `createTrimClipCommand` → `kernel.dispatch`：
- *   非法组合工厂返回 ok:false，不写文档、不产生历史条目，仅 Toast + 字段错误。
+ *   非法组合工厂返回 ok:false，不写文档、不入历史，仅 Toast + 字段错误。
  * - 不直接操作 `<video>`；媒体时长上界读内核媒体描述符（探测回写通道）。
+ *
+ * M1.5-A2：
+ * - 裁剪表单下挂 ClipAudioSection（原声音量/静音/分离音频，FR-M15-04①/§B6）；
+ * - 选中音频块时本槽切换为 AudioBlockInspector 上下文（FR-M15-04③/§B4.3），
+ *   块选中是 app 层会话态（BlockSelectionContext），不进 core SessionState。
  */
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, JSX, KeyboardEvent } from 'react';
 
 import { createTrimClipCommand } from '@hrvs/core';
-import type { Clip, KernelInstance, MediaRef } from '@hrvs/core';
+import type { Clip, KernelInstance, MediaId } from '@hrvs/core';
 
 import { Button, NumberInput, useToast } from '../../components/ui';
 import {
   useKernelDocument,
   useKernelSession,
 } from '../../bootstrap/kernelBinding';
+import { useBlockSelection } from '../timeline/BlockSelectionContext';
 import {
   inputSecondsToGridMs,
   mapTrimRejection,
@@ -30,6 +36,9 @@ import {
   TRIM_STEP_SECONDS,
 } from './trimDraft';
 import type { TrimFieldError } from './trimDraft';
+import { useMediaDescriptor } from './useMediaDescriptor';
+import { ClipAudioSection } from './ClipAudioSection';
+import { AudioBlockInspector } from './AudioBlockInspector';
 import styles from './ClipInspector.module.css';
 
 export interface ClipInspectorProps {
@@ -39,6 +48,8 @@ export interface ClipInspectorProps {
    * DEV5-04 在组合根创建并注入；组件测试直接构造真实内核。
    */
   kernel: KernelInstance;
+  /** TL-11：启动恢复缺失的 mediaId 集合（透传分离按钮 missing 态）。 */
+  missingMediaIds?: ReadonlySet<MediaId> | undefined;
 }
 
 interface TrimDraftState {
@@ -55,25 +66,28 @@ function draftFromClip(clip: Clip): TrimDraftState {
   };
 }
 
-/** 订阅内核媒体描述符（DEV4-01 探测回写经 dispatchTransient 注册）。 */
-function useMediaDescriptor(
-  kernel: KernelInstance,
-  mediaId: Clip['mediaId'],
-): MediaRef | null {
-  return useSyncExternalStore(
-    (listener) => kernel.subscribeMedia(listener),
-    () => (mediaId === null ? null : kernel.getMediaDescriptor(mediaId)),
-  );
-}
-
 /**
  * 片段属性面板根。始终渲染 INSP-01 `<aside>` 与 INSP-04 底部说明；
- * 无选中（含 selectedClipId 指向已不存在片段的防御情形）渲染 INSP-02 引导，
- * 选中时渲染 INSP-05 裁剪表单。
+ * 选中音频块时切换为音频块上下文；无选中（含 selectedClipId 指向已不存在
+ * 片段的防御情形）渲染 INSP-02 引导，选中片段时渲染 INSP-05 裁剪表单。
  */
-export function ClipInspector({ kernel }: ClipInspectorProps): JSX.Element {
+export function ClipInspector({
+  kernel,
+  missingMediaIds,
+}: ClipInspectorProps): JSX.Element {
   const doc = useKernelDocument(kernel);
   const session = useKernelSession(kernel);
+  const blockSelection = useBlockSelection();
+
+  // 音频块上下文优先（TC-M15-032）：选中音频块且块仍存在于文档。
+  const selectedAudioBlock =
+    blockSelection?.kind === 'audio'
+      ? (doc.audioBlocks.find((block) => block.id === blockSelection.id) ??
+        null)
+      : null;
+  if (selectedAudioBlock !== null) {
+    return <AudioBlockInspector kernel={kernel} block={selectedAudioBlock} />;
+  }
 
   // 稳定 id 派生（非下标）：选中 id 在内核命令/undo/redo 中原子维护。
   const selectedClip =
@@ -84,6 +98,7 @@ export function ClipInspector({ kernel }: ClipInspectorProps): JSX.Element {
       className={styles.inspector}
       data-testid="studio-inspector"
       aria-label="片段属性"
+      data-inspector-context="clip"
     >
       <div className={styles.head}>片段属性</div>
       <div className={styles.body}>
@@ -92,8 +107,20 @@ export function ClipInspector({ kernel }: ClipInspectorProps): JSX.Element {
             选择时间轴片段，调整起止时间或片段顺序。
           </div>
         ) : (
-          // key=clip.id：切换片段时表单状态整体重建（稳定身份，非下标）。
-          <TrimForm key={selectedClip.id} kernel={kernel} clip={selectedClip} />
+          <>
+            {/* key=clip.id：切换片段时表单状态整体重建（稳定身份，非下标）。 */}
+            <TrimForm
+              key={selectedClip.id}
+              kernel={kernel}
+              clip={selectedClip}
+            />
+            <ClipAudioSection
+              key={`audio-${selectedClip.id}`}
+              kernel={kernel}
+              clip={selectedClip}
+              missingMediaIds={missingMediaIds}
+            />
+          </>
         )}
       </div>
       <div className={styles.foot} data-testid="studio-inspector-foot">
