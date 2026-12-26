@@ -20,11 +20,6 @@ export type CommandKind =
   | 'trimClip'
   | 'splitClip'
   | 'reorderClips'
-  // M1 兼容命令（@deprecated M1.5-A1 删除，内部改写为单例块操作）
-  | 'setMusic'
-  | 'setVolume'
-  | 'setCaptionText'
-  | 'setCaptionStyle'
   // 工程
   | 'setProjectName'
   // M1.5 片段原音
@@ -99,33 +94,7 @@ export interface ReorderClipsPayload {
     readonly toIndex: number;
   }[];
 }
-// ── 6 setMusic ───────────────────────────────────────────────────────────
-export interface SetMusicPayload {
-  readonly next: MusicId | null;
-  readonly prev: MusicId | null;
-  /**
-   * A0 兼容：无块新建时的音量（面板音量可先于选曲调节，TC-AUD-007）；
-   * 缺省 DEFAULT_VOLUME(35)。换曲（有块）时忽略，沿用块当前音量。
-   */
-  readonly volume?: number;
-}
-// ── 7 setVolume：coalesceKey=`volume:${gestureId}` ───────────────────────
-export interface SetVolumePayload {
-  readonly next: number;
-  readonly prev: number;
-  readonly gestureId: string;
-}
-// ── 8 setCaptionText：仅 EditSession commit 物化 ─────────────────────────
-export interface SetCaptionTextPayload {
-  readonly next: string;
-  readonly prev: string;
-}
-// ── 9 setCaptionStyle ────────────────────────────────────────────────────
-export interface SetCaptionStylePayload {
-  readonly next: FxId | null;
-  readonly prev: FxId | null;
-}
-// ── 10 setProjectName：trim 非空、≤50 ────────────────────────────────────
+// ── setProjectName：trim 非空、≤50 ───────────────────────────────────────
 export interface SetProjectNamePayload {
   readonly next: string;
   readonly prev: string;

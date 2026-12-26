@@ -173,11 +173,30 @@ describe('EditorKernel EditSession 句柄防御', () => {
   });
 
   it('cancel 后再用同句柄 commit 无效', () => {
-    const kernel = createEditorKernel({ doc: doc() });
-    const session = kernel.beginEdit('setCaptionText');
+    // M1.5-A1：字幕会话按 blockId 作用显式存在的占位块。
+    const withBlock: Project = {
+      ...doc(),
+      captionBlocks: [
+        {
+          id: 'blk_aaaaaaaa-0001-4000-8000-000000000001',
+          kind: 'caption',
+          text: '',
+          styleId: null,
+          startMs: 0,
+          durationMs: 3000,
+          posX: 0.5,
+          posY: 0.78,
+        },
+      ],
+    };
+    const kernel = createEditorKernel({ doc: withBlock });
+    const blockId = withBlock.captionBlocks[0]?.id ?? '';
+    const session = kernel.beginEdit('setCaptionBlockText', {
+      blockId: blockId as Project['captionBlocks'][number]['id'],
+    });
     const changed = kernel.changeEdit(session, '临时');
     kernel.cancelEdit(changed);
-    expect(kernel.getDocument().captionBlocks[0]?.text ?? '').toBe('');
+    expect(kernel.getDocument().captionBlocks[0]?.text).toBe('');
     kernel.commitEdit(changed); // 已取消
     expect(kernel.getHistoryDepth()).toEqual({ past: 0, future: 0 });
   });

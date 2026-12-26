@@ -1,8 +1,13 @@
 import { act, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { createAddClipsCommand, planCaptionStyleCommands } from '@hrvs/core';
-import type { Clip, ClipId, MediaId } from '@hrvs/core';
+import {
+  createAddCaptionBlockCommand,
+  createAddClipsCommand,
+  createSetCaptionBlockStyleCommand,
+  createSetCaptionBlockTextCommand,
+} from '@hrvs/core';
+import type { BlockId, Clip, ClipId, MediaId } from '@hrvs/core';
 import { ObjectUrlRegistry } from '@hrvs/media';
 
 import { ToastProvider } from '../../components/ui/Toast';
@@ -92,17 +97,32 @@ describe('PlayerKernelHost（DEV5-04 → DEV3-01 Player 装配）', () => {
     expect((video as HTMLVideoElement).src).toContain('blob:mock-player');
   });
 
-  it('G1 门①：唯一 studio-caption-overlay 由 features/overlay 挂入画框；空文本移除、设样式后出现', () => {
+  it('G1 门①：唯一 studio-caption-overlay 由 features/overlay 挂入画框；空文本不出 DOM、设样式后出现', () => {
     const registry = fakeRegistry();
     const services = createDefaultServices({
       attachDebugSurface: false,
       registry,
     });
+    const BLOCK_ID = 'blk_bbbbbbbb-0002-4000-8000-000000000002' as BlockId;
     act(() => {
       const result = createAddClipsCommand([videoClip()]);
       if (!result.ok) throw new Error(result.reason);
       services.kernel.dispatch(result.command);
       registry.retain(MEDIA_ID, new File(['x'], 'ready.webm'));
+      const addBlock = createAddCaptionBlockCommand(
+        services.kernel.getDocument(),
+        {
+          id: BLOCK_ID,
+          kind: 'caption',
+          text: '',
+          styleId: null,
+          startMs: 0,
+          durationMs: 3000,
+          posX: 0.5,
+          posY: 0.78,
+        },
+      );
+      if (addBlock.ok) services.kernel.dispatch(addBlock.command);
     });
 
     render(
@@ -115,30 +135,35 @@ describe('PlayerKernelHost（DEV5-04 → DEV3-01 Player 装配）', () => {
       </ToastProvider>,
     );
 
-    // 空字幕：正式件返回 null，全树零 overlay（不是隐藏）。
+    // 空文本块：overlay 容器隐藏（无文本子节点）。
     expect(screen.queryAllByTestId('studio-caption-overlay')).toHaveLength(0);
 
     act(() => {
-      // 与 CaptionPanel 相同的提交路径：EditSession 物化 setCaptionText。
-      const session = services.kernel.beginEdit('setCaptionText');
-      services.kernel.changeEdit(session, '夏季大促');
-      services.kernel.commitEdit(session);
-      // 直接派发花字样式命令（fx-neon-outline = 冻结 fx3）。
-      const styleCommands = planCaptionStyleCommands(
+      // M1.5-A1：块命令直接作用目标块（fx-neon-outline = 冻结 fx3）。
+      const text = createSetCaptionBlockTextCommand(
         services.kernel.getDocument(),
-        services.ids,
-        'fx-neon-outline' as never,
+        { blockId: BLOCK_ID, prev: '', next: '夏季大促' },
       );
-      for (const command of styleCommands) services.kernel.dispatch(command);
+      if (text.ok) services.kernel.dispatch(text.command);
+      const style = createSetCaptionBlockStyleCommand(
+        services.kernel.getDocument(),
+        {
+          blockId: BLOCK_ID,
+          prev: null,
+          next: 'fx-neon-outline' as never,
+        },
+      );
+      if (style.ok) services.kernel.dispatch(style.command);
     });
 
-    // 全 App 唯一挂载点：count=1，且位于播放器画框 .edframe 内。
+    // 全 App 唯一挂载点：容器 1 个，位于播放器画框 .edframe 内。
     const overlays = screen.getAllByTestId('studio-caption-overlay');
     expect(overlays).toHaveLength(1);
     const overlay = overlays[0] as HTMLElement;
     expect(overlay).toHaveTextContent('夏季大促');
-    expect(overlay).toHaveAttribute('data-style-id', 'fx-neon-outline');
-    expect(overlay.className.split(/\s+/)).toContain('fx3');
+    const blockNode = overlay.querySelector('[data-block-id]') as HTMLElement;
+    expect(blockNode).not.toBeNull();
+    expect(blockNode.className.split(/\s+/)).toContain('fx3');
     expect(
       overlay.closest('[data-testid="studio-player-frame"]'),
     ).not.toBeNull();

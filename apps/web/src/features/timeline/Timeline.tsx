@@ -30,15 +30,18 @@ import type {
 
 import { KernelPlayhead, PlayheadLayer } from './PlayheadLayer';
 import { RulerLayer } from './RulerLayer';
-import { CaptionTrack, MusicTrack, VideoTrack } from './TrackRows';
+import { AudioTrack, CaptionTrack, MusicTrack, VideoTrack } from './TrackRows';
+import type { BlockMoveRequest, BlockResizeRequest } from './BlockLayer';
 import { TimelineToolbar } from './TimelineToolbar';
 import { useTimelineViewport } from './useTimelineViewport';
+import type { BlockSelection } from './blockSelection';
 import type { TimelineLabelDictionary } from './labels';
 import type { TimelineOpenTab } from './types';
 import styles from './Timeline.module.css';
 
 // 公共类型从 ./types 透出，保持 barrel 与既有引用路径稳定。
 export type { TimelineOpenTab };
+export type { BlockSelection };
 
 /** DEV2-02 注入的片段命令交互（分割/删除/移动）；本任务只渲染入口与禁用投影。 */
 export interface TimelineCommandSeams {
@@ -83,6 +86,41 @@ export interface TimelineViewProps extends TimelineCommandSeams {
   readonly onDropFiles?: ((files: readonly File[]) => void) | undefined;
   /** FR-08-6③ 素材池卡片拖入视频轨（materialId）。 */
   readonly onDropMaterial?: ((materialId: string) => void) | undefined;
+  // ── M1.5-A1 四轨块编辑（PRD §B2.4/§B2.5/§B2.6）──────────────────────
+  /** 当前选中块（会话态，由工厂订阅 app 层 BlockSelectionStore）。 */
+  readonly selectedBlock?: BlockSelection | null | undefined;
+  /** 手势期读取播放头（磁吸候选）；缺省恒 0。 */
+  readonly getPlayheadMs?: (() => number) | undefined;
+  readonly onSelectBlock?: ((selection: BlockSelection) => void) | undefined;
+  /** 单击块后 seek 到块起点（与刻度尺同一播放缝）。 */
+  readonly onSeekBlock?: ((globalMs: number) => void) | undefined;
+  readonly onMoveBlock?: ((request: BlockMoveRequest) => void) | undefined;
+  readonly onResizeBlock?: ((request: BlockResizeRequest) => void) | undefined;
+  readonly onDeleteBlock?:
+    | ((kind: BlockSelection['kind'], blockId: BlockSelection['id']) => void)
+    | undefined;
+  readonly onToggleBlockMute?:
+    | ((
+        kind: BlockSelection['kind'],
+        blockId: BlockSelection['id'],
+        restoredVolume?: number,
+      ) => void)
+    | undefined;
+  /** 音频块摘要文件名解析（mediaId → 描述符名，缺省「分离音频」）。 */
+  readonly mediaName?: ((mediaId: MediaId) => string | null) | undefined;
+  /** 视频片段边缘修剪（一条 trimClip）。 */
+  readonly onTrimClip?:
+    | ((
+        clipId: ClipId,
+        nextSourceStartMs: number,
+        nextSourceEndMs: number,
+      ) => void)
+    | undefined;
+  /** 边缘修剪手势期读取片段资产描述符（ready 上界/占位 5000ms）。 */
+  readonly getClipAsset?:
+    ((clipId: ClipId) => import('@hrvs/core').MediaRef | null) | undefined;
+  /** caption 块双击 → 打开字幕面板并聚焦输入。 */
+  readonly onCaptionActivate?: (() => void) | undefined;
 }
 
 export function TimelineView({
@@ -111,6 +149,18 @@ export function TimelineView({
   onReorder,
   onDropFiles,
   onDropMaterial,
+  selectedBlock = null,
+  getPlayheadMs,
+  onSelectBlock,
+  onSeekBlock,
+  onMoveBlock,
+  onResizeBlock,
+  onDeleteBlock,
+  onToggleBlockMute,
+  mediaName,
+  onTrimClip,
+  getClipAsset,
+  onCaptionActivate,
 }: TimelineViewProps): JSX.Element {
   const { containerRef, viewport } = useTimelineViewport();
 
@@ -161,6 +211,7 @@ export function TimelineView({
           <div className={styles.labels} aria-hidden="true">
             <div>轨道</div>
             <div className={styles.labelVideo}>视频</div>
+            <div className={styles.labelAudio}>音频</div>
             <div className={styles.labelMusic}>配乐</div>
             <div className={styles.labelCaption}>字幕</div>
           </div>
@@ -183,20 +234,54 @@ export function TimelineView({
               onRequestImport={onRequestImport}
               dropActive={videoDropActive}
               onReorder={onReorder}
+              onTrimClip={onTrimClip}
+              getClipAsset={getClipAsset}
               onDropFiles={onDropFiles}
               onDropMaterial={onDropMaterial}
+            />
+            <AudioTrack
+              doc={doc}
+              zoom={zoom}
+              selection={selectedBlock}
+              labels={labels}
+              getPlayheadMs={getPlayheadMs ?? (() => 0)}
+              mediaName={mediaName}
+              onSelectBlock={onSelectBlock ?? (() => undefined)}
+              onSeekBlock={onSeekBlock ?? onSeek ?? (() => undefined)}
+              onMoveBlock={onMoveBlock ?? (() => undefined)}
+              onResizeBlock={onResizeBlock ?? (() => undefined)}
+              onDeleteBlock={onDeleteBlock ?? (() => undefined)}
+              onToggleMute={onToggleBlockMute ?? (() => undefined)}
             />
             <MusicTrack
               doc={doc}
               zoom={zoom}
+              selection={selectedBlock}
               labels={labels}
+              getPlayheadMs={getPlayheadMs ?? (() => 0)}
+              mediaName={mediaName}
               onOpenTab={onOpenTab}
+              onSelectBlock={onSelectBlock ?? (() => undefined)}
+              onSeekBlock={onSeekBlock ?? onSeek ?? (() => undefined)}
+              onMoveBlock={onMoveBlock ?? (() => undefined)}
+              onResizeBlock={onResizeBlock ?? (() => undefined)}
+              onDeleteBlock={onDeleteBlock ?? (() => undefined)}
+              onToggleMute={onToggleBlockMute ?? (() => undefined)}
             />
             <CaptionTrack
               doc={doc}
               zoom={zoom}
+              selection={selectedBlock}
               labels={labels}
+              getPlayheadMs={getPlayheadMs ?? (() => 0)}
               onOpenTab={onOpenTab}
+              onSelectBlock={onSelectBlock ?? (() => undefined)}
+              onSeekBlock={onSeekBlock ?? onSeek ?? (() => undefined)}
+              onMoveBlock={onMoveBlock ?? (() => undefined)}
+              onResizeBlock={onResizeBlock ?? (() => undefined)}
+              onDeleteBlock={onDeleteBlock ?? (() => undefined)}
+              onToggleMute={onToggleBlockMute ?? (() => undefined)}
+              onCaptionActivate={onCaptionActivate}
             />
 
             {kernel !== undefined ? (

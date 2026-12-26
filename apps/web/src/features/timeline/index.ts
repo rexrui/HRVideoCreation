@@ -47,11 +47,30 @@ export type { TimelineToolbarProps } from './TimelineToolbar';
 export { RulerLayer } from './RulerLayer';
 export type { RulerLayerProps } from './RulerLayer';
 
-export { ClipLayer, ClipBlock, clipDisplayName } from './ClipLayer';
-export type { ClipLayerProps, ClipBlockProps } from './ClipLayer';
+export {
+  ClipLayer,
+  ClipBlock,
+  clipDisplayName,
+  CLIP_EDGE_HIT_ZONE_PX,
+} from './ClipLayer';
+export type {
+  ClipLayerProps,
+  ClipBlockProps,
+  ClipTrimBinding,
+} from './ClipLayer';
 
-export { VideoTrack, MusicTrack, CaptionTrack } from './TrackRows';
-export type { VideoTrackProps, SideTrackProps } from './TrackRows';
+export { BlockLayer } from './BlockLayer';
+export type {
+  BlockLayerProps,
+  BlockMoveRequest,
+  BlockResizeRequest,
+} from './BlockLayer';
+export { AudioTrack, VideoTrack, MusicTrack, CaptionTrack } from './TrackRows';
+export type {
+  AudioTrackProps,
+  VideoTrackProps,
+  BlockTrackProps,
+} from './TrackRows';
 
 export { PlayheadLayer, KernelPlayhead } from './PlayheadLayer';
 export type { PlayheadLayerProps } from './PlayheadLayer';
@@ -65,4 +84,25 @@ export type {
   TimelineViewportPixels,
 } from './useTimelineViewport';
 
-export { formatRulerLabel, formatClipDuration } from './timeFormat';
+export {
+  BlockSelectionProvider,
+  useBlockSelection,
+  useBlockSelectionStore,
+} from './BlockSelectionContext';
+export { BlockSelectionStore } from './blockSelection';
+export type { BlockSelection } from './blockSelection';
+
+export {
+  formatRulerLabel,
+  formatClipDuration,
+  formatBlockBubble,
+  formatBubbleTime,
+} from './timeFormat';
+
+export {
+  projectTrimmedDoc,
+  projectTrimmedClips,
+  resolveTrimEdge,
+  resolveTrimEdgePreview,
+  TRIM_GESTURE_MIN_SOURCE_MS,
+} from './clipTrimPreview';

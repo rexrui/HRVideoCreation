@@ -265,25 +265,36 @@ describe('TimelineView PR-B：片段块/三轨/播放头（DEV2-01）', () => {
     );
     render(<TimelineView doc={doc} zoom={1} labels={LABELS} />);
 
-    const summaries = screen.getAllByTestId('studio-track-summary');
-    expect(summaries).toHaveLength(2);
-    const music = summaries.find((node) => node.dataset.trackKind === 'music');
-    const caption = summaries.find(
-      (node) => node.dataset.trackKind === 'caption',
+    // M1.5-A1：真实块节点（studio-block/studio-block-summary）。
+    const music = screen
+      .getAllByTestId('studio-block')
+      .find((node) => node.dataset.blockKind === 'music') as HTMLElement;
+    const caption = screen
+      .getAllByTestId('studio-block')
+      .find((node) => node.dataset.blockKind === 'caption') as HTMLElement;
+    expect(within(music).getByTestId('studio-block-summary')).toHaveTextContent(
+      '♫ 品牌序章 · 35%',
     );
-    expect(music).toHaveTextContent('♫ 品牌序章 · 35%');
     expect(music).toHaveAttribute('data-music-id', 'music-brand-prelude');
-    expect(music?.style.width).toBe('672px'); // total 12000ms × 0.056
+    expect(music.style.width).toBe('672px'); // 12000ms × 0.056
+    expect(music).toHaveAttribute('data-block-kind', 'music');
     expect(screen.getByTestId('studio-music-track')).toHaveAttribute(
-      'data-music-id',
-      'music-brand-prelude',
+      'data-track-kind',
+      'music',
     );
 
-    expect(caption).toHaveTextContent('夏季大促 · 霓虹潮流');
-    expect(caption?.style.width).toBe('672px');
+    expect(
+      within(caption).getByTestId('studio-block-summary'),
+    ).toHaveTextContent('夏季大促');
+    expect(caption.style.width).toBe('672px');
+    // 四轨 testid 齐备。
+    expect(screen.getByTestId('studio-audio-track')).toHaveAttribute(
+      'data-track-kind',
+      'audio',
+    );
   });
 
-  it('TL-17：无 labels 注入时恒等显示 id，不崩；空字幕即使有 styleId 仍显空按钮', () => {
+  it('TL-17：无 labels 注入时恒等显示 id；空字幕块显占位文案而非空态按钮', () => {
     const doc = makeDoc([makeClip(C1)], {
       musicBlocks: [
         {
@@ -309,10 +320,24 @@ describe('TimelineView PR-B：片段块/三轨/播放头（DEV2-01）', () => {
       ],
     });
     render(<TimelineView doc={doc} zoom={1} />);
-    expect(screen.getByTestId('studio-track-summary')).toHaveTextContent(
+    const music = screen
+      .getAllByTestId('studio-block')
+      .find((node) => node.dataset.blockKind === 'music') as HTMLElement;
+    expect(within(music).getByTestId('studio-block-summary')).toHaveTextContent(
       '♫ music-unknown-x · 35%',
     );
-    expect(screen.getByTestId('studio-open-caption')).toBeInTheDocument();
+    // 空字幕块存在 → 轨内是块层（占位文案），不再是空态按钮。
+    const caption = screen
+      .getAllByTestId('studio-block')
+      .find((node) => node.dataset.blockKind === 'caption') as HTMLElement;
+    expect(
+      within(caption).getByTestId('studio-block-summary'),
+    ).toHaveTextContent('双击编辑字幕');
+    expect(screen.queryByTestId('studio-open-caption')).toBeNull();
+    // 音频轨空态：无按钮的提示文案。
+    expect(screen.getByTestId('studio-audio-track')).toHaveTextContent(
+      '分离的音频将显示在这里',
+    );
   });
 
   it('TL-07：播放头 data-time-ms 整数投影与 translateX 定位', () => {

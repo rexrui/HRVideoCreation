@@ -16,6 +16,7 @@ import {
   usePersistenceOptional,
 } from '../persistence';
 import {
+  BlockSelectionProvider,
   createTimelineLabels,
   TimelineKernel,
   useKernelDocumentSelector,
@@ -159,8 +160,12 @@ export function EditorShell({
   const handleOpenTabFromTrack = useCallback(
     (id: 'music' | 'caption'): void => {
       setActiveTab(id);
+      // PRD §B2.5：空工程点空态入口仍切 Tab，但补 Toast（添加在块轨按钮拦截）。
+      if (clipCount <= 0) {
+        toast.warning('请先导入视频');
+      }
     },
-    [],
+    [clipCount, toast],
   );
 
   const handleFilesChange = useCallback(
@@ -311,67 +316,69 @@ export function EditorShell({
   }, [services, toast]);
 
   return (
-    <div className={shellStyles.shell} data-testid="studio-editor">
-      {persistence !== null ? <StorageBanner /> : null}
-      <TopBar
-        projectName={projectName}
-        merchantName={services.merchant.getMerchant().name}
-        onCommitName={handleCommitName}
-        onBack={() => services.navigation.goWorkbench()}
-        onBatch={handleBatch}
-        onSave={handleSave}
-        onExport={handleExport}
-        statusSlot={persistence !== null ? <SaveStatusPill /> : null}
-      />
-
-      <div className={shellStyles.work}>
-        <ToolRail active={activeTab} onSelect={handleSelectTab} />
-        <LibraryPanel
-          kernel={kernel}
-          controller={services.library}
-          activeTab={activeTab}
-          missingMediaIds={missingMediaIds}
-          onRequestImport={requestImport}
-          onReimportMedia={handleReimportMedia}
-          functionPanel={
-            <FunctionPanelHost activeTab={activeTab} kernel={kernel} />
-          }
+    <BlockSelectionProvider>
+      <div className={shellStyles.shell} data-testid="studio-editor">
+        {persistence !== null ? <StorageBanner /> : null}
+        <TopBar
+          projectName={projectName}
+          merchantName={services.merchant.getMerchant().name}
+          onCommitName={handleCommitName}
+          onBack={() => services.navigation.goWorkbench()}
+          onBatch={handleBatch}
+          onSave={handleSave}
+          onExport={handleExport}
+          statusSlot={persistence !== null ? <SaveStatusPill /> : null}
         />
-        <div className={shellStyles.right}>
-          <PlayerKernelHost
-            key={playerEpoch}
+
+        <div className={shellStyles.work}>
+          <ToolRail active={activeTab} onSelect={handleSelectTab} />
+          <LibraryPanel
             kernel={kernel}
-            urlRegistry={services.urlRegistry}
+            controller={services.library}
+            activeTab={activeTab}
+            missingMediaIds={missingMediaIds}
             onRequestImport={requestImport}
-            controller={playback}
+            onReimportMedia={handleReimportMedia}
+            functionPanel={
+              <FunctionPanelHost activeTab={activeTab} kernel={kernel} />
+            }
           />
-          <ClipInspector kernel={kernel} />
-          <div className={shellStyles.timelineSlot}>
-            <TimelineKernel
+          <div className={shellStyles.right}>
+            <PlayerKernelHost
+              key={playerEpoch}
               kernel={kernel}
-              labels={timelineLabels}
-              playback={playback}
-              missingMediaIds={missingMediaIds}
+              urlRegistry={services.urlRegistry}
               onRequestImport={requestImport}
-              onOpenTab={handleOpenTabFromTrack}
-              onSplit={handleSplit}
-              onDelete={handleDelete}
-              onMovePrev={handleMovePrev}
-              onMoveNext={handleMoveNext}
+              controller={playback}
             />
+            <ClipInspector kernel={kernel} />
+            <div className={shellStyles.timelineSlot}>
+              <TimelineKernel
+                kernel={kernel}
+                labels={timelineLabels}
+                playback={playback}
+                missingMediaIds={missingMediaIds}
+                onRequestImport={requestImport}
+                onOpenTab={handleOpenTabFromTrack}
+                onSplit={handleSplit}
+                onDelete={handleDelete}
+                onMovePrev={handleMovePrev}
+                onMoveNext={handleMoveNext}
+              />
+            </div>
           </div>
         </div>
-      </div>
 
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="video/*"
-        multiple
-        hidden
-        data-testid="studio-file-input"
-        onChange={handleFilesChange}
-      />
-    </div>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="video/*"
+          multiple
+          hidden
+          data-testid="studio-file-input"
+          onChange={handleFilesChange}
+        />
+      </div>
+    </BlockSelectionProvider>
   );
 }

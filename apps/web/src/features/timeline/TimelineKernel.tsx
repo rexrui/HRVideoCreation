@@ -29,15 +29,27 @@ import type { JSX } from 'react';
 
 import {
   clipAtTime,
+  createDeleteAudioBlockCommand,
+  createDeleteCaptionBlockCommand,
   createDeleteClipsCommand,
+  createDeleteMusicBlockCommand,
+  createMoveBlockCommand,
   createReorderClipsCommand,
+  createResizeBlockCommand,
+  createRestoreClipAudioCommand,
+  createSetAudioBlockMutedCommand,
+  createSetBlockVolumeCommand,
   createSplitClipCommand,
+  createTrimClipCommand,
 } from '@hrvs/core';
 import type {
+  BlockId,
+  BlockTrackKind,
   ClipId,
   EditorKernel,
   KernelInstance,
   MediaId,
+  MediaRef,
   ProbeState,
   Project,
   SessionState,
@@ -45,6 +57,9 @@ import type {
 
 import { TimelineView } from './Timeline';
 import type { TimelineCommandSeams, TimelineOpenTab } from './Timeline';
+import { useBlockSelectionStore } from './BlockSelectionContext';
+import type { BlockSelection } from './blockSelection';
+import type { BlockMoveRequest, BlockResizeRequest } from './BlockLayer';
 import type { TimelineLabelDictionary } from './labels';
 import type { TimelinePlaybackSeam } from './playbackSeam';
 import {
@@ -123,6 +138,12 @@ export function TimelineKernel({
   const doc = useSyncExternalStore(
     (listener) => kernel.subscribeDocument(listener),
     () => kernel.getDocument(),
+  );
+  // M1.5-A1：块选中是 app 层会话态（时间轴块层/面板/overlay 共享）。
+  const blockSelectionStore = useBlockSelectionStore();
+  const selectedBlock = useSyncExternalStore(
+    (listener) => blockSelectionStore.subscribe(listener),
+    () => blockSelectionStore.getSelection(),
   );
   const zoom = useKernelSessionSelector(kernel, (session) => session.zoom);
   const selectedClipId = useKernelSessionSelector(
@@ -234,6 +255,129 @@ export function TimelineKernel({
     }
   };
 
+  // 块被删除/undo 消失后，清空悬空的块选中态（纯会话态清理，不派命令）。
+  useEffect(() => {
+    const selection = blockSelectionStore.getSelection();
+    if (selection === null) return;
+    const list =
+      selection.kind === 'music'
+        ? doc.musicBlocks
+        : selection.kind === 'audio'
+          ? doc.audioBlocks
+          : doc.captionBlocks;
+    if (!list.some((block) => block.id === selection.id)) {
+      blockSelectionStore.select(null);
+    }
+  }, [doc, blockSelectionStore]);
+
+  // ── M1.5-A1 块命令收口（工厂 ok:false 一律不 dispatch）───────────────
+
+  const muteGestureSeq = useMemo(() => ({ n: 0 }), []);
+
+  const handleSelectBlock = (selection: BlockSelection): void => {
+    blockSelectionStore.select(selection);
+  };
+
+  const handleMoveBlock = (request: BlockMoveRequest): void => {
+    const result = createMoveBlockCommand(kernel.getDocument(), request);
+    if (result.ok) kernel.dispatch(result.command);
+  };
+
+  const handleResizeBlock = (request: BlockResizeRequest): void => {
+    const result = createResizeBlockCommand(kernel.getDocument(), {
+      kind: request.kind,
+      blockId: request.blockId,
+      edge: request.edge,
+      desiredEdgeMs: request.desiredEdgeMs,
+      gestureId: request.gestureId,
+    });
+    if (result.ok) kernel.dispatch(result.command);
+  };
+
+  const handleDeleteBlock = (kind: BlockTrackKind, blockId: BlockId): void => {
+    const current = kernel.getDocument();
+    if (kind === 'music') {
+      const result = createDeleteMusicBlockCommand(current, blockId);
+      if (result.ok) kernel.dispatch(result.command);
+    } else if (kind === 'caption') {
+      const result = createDeleteCaptionBlockCommand(current, blockId);
+      if (result.ok) kernel.dispatch(result.command);
+    } else {
+      const block = current.audioBlocks.find((item) => item.id === blockId);
+      // linked 块删除 = 恢复原音 composite（删块 + clipMuted=false，B6.4）。
+      const result =
+        block !== undefined && block.linkedClipId !== null
+          ? createRestoreClipAudioCommand(current, blockId)
+          : createDeleteAudioBlockCommand(current, blockId);
+      if (result.ok) kernel.dispatch(result.command);
+    }
+    if (
+      blockSelectionStore.getSelection()?.kind === kind &&
+      blockSelectionStore.getSelection()?.id === blockId
+    ) {
+      blockSelectionStore.select(null);
+    }
+  };
+
+  const handleToggleBlockMute = (
+    kind: BlockTrackKind,
+    blockId: BlockId,
+    restoredVolume?: number,
+  ): void => {
+    const current = kernel.getDocument();
+    if (kind === 'audio') {
+      const block = current.audioBlocks.find((item) => item.id === blockId);
+      if (block === undefined) return;
+      const result = createSetAudioBlockMutedCommand(current, {
+        blockId,
+        prev: block.muted,
+        next: !block.muted,
+      });
+      if (result.ok) kernel.dispatch(result.command);
+      return;
+    }
+    if (kind !== 'music') return;
+    const block = current.musicBlocks.find((item) => item.id === blockId);
+    if (block === undefined) return;
+    muteGestureSeq.n += 1;
+    const result = createSetBlockVolumeCommand(current, {
+      kind: 'music',
+      blockId,
+      prev: block.volume,
+      next: block.volume === 0 ? (restoredVolume ?? 35) : 0,
+      gestureId: `blk-mute-${blockId}-${String(muteGestureSeq.n)}`,
+    });
+    if (result.ok) kernel.dispatch(result.command);
+  };
+
+  const handleGetClipAsset = (clipId: ClipId): MediaRef | null => {
+    const clip = kernel.getDocument().clips.find((item) => item.id === clipId);
+    if (clip === undefined || clip.mediaId === null) return null;
+    return kernel.getMediaDescriptor(clip.mediaId);
+  };
+
+  const handleTrimClip = (
+    clipId: ClipId,
+    sourceStartMs: number,
+    sourceEndMs: number,
+  ): void => {
+    const current = kernel.getDocument();
+    const clip = current.clips.find((item) => item.id === clipId);
+    if (clip === undefined) return;
+    const asset =
+      clip.mediaId !== null ? kernel.getMediaDescriptor(clip.mediaId) : null;
+    const result = createTrimClipCommand(
+      current,
+      {
+        clipId,
+        prev: clip.trim,
+        next: { sourceStartMs, sourceEndMs },
+      },
+      asset,
+    );
+    if (result.ok) kernel.dispatch(result.command);
+  };
+
   const handleSeek = (globalMs: number): void => {
     const currentDoc = kernel.getDocument();
     // FR-08-5：空工程点击无效（TimelineView 已按 clips 守卫，这里双保险）。
@@ -283,6 +427,18 @@ export function TimelineKernel({
       onReorder={handleReorder}
       onDropFiles={onDropFiles}
       onDropMaterial={onDropMaterial}
+      selectedBlock={selectedBlock}
+      getPlayheadMs={() => kernel.getSession().playheadMs}
+      onSelectBlock={handleSelectBlock}
+      onSeekBlock={handleSeek}
+      onMoveBlock={handleMoveBlock}
+      onResizeBlock={handleResizeBlock}
+      onDeleteBlock={handleDeleteBlock}
+      onToggleBlockMute={handleToggleBlockMute}
+      mediaName={(mediaId) => kernel.getMediaDescriptor(mediaId)?.name ?? null}
+      onTrimClip={handleTrimClip}
+      getClipAsset={handleGetClipAsset}
+      onCaptionActivate={() => onOpenTab?.('caption')}
     />
   );
 }

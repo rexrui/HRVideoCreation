@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-deprecated -- 单测有意覆盖 A0 兼容投影（getLegacy*）与命令 */
 /**
  * M1.5 多轨块命令家族单测（PRD §B2.6/§B4/§B6/§C.3）：
  * - 配乐/音频/字幕块 add/delete/track/volume/muted/text/style/position；
@@ -33,8 +32,6 @@ import {
   clampBlockResize,
   reanchorBlocks,
   snapBlockEdge,
-  getLegacyMusicSelection,
-  getLegacyCaption,
 } from '../selectors/blocks';
 import {
   createAddCaptionBlockCommand,
@@ -1136,16 +1133,6 @@ describe('块选择器与几何纯函数（PRD §C.4）', () => {
     expect(withHead?.ms).toBe(1000);
     // 超距不吸（pxPerMs 很大 → 8px 只对应 <1ms）。
     expect(snapBlockEdge(base, 5000, 10)).toBeNull();
-  });
-
-  it('兼容投影 getLegacyMusicSelection/getLegacyCaption 取首个块', () => {
-    expect(getLegacyMusicSelection(base)).toEqual({
-      musicId: 'music-upbeat-commerce',
-      volume: 35,
-    });
-    expect(getLegacyCaption(base).text).toBe('命中');
-    expect(getLegacyMusicSelection(doc()).musicId).toBeNull();
-    expect(getLegacyCaption(doc()).text).toBe('');
   });
 
   function musicBlocksAtCount(d: Project, ms: number): number {

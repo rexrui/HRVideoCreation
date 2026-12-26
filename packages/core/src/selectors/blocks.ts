@@ -5,7 +5,6 @@
  */
 import {
   DEFAULT_CAPTION_DURATION_MS,
-  DEFAULT_VOLUME,
   MIN_BLOCK_DURATION_MS,
   SNAP_DISTANCE_PX,
 } from '@hrvs/constants';
@@ -361,41 +360,4 @@ export function snapBlockEdge(
     }
   }
   return best;
-}
-
-// ── M1 兼容投影（@deprecated M1.5-A1 删除）────────────────────────────────
-export interface LegacyMusicSelection {
-  readonly musicId: MusicBlock['musicId'] | null;
-  readonly volume: number;
-}
-
-/**
- * @deprecated M1.5-A1 删除，调用方改 musicBlocks 选择器。
- * 取首个配乐块（数组序，迁移/单例命令都落首个位置）；无块 = 未选曲 + 默认音量。
- */
-export function getLegacyMusicSelection(doc: Project): LegacyMusicSelection {
-  const first = doc.musicBlocks[0];
-  if (first === undefined) {
-    return { musicId: null, volume: DEFAULT_VOLUME };
-  }
-  return { musicId: first.musicId, volume: first.volume };
-}
-
-export interface LegacyCaption {
-  readonly text: string;
-  readonly styleId: CaptionBlock['styleId'];
-  /** 命中块 id（面板编辑目标）；无块为 null。 */
-  readonly blockId: string | null;
-}
-
-/**
- * @deprecated M1.5-A1 删除，调用方改 captionBlocks 选择器。
- * A0 单例投影：取首个字幕块（数组序）；无块返回空字幕。
- */
-export function getLegacyCaption(doc: Project): LegacyCaption {
-  const first = doc.captionBlocks[0];
-  if (first === undefined) {
-    return { text: '', styleId: null, blockId: null };
-  }
-  return { text: first.text, styleId: first.styleId, blockId: first.id };
 }

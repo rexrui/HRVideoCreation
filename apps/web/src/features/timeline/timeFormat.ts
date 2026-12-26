@@ -16,3 +16,18 @@ export function formatRulerLabel(timeMs: number): string {
 export function formatClipDuration(durationMs: number): string {
   return `${(Math.max(0, durationMs) / 1000).toFixed(1)}s`;
 }
+
+/** 块拖拽气泡 `MM:SS.s`（B7 时间码 1 位小数；时间码精度只在 data-* 毫秒属性）。 */
+export function formatBubbleTime(timeMs: number): string {
+  const tenths = Math.max(0, Math.round(timeMs / 100));
+  const totalSeconds = Math.floor(tenths / 10);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  const fraction = tenths % 10;
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${String(fraction)}`;
+}
+
+/** 块手势时间气泡：`开始 MM:SS.s · 时长 MM:SS.s`（PRD §B2.6）。 */
+export function formatBlockBubble(startMs: number, durationMs: number): string {
+  return `开始 ${formatBubbleTime(startMs)} · 时长 ${formatBubbleTime(durationMs)}`;
+}

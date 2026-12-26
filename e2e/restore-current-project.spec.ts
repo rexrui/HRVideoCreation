@@ -118,15 +118,19 @@ async function assertRestoredProject(page: import('@playwright/test').Page) {
     .toBe(true);
 
   await page.locator('[data-studio-tab="music"]').click();
-  await expect(
-    page.locator(`[data-testid="${S.musicRow}"][data-music-id="${MUSIC_ID}"]`),
-  ).toHaveAttribute('data-selected', 'true');
-  await expect(page.getByTestId(S.volumeSlider)).toHaveValue('40');
+  // M1.5-A1：迁移产生真实配乐块（行选中态改为块会话选中，恢复后未选中块）。
+  const musicBlock = page.locator(
+    `[data-testid="${S.block}"][data-block-kind="music"][data-music-id="${MUSIC_ID}"]`,
+  );
+  await expect(musicBlock).toHaveCount(1);
+  await expect(musicBlock).toContainText('40%');
+  await expect(page.getByTestId(S.volumeSlider)).toBeDisabled();
 
   const overlay = page.getByTestId(S.captionOverlay);
   await expect(overlay).toHaveCount(1);
   await expect(overlay).toHaveText(CAPTION_TEXT);
-  await expect(overlay).toHaveAttribute('data-style-id', STYLE_ID);
+  // 样式落在块节点（fx-neon-outline = 冻结 fx3 字面量类）。
+  await expect(overlay.locator('[data-block-id]')).toHaveClass(/fx3/);
 }
 
 test.describe('DEV5-04 刷新恢复（M1.5：v1 自动迁移 + v2 原生恢复）', () => {
@@ -191,13 +195,14 @@ test.describe('DEV5-04 刷新恢复（M1.5：v1 自动迁移 + v2 原生恢复�
     await importFixtureAndReadMediaId(page);
     await expect(page.getByTestId(S.clip)).toHaveCount(1);
 
-    // 选曲（音量 40）+ 花字：走 A0 兼容命令，内核写出 v2 块数组。
+    // 播放头加配乐块（音量 40）+ 添加字幕块/文本/样式：M1.5-A1 块命令写出 v2 数组。
     await page.locator('[data-studio-tab="music"]').click();
     await page
       .locator(`[data-testid="${S.musicRow}"][data-music-id="${MUSIC_ID}"]`)
       .click();
     await page.getByTestId(S.volumeSlider).fill('40');
     await page.locator('[data-studio-tab="caption"]').click();
+    await page.getByTestId(S.captionAddButton).click();
     await page.getByTestId(S.captionInput).fill(CAPTION_TEXT);
     await page
       .locator(`[data-testid="${S.fxButton}"][data-style-id="${STYLE_ID}"]`)

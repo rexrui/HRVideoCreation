@@ -224,7 +224,6 @@ export async function bootDefaultServices(
     options.kernel ??
     createEditorKernel({
       doc: restored.project ?? createDefaultProject(ids),
-      ids,
     });
   for (const media of restored.envelope?.media ?? []) {
     kernel.dispatchTransient({ type: 'descriptor-updated', media });

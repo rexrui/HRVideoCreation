@@ -298,14 +298,18 @@ test.describe('PR-B 播放语义（TC-PLY-001/002/005/006/007/008）', () => {
     await gotoCleanEditor(page);
     await importDataIds(page, ['F-A']);
     await switchTab(page, 'caption');
+    // M1.5-A1：先显式添加字幕块，再编辑其文本。
+    await page.getByTestId(S.captionAddButton).click();
     await page.getByTestId(S.captionInput).fill('夏季大促');
     const overlay = page.getByTestId(S.captionOverlay);
     await expect(overlay).toBeVisible();
 
-    // TC-AUD-013：在浏览器内相对 offsetParent（absolute 包含块）读布局，
+    // TC-AUD-013：几何锚点在块节点（容器仅承载多块；bottom22%/左右5% 在块上），
     // offset* 不受花字动画 transform 影响；断言 bottom22%/左右5%/居中/穿透。
     const geom = await overlay.evaluate((el) => {
-      const node = el as HTMLElement;
+      const container = el as HTMLElement;
+      const node = container.querySelector<HTMLElement>('[data-block-id]');
+      if (!node) return null;
       const cs = getComputedStyle(node);
       const cb = node.offsetParent as HTMLElement | null;
       return {
@@ -328,12 +332,13 @@ test.describe('PR-B 播放语义（TC-PLY-001/002/005/006/007/008）', () => {
           : null,
       };
     });
-    expect(geom.position).toBe('absolute');
-    expect(geom.pointerEvents).toBe('none');
-    expect(geom.leftPct).toBeCloseTo(0.05, 1);
-    expect(geom.rightPct).toBeCloseTo(0.05, 1);
-    expect(geom.bottomPct).toBeCloseTo(0.22, 1);
-    expect(geom.centerDelta ?? 99).toBeLessThan(2);
+    expect(geom).not.toBeNull();
+    expect(geom?.position).toBe('absolute');
+    expect(geom?.pointerEvents).toBe('none');
+    expect(geom?.leftPct).toBeCloseTo(0.05, 1);
+    expect(geom?.rightPct).toBeCloseTo(0.05, 1);
+    expect(geom?.bottomPct).toBeCloseTo(0.22, 1);
+    expect(geom?.centerDelta ?? 99).toBeLessThan(2);
 
     // 全屏：请求全屏 → stage data-fullscreen=true，overlay 仍挂载。
     await page.getByTestId(S.fullscreenButton).click();
@@ -361,6 +366,8 @@ test.describe('PR-B 花字面板（TC-AUD-010/011/012/014）', () => {
   test('TC-AUD-010/012 @p0：15 样式冻结序列；空文本点样式自动填默认文案；aria-pressed 唯一', async ({
     page,
   }) => {
+    // M1.5-A1：样式作用于当前选中字幕块；先添加空块。
+    await page.getByTestId(S.captionAddButton).click();
     const buttons = page.getByTestId(S.fxButton);
     await expect(buttons).toHaveCount(15);
     const ids = await buttons.evaluateAll((nodes) =>
@@ -368,23 +375,24 @@ test.describe('PR-B 花字面板（TC-AUD-010/011/012/014）', () => {
     );
     expect(ids).toEqual([...FX_IDS]);
 
-    // 空文本点第一个样式 → 默认文案 + overlay 出现。
+    // 空文本点第 4 个样式 → 默认文案 + overlay 块出现（fx3 字面量类）。
     await fxButton(page, FX_IDS[3] as never).click();
     await expect(page.getByTestId(S.captionInput)).toHaveValue(
       COPY.defaultCaption,
     );
     const overlay = page.getByTestId(S.captionOverlay);
     await expect(overlay).toHaveCount(1);
-    await expect(overlay).toHaveAttribute('data-style-id', FX_IDS[3] as string);
+    const overlayBlock = overlay.locator('[data-block-id]');
+    await expect(overlayBlock).toHaveClass(/fx3/);
     await expect(fxButton(page, FX_IDS[3] as never)).toHaveAttribute(
       'aria-pressed',
       'true',
     );
 
-    // 逐个切换：overlay 与 aria-pressed 跟随（含 fx10–14 后置五项）。
-    for (const id of FX_IDS) {
+    // 逐个切换：fxN 字面量类与 aria-pressed 跟随（含 fx10–14 后置五项）。
+    for (const [index, id] of FX_IDS.entries()) {
       await fxButton(page, id).click();
-      await expect(overlay).toHaveAttribute('data-style-id', id);
+      await expect(overlayBlock).toHaveClass(new RegExp(`fx${index}\\b`));
       await expect(fxButton(page, id)).toHaveAttribute('aria-pressed', 'true');
     }
   });
@@ -392,6 +400,7 @@ test.describe('PR-B 花字面板（TC-AUD-010/011/012/014）', () => {
   test('TC-AUD-011 @p0：输入实时呈现；清空后 overlay 从 DOM 移除（非透明）', async ({
     page,
   }) => {
+    await page.getByTestId(S.captionAddButton).click();
     await page.getByTestId(S.captionInput).fill('夏季大促');
     const overlay = page.getByTestId(S.captionOverlay);
     await expect(overlay).toHaveCount(1);
@@ -418,7 +427,8 @@ test.describe('PR-B 音讯面板（TC-AUD-001~007/009）', () => {
         nodes.map((n) => (n as HTMLElement).dataset.musicId),
       );
     expect(ids).toEqual([...MUSIC_IDS]);
-    await expect(page.getByTestId(S.audioDisclaimer)).toHaveText(
+    // M1.5-A1 说明文案在旧冻结句基础上追加「添加块」指引（语义子串断言）。
+    await expect(page.getByTestId(S.audioDisclaimer)).toContainText(
       COPY.audioDisclaimer,
     );
     await expect(page.locator('#duck')).toHaveCount(0);
@@ -506,33 +516,44 @@ test.describe('PR-B 音讯面板（TC-AUD-001~007/009）', () => {
     );
   });
 
-  test('TC-AUD-007 @p0：默认 35；音量 80 文案/增益；点第5行写入 music-brand-prelude；配乐不随视频响', async ({
+  test('TC-AUD-007/TC-M15-017 @p0：未选块滑杆 disabled+35；点行在播放头加块；音量写块与摘要', async ({
     page,
   }) => {
+    // M1.5-A1：添加块要求工程非空（旧选曲单例已删除）。
+    await importDataIds(page, ['F-A']);
+    // 未选配乐块：滑杆 disabled，显示默认 35 与提示。
+    await expect(page.getByTestId(S.volumeSlider)).toBeDisabled();
     await expect(page.getByTestId(S.volumeValue)).toHaveText('音量 35%');
-    await page.getByTestId(S.volumeSlider).fill('80');
-    await expect(page.getByTestId(S.volumeValue)).toHaveText('音量 80%');
+    await expect(page.getByTestId(S.musicSelectHint)).toBeVisible();
 
-    // 点行主体（非试听按钮）选中第 5 首。
+    // 点行主体（非试听按钮）=播放头添加第 5 首块并选中。
     await musicRow(page, 'music-brand-prelude').click();
     await expect(musicRow(page, 'music-brand-prelude')).toHaveAttribute(
       'data-selected',
       'true',
     );
-    await expect(page.getByTestId(S.trackSummary).first()).toContainText(
-      '品牌序章',
+    const block = page.locator(
+      '[data-testid="studio-block"][data-music-id="music-brand-prelude"]',
     );
-    await expect(page.getByTestId(S.trackSummary).first()).toContainText('80%');
+    await expect(block).toHaveCount(1);
+    await expect(block).toContainText('品牌序章');
+    await expect(block).toContainText('35%');
 
-    // 增益公式 /100×0.12=0.096（启动一次试听让 gain 节点存在后再拖音量）。
-    await musicRow(page, 'music-brand-prelude')
+    // 滑杆启用；拖到 80 写入选中块。
+    await expect(page.getByTestId(S.volumeSlider)).toBeEnabled();
+    await page.getByTestId(S.volumeSlider).fill('80');
+    await expect(page.getByTestId(S.volumeValue)).toHaveText('音量 80%');
+    await expect(block).toContainText('80%');
+
+    // 再选他曲 = 换曲（不新增块）。
+    await musicRow(page, MUSIC_IDS[0] as never).click();
+    await expect(page.getByTestId('studio-block')).toHaveCount(1);
+
+    // 启动一次试听后调音量，预览增益随之变化（不崩；增益断言走 audio-spy 单测）。
+    await musicRow(page, MUSIC_IDS[0] as never)
       .getByTestId(S.musicPreviewButton)
       .click();
     await page.getByTestId(S.volumeSlider).fill('60');
-    // QA2-RECONCILE: 断言 gain-value 日志含 0.072（coalesce 拖动会话只提交最终值时可能仅一条）。
-
-    // 视频播放时配乐不响起：无新增 osc（试听已停后）。
-    // （主路径在 PR-B PLY-001 已覆盖视频有声；此处只断言音乐轨状态不随播放变化。）
   });
 
   test('TC-AUD-006 @p0：试听中切 Tab 立即停止并复位', async ({ page }) => {

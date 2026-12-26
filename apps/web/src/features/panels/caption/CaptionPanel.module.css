@@ -90,3 +90,34 @@
   border-color: var(--ed-blue);
   box-shadow: 0 0 0 1px var(--ed-blue) inset;
 }
+
+/* M1.5-A1：顶部添加块按钮 + 未选块提示/禁用态 */
+.addButton {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--ed-line-strong, #3b4047);
+  border-radius: 6px;
+  background: var(--ed-bg-raised, #202326);
+  color: var(--ed-text-strong, #e6eaf2);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.addButton:hover {
+  border-color: var(--ed-blue, #5573ff);
+  background: var(--ed-bg-hover, #252c3b);
+}
+
+.selectHint {
+  margin: 4px 0 8px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ed-faint, #737a84);
+}
+
+.grid button:disabled,
+.input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
