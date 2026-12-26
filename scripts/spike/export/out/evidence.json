@@ -1,0 +1,819 @@
+{
+  "startedAt": "2026-12-26T00:43:33.041Z",
+  "node": "v22.22.0",
+  "headful": false,
+  "capabilities": {
+    "chromium-bundled": {
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+      "engine": "chromium",
+      "hardwareConcurrency": 10,
+      "deviceMemory": 32,
+      "crossOriginIsolated": false,
+      "hasSharedArrayBuffer": false,
+      "hasMediaRecorder": true,
+      "hasCanvasCaptureStream": true,
+      "hasWebCodecs": true,
+      "hasOfflineAudioContext": true,
+      "mediaRecorderMime": {
+        "video/webm;codecs=vp9,opus": true,
+        "video/webm;codecs=vp8,opus": true,
+        "video/webm;codecs=h264,opus": true,
+        "video/webm": true,
+        "video/mp4;codecs=avc1.640028,mp4a.40.2": true,
+        "video/mp4;codecs=avc1.42E01E,mp4a.40.2": true,
+        "video/mp4": true
+      },
+      "videoEncoderConfig": {
+        "avc1.640028 High@4.0": true,
+        "avc1.64001f High@3.1": true,
+        "avc1.4d401f Main@3.1": true,
+        "avc1.42e01f ConstrainedBaseline@3.1": true
+      },
+      "audioEncoderConfig": {
+        "mp4a.40.2": true,
+        "opus": true
+      },
+      "browserLabel": "chromium-bundled",
+      "pageErrors": []
+    },
+    "chrome-system": {
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "engine": "chromium",
+      "hardwareConcurrency": 10,
+      "deviceMemory": 32,
+      "crossOriginIsolated": false,
+      "hasSharedArrayBuffer": false,
+      "hasMediaRecorder": true,
+      "hasCanvasCaptureStream": true,
+      "hasWebCodecs": true,
+      "hasOfflineAudioContext": true,
+      "mediaRecorderMime": {
+        "video/webm;codecs=vp9,opus": true,
+        "video/webm;codecs=vp8,opus": true,
+        "video/webm;codecs=h264,opus": true,
+        "video/webm": true,
+        "video/mp4;codecs=avc1.640028,mp4a.40.2": true,
+        "video/mp4;codecs=avc1.42E01E,mp4a.40.2": true,
+        "video/mp4": true
+      },
+      "videoEncoderConfig": {
+        "avc1.640028 High@4.0": true,
+        "avc1.64001f High@3.1": true,
+        "avc1.4d401f Main@3.1": true,
+        "avc1.42e01f ConstrainedBaseline@3.1": true
+      },
+      "audioEncoderConfig": {
+        "mp4a.40.2": true,
+        "opus": true
+      },
+      "browserLabel": "chrome-system",
+      "pageErrors": []
+    },
+    "webkit": {
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Safari/605.1.15",
+      "engine": "safari",
+      "hardwareConcurrency": 8,
+      "deviceMemory": null,
+      "crossOriginIsolated": false,
+      "hasSharedArrayBuffer": false,
+      "hasMediaRecorder": true,
+      "hasCanvasCaptureStream": true,
+      "hasWebCodecs": true,
+      "hasOfflineAudioContext": true,
+      "mediaRecorderMime": {
+        "video/webm;codecs=vp9,opus": true,
+        "video/webm;codecs=vp8,opus": true,
+        "video/webm;codecs=h264,opus": false,
+        "video/webm": true,
+        "video/mp4;codecs=avc1.640028,mp4a.40.2": true,
+        "video/mp4;codecs=avc1.42E01E,mp4a.40.2": true,
+        "video/mp4": true
+      },
+      "videoEncoderConfig": {
+        "avc1.640028 High@4.0": true,
+        "avc1.64001f High@3.1": true,
+        "avc1.4d401f Main@3.1": true,
+        "avc1.42e01f ConstrainedBaseline@3.1": true
+      },
+      "audioEncoderConfig": {
+        "mp4a.40.2": true,
+        "opus": true
+      },
+      "browserLabel": "webkit",
+      "pageErrors": []
+    },
+    "firefox": {
+      "fatal": "browserType.launch: Executable doesn't exist at /Users/RexHua/Library/Caches/ms-playwright/firefox-1589/firefox/Nightly.app/Contents/MacOS/firefox\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     npx playwright install                                 ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝"
+    },
+    "chromium-coep": {
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+      "engine": "chromium",
+      "hardwareConcurrency": 10,
+      "deviceMemory": 32,
+      "crossOriginIsolated": true,
+      "hasSharedArrayBuffer": true,
+      "hasMediaRecorder": true,
+      "hasCanvasCaptureStream": true,
+      "hasWebCodecs": true,
+      "hasOfflineAudioContext": true,
+      "mediaRecorderMime": {
+        "video/webm;codecs=vp9,opus": true,
+        "video/webm;codecs=vp8,opus": true,
+        "video/webm;codecs=h264,opus": true,
+        "video/webm": true,
+        "video/mp4;codecs=avc1.640028,mp4a.40.2": true,
+        "video/mp4;codecs=avc1.42E01E,mp4a.40.2": true,
+        "video/mp4": true
+      },
+      "videoEncoderConfig": {
+        "avc1.640028 High@4.0": true,
+        "avc1.64001f High@3.1": true,
+        "avc1.4d401f Main@3.1": true,
+        "avc1.42e01f ConstrainedBaseline@3.1": true
+      },
+      "audioEncoderConfig": {
+        "mp4a.40.2": true,
+        "opus": true
+      },
+      "browserLabel": "chromium-coep(COOP+COEP)"
+    }
+  },
+  "routes": {
+    "rec-vp9": {
+      "done": true,
+      "route": "rec-vp9",
+      "metrics": {
+        "route": "rec-vp9",
+        "requestedMime": "video/webm;codecs=vp9,opus",
+        "actualMime": "video/webm;codecs=vp9,opus",
+        "mimeSupported": true,
+        "filename": "route-a-rec-vp9.webm",
+        "bytes": 602431,
+        "wallMs": 3009,
+        "realtimeRatio": 0.997,
+        "framesDrawn": 181,
+        "hasAudioTrack": true,
+        "uploadInfo": {
+          "ok": true,
+          "name": "route-a-rec-vp9.webm",
+          "bytes": 602431
+        }
+      },
+      "error": null,
+      "startedAt": "2026-12-26T00:43:39.504Z",
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "rec-vp8": {
+      "done": true,
+      "route": "rec-vp8",
+      "metrics": {
+        "route": "rec-vp8",
+        "requestedMime": "video/webm;codecs=vp8,opus",
+        "actualMime": "video/webm;codecs=vp8,opus",
+        "mimeSupported": true,
+        "filename": "route-a-rec-vp8.webm",
+        "bytes": 635545,
+        "wallMs": 3012,
+        "realtimeRatio": 0.996,
+        "framesDrawn": 181,
+        "hasAudioTrack": true,
+        "uploadInfo": {
+          "ok": true,
+          "name": "route-a-rec-vp8.webm",
+          "bytes": 635545
+        }
+      },
+      "error": null,
+      "startedAt": "2026-12-26T00:43:43.289Z",
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "rec-mp4": {
+      "done": true,
+      "route": "rec-mp4",
+      "metrics": {
+        "route": "rec-mp4",
+        "requestedMime": "video/mp4;codecs=avc1.640028,mp4a.40.2",
+        "actualMime": "video/mp4;codecs=avc1.640020,mp4a.40.2",
+        "mimeSupported": true,
+        "filename": "route-a-rec-mp4.mp4",
+        "bytes": 503033,
+        "wallMs": 2997,
+        "realtimeRatio": 1.001,
+        "framesDrawn": 180,
+        "hasAudioTrack": true,
+        "uploadInfo": {
+          "ok": true,
+          "name": "route-a-rec-mp4.mp4",
+          "bytes": 503033
+        }
+      },
+      "error": null,
+      "startedAt": "2026-12-26T00:43:47.135Z",
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "webcodecs": {
+      "done": true,
+      "route": "webcodecs",
+      "metrics": {
+        "route": "webcodecs",
+        "videoConfig": "avc1.640028",
+        "configCandidates": [
+          {
+            "label": "avc1.640028 High@4.0",
+            "supported": true
+          },
+          {
+            "label": "avc1.64001f High@3.1",
+            "supported": true
+          },
+          {
+            "label": "avc1.4d401f Main@3.1",
+            "supported": true
+          },
+          {
+            "label": "avc1.42e01f ConstrainedBaseline@3.1",
+            "supported": true
+          }
+        ],
+        "audioConfig": "mp4a.40.2",
+        "frames": 90,
+        "audioFrames": 144000,
+        "filename": "route-c-webcodecs-mp4.mp4",
+        "bytes": 158497,
+        "wallMs": 432,
+        "speedRatioVsRealtime": 6.949,
+        "uploadInfo": {
+          "ok": true,
+          "name": "route-c-webcodecs-mp4.mp4",
+          "bytes": 158497
+        }
+      },
+      "error": null,
+      "startedAt": "2026-12-26T00:43:50.892Z",
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "webcodecs-silent": {
+      "done": true,
+      "route": "webcodecs",
+      "metrics": {
+        "route": "webcodecs",
+        "videoConfig": "avc1.640028",
+        "configCandidates": [
+          {
+            "label": "avc1.640028 High@4.0",
+            "supported": true
+          },
+          {
+            "label": "avc1.64001f High@3.1",
+            "supported": true
+          },
+          {
+            "label": "avc1.4d401f Main@3.1",
+            "supported": true
+          },
+          {
+            "label": "avc1.42e01f ConstrainedBaseline@3.1",
+            "supported": true
+          }
+        ],
+        "audioConfig": "mp4a.40.2",
+        "frames": 90,
+        "audioFrames": 144000,
+        "filename": "route-c-webcodecs-mp4-silent.mp4",
+        "bytes": 153879,
+        "wallMs": 190,
+        "speedRatioVsRealtime": 15.765,
+        "uploadInfo": {
+          "ok": true,
+          "name": "route-c-webcodecs-mp4-silent.mp4",
+          "bytes": 153879
+        }
+      },
+      "error": null,
+      "startedAt": "2026-12-26T00:43:51.878Z",
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "webcodecs-mute": {
+      "done": true,
+      "route": "webcodecs",
+      "metrics": {
+        "route": "webcodecs",
+        "videoConfig": "avc1.640028",
+        "configCandidates": [
+          {
+            "label": "avc1.640028 High@4.0",
+            "supported": true
+          },
+          {
+            "label": "avc1.64001f High@3.1",
+            "supported": true
+          },
+          {
+            "label": "avc1.4d401f Main@3.1",
+            "supported": true
+          },
+          {
+            "label": "avc1.42e01f ConstrainedBaseline@3.1",
+            "supported": true
+          }
+        ],
+        "audioConfig": "mp4a.40.2",
+        "frames": 90,
+        "audioFrames": 144000,
+        "filename": "route-c-webcodecs-mp4-mute.mp4",
+        "bytes": 154157,
+        "wallMs": 394,
+        "speedRatioVsRealtime": 7.614,
+        "uploadInfo": {
+          "ok": true,
+          "name": "route-c-webcodecs-mp4-mute.mp4",
+          "bytes": 154157
+        }
+      },
+      "error": null,
+      "startedAt": "2026-12-26T00:43:52.607Z",
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    "ffmpeg": {
+      "done": true,
+      "route": "ffmpeg",
+      "metrics": {
+        "route": "ffmpeg",
+        "core": "@ffmpeg/core@0.12.10 (GPL-2.0-or-later, includes x264)",
+        "crossOriginIsolated": false,
+        "hasSharedArrayBuffer": false,
+        "loadMs": 100,
+        "transcodeMs": 6272,
+        "speedRatioVsRealtime": 0.478,
+        "returnCode": 0,
+        "filename": "route-b-ffmpeg.mp4",
+        "bytes": 110745,
+        "encoderEvidence": [
+          "[libx264 @ 0xdf08d0] mb I  I16..4: 94.0%  3.3%  2.7%",
+          "[libx264 @ 0xdf08d0] mb P  I16..4:  0.8%  0.9%  0.0%  P16..4:  1.5%  0.4%  0.0%  0.0%  0.0%    skip:96.4%",
+          "[libx264 @ 0xdf08d0] mb B  I16..4:  0.0%  0.0%  0.0%  B16..8:  0.1%  0.0%  0.0%  direct: 0.0%  skip:99.9%  L0:47.5% L1:52.5% BI: 0.0%",
+          "[libx264 @ 0xdf08d0] 8x8 transform intra:24.3% inter:51.7%",
+          "[libx264 @ 0xdf08d0] coded y,uvDC,uvAC intra: 6.6% 28.9% 9.5% inter: 0.0% 0.4% 0.0%",
+          "[libx264 @ 0xdf08d0] i16 v,h,dc,p: 86%  8%  2%  4%",
+          "[libx264 @ 0xdf08d0] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 68%  7% 21%  1%  0%  1%  0%  1%  1%",
+          "[libx264 @ 0xdf08d0] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 35% 32% 23%  2%  3%  2%  0%  2%  1%",
+          "[libx264 @ 0xdf08d0] i8c dc,h,v,p: 49%  9% 31% 10%",
+          "[libx264 @ 0xdf08d0] Weighted P-Frames: Y:0.0% UV:0.0%",
+          "[libx264 @ 0xdf08d0] kb/s:155.99",
+          "[aac @ 0xdf67d0] Qavg: 39157.758"
+        ],
+        "uploadInfo": {
+          "ok": true,
+          "name": "route-b-ffmpeg.mp4",
+          "bytes": 110745
+        }
+      },
+      "error": null,
+      "startedAt": "2026-12-26T00:43:53.523Z",
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  },
+  "playback": {
+    "route-a-rec-mp4.mp4": {
+      "chromium": {
+        "file": "/out/route-a-rec-mp4.mp4",
+        "done": true,
+        "ok": true,
+        "mediaErrorCode": null,
+        "mediaErrorMessage": null,
+        "duration": 3.010233,
+        "videoWidth": 720,
+        "videoHeight": 1280,
+        "seekOk": true,
+        "currentTime": 0,
+        "playedTo": 0.325296,
+        "browser": "chromium",
+        "pageErrors": []
+      },
+      "webkit": {
+        "file": "/out/route-a-rec-mp4.mp4",
+        "done": true,
+        "ok": false,
+        "mediaErrorCode": 4,
+        "mediaErrorMessage": "",
+        "browser": "webkit",
+        "pageErrors": []
+      }
+    },
+    "route-a-rec-vp8.webm": {
+      "chromium": {
+        "file": "/out/route-a-rec-vp8.webm",
+        "done": true,
+        "ok": true,
+        "mediaErrorCode": null,
+        "mediaErrorMessage": null,
+        "duration": null,
+        "videoWidth": 720,
+        "videoHeight": 1280,
+        "seekOk": true,
+        "currentTime": 1.5,
+        "playedTo": 1.822106,
+        "browser": "chromium",
+        "pageErrors": []
+      },
+      "webkit": {
+        "file": "/out/route-a-rec-vp8.webm",
+        "done": true,
+        "ok": true,
+        "mediaErrorCode": null,
+        "mediaErrorMessage": null,
+        "duration": null,
+        "videoWidth": 720,
+        "videoHeight": 1280,
+        "seekOk": true,
+        "currentTime": 1.5,
+        "playedTo": 1.7440728333313018,
+        "browser": "webkit",
+        "pageErrors": []
+      }
+    },
+    "route-a-rec-vp9.webm": {
+      "chromium": {
+        "file": "/out/route-a-rec-vp9.webm",
+        "done": true,
+        "ok": true,
+        "mediaErrorCode": null,
+        "mediaErrorMessage": null,
+        "duration": null,
+        "videoWidth": 720,
+        "videoHeight": 1280,
+        "seekOk": true,
+        "currentTime": 1.5,
+        "playedTo": 1.841996,
+        "browser": "chromium",
+        "pageErrors": []
+      },
+      "webkit": {
+        "file": "/out/route-a-rec-vp9.webm",
+        "done": true,
+        "ok": true,
+        "mediaErrorCode": null,
+        "mediaErrorMessage": null,
+        "duration": null,
+        "videoWidth": 720,
+        "videoHeight": 1280,
+        "seekOk": true,
+        "currentTime": 1.5,
+        "playedTo": 1.7443227500189096,
+        "browser": "webkit",
+        "pageErrors": []
+      }
+    },
+    "route-b-ffmpeg.mp4": {
+      "chromium": {
+        "file": "/out/route-b-ffmpeg.mp4",
+        "done": true,
+        "ok": true,
+        "mediaErrorCode": null,
+        "mediaErrorMessage": null,
+        "duration": 3,
+        "videoWidth": 720,
+        "videoHeight": 1280,
+        "seekOk": true,
+        "currentTime": 0,
+        "playedTo": 0.32455,
+        "browser": "chromium",
+        "pageErrors": []
+      },
+      "webkit": {
+        "file": "/out/route-b-ffmpeg.mp4",
+        "done": true,
+        "ok": false,
+        "mediaErrorCode": 4,
+        "mediaErrorMessage": "",
+        "browser": "webkit",
+        "pageErrors": []
+      }
+    },
+    "route-c-webcodecs-mp4-mute.mp4": {
+      "chromium": {
+        "file": "/out/route-c-webcodecs-mp4-mute.mp4",
+        "done": true,
+        "ok": true,
+        "mediaErrorCode": null,
+        "mediaErrorMessage": null,
+        "duration": 3.072,
+        "videoWidth": 720,
+        "videoHeight": 1280,
+        "seekOk": true,
+        "currentTime": 0,
+        "playedTo": 0.327123,
+        "browser": "chromium",
+        "pageErrors": []
+      },
+      "webkit": {
+        "file": "/out/route-c-webcodecs-mp4-mute.mp4",
+        "done": true,
+        "ok": false,
+        "mediaErrorCode": 4,
+        "mediaErrorMessage": "",
+        "browser": "webkit",
+        "pageErrors": []
+      }
+    },
+    "route-c-webcodecs-mp4-silent.mp4": {
+      "chromium": {
+        "file": "/out/route-c-webcodecs-mp4-silent.mp4",
+        "done": true,
+        "ok": true,
+        "mediaErrorCode": null,
+        "mediaErrorMessage": null,
+        "duration": 3.072,
+        "videoWidth": 720,
+        "videoHeight": 1280,
+        "seekOk": true,
+        "currentTime": 0,
+        "playedTo": 0.329214,
+        "browser": "chromium",
+        "pageErrors": []
+      },
+      "webkit": {
+        "file": "/out/route-c-webcodecs-mp4-silent.mp4",
+        "done": true,
+        "ok": false,
+        "mediaErrorCode": 4,
+        "mediaErrorMessage": "",
+        "browser": "webkit",
+        "pageErrors": []
+      }
+    },
+    "route-c-webcodecs-mp4.mp4": {
+      "chromium": {
+        "file": "/out/route-c-webcodecs-mp4.mp4",
+        "done": true,
+        "ok": true,
+        "mediaErrorCode": null,
+        "mediaErrorMessage": null,
+        "duration": 3.072,
+        "videoWidth": 720,
+        "videoHeight": 1280,
+        "seekOk": true,
+        "currentTime": 0,
+        "playedTo": 0.3281,
+        "browser": "chromium",
+        "pageErrors": []
+      },
+      "webkit": {
+        "file": "/out/route-c-webcodecs-mp4.mp4",
+        "done": true,
+        "ok": false,
+        "mediaErrorCode": 4,
+        "mediaErrorMessage": "",
+        "browser": "webkit",
+        "pageErrors": []
+      }
+    },
+    "control-fixture-h264-aac.mp4": {
+      "chromium": {
+        "file": "/public/assets/demo-a-8s-aac.mp4",
+        "done": true,
+        "ok": true,
+        "mediaErrorCode": null,
+        "mediaErrorMessage": null,
+        "duration": 8,
+        "videoWidth": 1280,
+        "videoHeight": 720,
+        "seekOk": true,
+        "currentTime": 0,
+        "playedTo": 0.325423,
+        "browser": "chromium",
+        "pageErrors": []
+      },
+      "webkit": {
+        "file": "/public/assets/demo-a-8s-aac.mp4",
+        "done": true,
+        "ok": false,
+        "mediaErrorCode": 4,
+        "mediaErrorMessage": "",
+        "browser": "webkit",
+        "pageErrors": []
+      }
+    }
+  },
+  "ffprobe": {
+    "route-a-rec-mp4.mp4": {
+      "file": "route-a-rec-mp4.mp4",
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "profile": "High",
+          "codec_type": "video",
+          "width": 720,
+          "height": 1280,
+          "pix_fmt": "yuvj420p",
+          "r_frame_rate": "60/1"
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "profile": "LC",
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 2,
+          "r_frame_rate": "0/0"
+        }
+      ],
+      "format": {
+        "duration": "3.010233",
+        "size": "503033",
+        "bit_rate": "1336861"
+      }
+    },
+    "route-a-rec-vp8.webm": {
+      "file": "route-a-rec-vp8.webm",
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "vp8",
+          "profile": "0",
+          "codec_type": "video",
+          "width": 720,
+          "height": 1280,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "30/1"
+        },
+        {
+          "index": 1,
+          "codec_name": "opus",
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 2,
+          "r_frame_rate": "0/0"
+        }
+      ],
+      "format": {
+        "size": "635545"
+      }
+    },
+    "route-a-rec-vp9.webm": {
+      "file": "route-a-rec-vp9.webm",
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "vp9",
+          "profile": "Profile 0",
+          "codec_type": "video",
+          "width": 720,
+          "height": 1280,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "60/1"
+        },
+        {
+          "index": 1,
+          "codec_name": "opus",
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 2,
+          "r_frame_rate": "0/0"
+        }
+      ],
+      "format": {
+        "size": "602431"
+      }
+    },
+    "route-b-ffmpeg.mp4": {
+      "file": "route-b-ffmpeg.mp4",
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "profile": "High",
+          "codec_type": "video",
+          "width": 720,
+          "height": 1280,
+          "pix_fmt": "yuv420p",
+          "r_frame_rate": "100/1"
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "profile": "LC",
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 1,
+          "r_frame_rate": "0/0"
+        }
+      ],
+      "format": {
+        "duration": "3.000000",
+        "size": "110745",
+        "bit_rate": "295320"
+      }
+    },
+    "route-c-webcodecs-mp4-mute.mp4": {
+      "file": "route-c-webcodecs-mp4-mute.mp4",
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "profile": "High",
+          "codec_type": "video",
+          "width": 720,
+          "height": 1280,
+          "pix_fmt": "yuvj420p",
+          "r_frame_rate": "30/1"
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "profile": "LC",
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 2,
+          "r_frame_rate": "0/0"
+        }
+      ],
+      "format": {
+        "duration": "3.072000",
+        "size": "154157",
+        "bit_rate": "401450"
+      }
+    },
+    "route-c-webcodecs-mp4-silent.mp4": {
+      "file": "route-c-webcodecs-mp4-silent.mp4",
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "profile": "High",
+          "codec_type": "video",
+          "width": 720,
+          "height": 1280,
+          "pix_fmt": "yuvj420p",
+          "r_frame_rate": "30/1"
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "profile": "LC",
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 2,
+          "r_frame_rate": "0/0"
+        }
+      ],
+      "format": {
+        "duration": "3.072000",
+        "size": "153879",
+        "bit_rate": "400726"
+      }
+    },
+    "route-c-webcodecs-mp4.mp4": {
+      "file": "route-c-webcodecs-mp4.mp4",
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "profile": "High",
+          "codec_type": "video",
+          "width": 720,
+          "height": 1280,
+          "pix_fmt": "yuvj420p",
+          "r_frame_rate": "30/1"
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "profile": "LC",
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 2,
+          "r_frame_rate": "0/0"
+        }
+      ],
+      "format": {
+        "duration": "3.072000",
+        "size": "158497",
+        "bit_rate": "412752"
+      }
+    }
+  },
+  "finishedAt": "2026-12-26T00:44:17.292Z"
+}

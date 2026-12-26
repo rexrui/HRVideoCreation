@@ -1,0 +1,31 @@
+{
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Safari/605.1.15",
+  "engine": "safari",
+  "hardwareConcurrency": 8,
+  "deviceMemory": null,
+  "crossOriginIsolated": false,
+  "hasSharedArrayBuffer": false,
+  "hasMediaRecorder": true,
+  "hasCanvasCaptureStream": true,
+  "hasWebCodecs": true,
+  "hasOfflineAudioContext": true,
+  "mediaRecorderMime": {
+    "video/webm;codecs=vp9,opus": true,
+    "video/webm;codecs=vp8,opus": true,
+    "video/webm;codecs=h264,opus": false,
+    "video/webm": true,
+    "video/mp4;codecs=avc1.640028,mp4a.40.2": true,
+    "video/mp4;codecs=avc1.42E01E,mp4a.40.2": true,
+    "video/mp4": true
+  },
+  "videoEncoderConfig": {
+    "avc1.640028 High@4.0": true,
+    "avc1.64001f High@3.1": true,
+    "avc1.4d401f Main@3.1": true,
+    "avc1.42e01f ConstrainedBaseline@3.1": true
+  },
+  "audioEncoderConfig": {
+    "mp4a.40.2": true,
+    "opus": true
+  }
+}
