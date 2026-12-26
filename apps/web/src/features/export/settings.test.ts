@@ -207,6 +207,15 @@ describe('buildExportFileName / sanitizeExportName（PRD §B1.6）', () => {
     expect(buildExportFileName('', '480', 'mp4')).toBe('我的视频_480p.mp4');
   });
 
+  it('S2：第 60 个码点为 emoji 时按码点截断，不产生孤立代理项', () => {
+    const name = `${'字'.repeat(59)}🎉${'尾'.repeat(10)}`;
+    const cleaned = sanitizeExportName(name);
+    expect(Array.from(cleaned)).toHaveLength(60);
+    expect(cleaned).toBe(`${'字'.repeat(59)}🎉`);
+    // 无孤立高/低代理项
+    expect(cleaned).toBe(cleaned.normalize('NFC'));
+  });
+
   it('作品名清洗后 ≤60 字符（后缀不计入）', () => {
     const long = '字'.repeat(80);
     const cleaned = sanitizeExportName(long);

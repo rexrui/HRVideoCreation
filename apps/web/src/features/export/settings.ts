@@ -232,7 +232,11 @@ export function sanitizeExportName(name: string): string {
       .replace(FORBIDDEN_FILENAME_CHARS, '')
       .replace(WHITESPACE_RUN, ' '),
   ).trim();
-  const truncated = cleaned.slice(0, MAX_EXPORT_NAME_CHARS).trim();
+  // 按码点截断（不用字符串 slice：第 60 字符为 emoji 代理对时会切出孤立高代理，G1 S2）。
+  const truncated = Array.from(cleaned)
+    .slice(0, MAX_EXPORT_NAME_CHARS)
+    .join('')
+    .trim();
   return truncated.length > 0 ? truncated : FALLBACK_EXPORT_NAME;
 }
 

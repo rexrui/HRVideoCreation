@@ -339,17 +339,17 @@ async function probeOnce(
       probeAac(inputDrivers.audioEncoder, signal),
     ]);
     if (aac && (config720 || config1080)) {
-      // 1080 过而 720 不过（不应发生）按"轻档必然可编"归一为双档可用。
-      const has720 = config720 !== null || config1080 !== null;
-      const has1080 = config1080 !== null;
+      // 档位如实记录：仅 1080 探测通过（现实硬件极罕见）时只暴露 1080，
+      // 不把 1080 配置塞进 configs['720'] 误导消费方（G1 S10）；
+      // C1 按 levels 枚举取参，480 档随实际通过的最低档裁决。
       const levels: ExportProbeLevel[] = [];
-      if (has720) levels.push('720');
-      if (has1080) levels.push('1080');
+      if (config720) levels.push('720');
+      if (config1080) levels.push('1080');
       return {
         route: 'webcodecs-mp4',
         levels,
         configs: {
-          '720': config720 ?? config1080,
+          '720': config720,
           '1080': config1080,
         },
         aac,
@@ -375,7 +375,7 @@ async function probeOnce(
  * @param signal  AbortSignal（仅在逐档探测间隙检查；WebCodecs API 本身不接收 signal）
  * @param options 注入/override/fresh（见 {@link DetectExportCapabilitiesOptions}）
  */
-export async function detectExportCapabilities(
+export function detectExportCapabilities(
   signal?: AbortSignal,
   options?: DetectExportCapabilitiesOptions,
 ): Promise<ExportCapabilities> {
@@ -387,18 +387,14 @@ export async function detectExportCapabilities(
   if (options?.drivers) {
     return probeOnce(drivers, webmOnly, signal);
   }
-  if (options?.fresh) {
-    const entry: CacheEntry = {
-      promise: probeOnce(drivers, webmOnly, signal),
-    };
-    sessionCache.set(override, entry);
-    return entry.promise;
-  }
-  const cached = sessionCache.get(override);
+  // rejected/aborted 探测不入缓存（G1 S9）：失败后下一次调用重新探测，
+  // 避免 AbortError 经 Promise 缓存长期返灰；成功结果才复用（同 override 连调一次探测）。
+  const cached = options?.fresh ? undefined : sessionCache.get(override);
   if (cached) return cached.promise;
-  const entry: CacheEntry = {
-    promise: probeOnce(drivers, webmOnly, signal),
-  };
-  sessionCache.set(override, entry);
-  return entry.promise;
+  const promise = probeOnce(drivers, webmOnly, signal).catch((error) => {
+    sessionCache.delete(override);
+    throw error;
+  });
+  sessionCache.set(override, { promise });
+  return promise;
 }

@@ -183,6 +183,17 @@ describe('detectExportCapabilities — WebCodecs AVC+AAC 双过', () => {
     expect(result.configs['1080']).toBeNull();
   });
 
+  it('S10：仅 1080 探测通过（720 不过）时 levels 仅 ["1080"]，configs[720]=null', async () => {
+    // G1 S10：不得把 1080 归一配置塞进 configs['720']。
+    const drivers = fullDrivers((config) => config.width === 1080);
+    const result = await detectExportCapabilities(undefined, { drivers });
+    expect(result.route).toBe('webcodecs-mp4');
+    if (result.route !== 'webcodecs-mp4') throw new Error('窄化');
+    expect(result.levels).toEqual(['1080']);
+    expect(result.configs['720']).toBeNull();
+    expect(result.configs['1080']?.width).toBe(1080);
+  });
+
   it('isConfigSupported reject 视为候选不过，继续下一候选', async () => {
     const video = videoDriver((config) =>
       String(config.codec) === 'avc1.42e01f'
@@ -280,24 +291,114 @@ describe('detectExportCapabilities — AVC 过 AAC 不过：整体降级 MediaRe
 
 describe('detectExportCapabilities — 会话缓存', () => {
   it('默认走缓存（同 override 只探测一次）；fresh:true 重新探测', async () => {
-    const drivers = fullDrivers(() => true);
-    const video = drivers.videoEncoder!;
-    const spy = vi.spyOn(video, 'isConfigSupported');
-    await detectExportCapabilities();
-    await detectExportCapabilities();
-    // 默认 global 驱动在 happy-dom 下为 null（0 次）；改用 fresh+注入不可缓存，
-    // 故缓存语义直接在模块默认路径验证：清缓存后探测两次应复用同一 Promise。
-    expect(spy).not.toHaveBeenCalled();
+    // S3 修正（G1）：经 global 构造器注入可缓存 fake，默认路径连调两次只探测一次，
+    // 且返回同一 Promise（缓存命中）；happy-dom 下测试后还原 global。
+    clearExportCapabilitiesCache();
+    let calls = 0;
+    const g = globalThis as unknown as Record<string, unknown>;
+    const prevVideo = g.VideoEncoder;
+    const prevAudio = g.AudioEncoder;
+    const prevMR = g.MediaRecorder;
+    g.VideoEncoder = class {
+      static isConfigSupported = vi.fn(async () => {
+        calls += 1;
+        return {
+          supported: true,
+          config: {
+            codec: 'avc1.640028',
+            width: 720,
+            height: 1280,
+            bitrate: 4_000_000,
+            framerate: 30,
+          },
+        };
+      });
+    };
+    g.AudioEncoder = class {
+      static isConfigSupported = vi.fn(async () => ({
+        supported: true,
+        config: {
+          codec: 'mp4a.40.2',
+          sampleRate: 48000,
+          numberOfChannels: 2,
+          bitrate: 128_000,
+        },
+      }));
+    };
+    g.MediaRecorder = class {
+      static isTypeSupported = vi.fn(() => false);
+    };
+    try {
+      const p1 = detectExportCapabilities();
+      const p2 = detectExportCapabilities();
+      expect(p1).toBe(p2); // 同一 Promise（缓存复用）
+      const r1 = await p1;
+      await p2;
+      expect(calls).toBeGreaterThan(0);
+      const callsAfterWarm = calls;
+      await detectExportCapabilities();
+      expect(calls).toBe(callsAfterWarm); // 第二次命中缓存，不再探测
+      expect(r1.route).toBe('webcodecs-mp4');
+    } finally {
+      g.VideoEncoder = prevVideo;
+      g.AudioEncoder = prevAudio;
+      g.MediaRecorder = prevMR;
+      clearExportCapabilitiesCache();
+    }
 
-    const d1 = fullDrivers(() => true);
-    const r1 = await detectExportCapabilities(undefined, { drivers: d1 });
-    const r2 = await detectExportCapabilities(undefined, { drivers: d1 });
-    expect(r1).toEqual(r2);
-
-    const calls1 = d1.videoCalls.length;
     // 注入 drivers 不读写缓存——每次都探测（测试隔离）。
+    const d1 = fullDrivers(() => true);
+    const calls1 = d1.videoCalls.length;
+    await detectExportCapabilities(undefined, { drivers: d1 });
     await detectExportCapabilities(undefined, { drivers: d1 });
     expect(d1.videoCalls.length).toBeGreaterThan(calls1);
+  });
+
+  it('S9：abort 的探测不留缓存——失败逐出后下一次调用重新探测并成功', async () => {
+    clearExportCapabilitiesCache();
+    const g = globalThis as unknown as Record<string, unknown>;
+    const prevVideo = g.VideoEncoder;
+    const prevAudio = g.AudioEncoder;
+    const prevMR = g.MediaRecorder;
+    g.VideoEncoder = class {
+      static isConfigSupported = vi.fn(async () => ({
+        supported: true,
+        config: {
+          codec: 'avc1.640028',
+          width: 720,
+          height: 1280,
+          bitrate: 4_000_000,
+          framerate: 30,
+        },
+      }));
+    };
+    g.AudioEncoder = class {
+      static isConfigSupported = vi.fn(async () => ({
+        supported: true,
+        config: {
+          codec: 'mp4a.40.2',
+          sampleRate: 48000,
+          numberOfChannels: 2,
+          bitrate: 128_000,
+        },
+      }));
+    };
+    g.MediaRecorder = class {
+      static isTypeSupported = vi.fn(() => false);
+    };
+    try {
+      // 已 abort 的 signal 使探测在缓存 Promise 上 reject（逐出缓存）。
+      await expect(
+        detectExportCapabilities(AbortSignal.abort()),
+      ).rejects.toThrow();
+      const retry = await detectExportCapabilities();
+      expect(retry.route).toBe('webcodecs-mp4'); // 失败未留缓存，重新探测成功
+    } finally {
+      g.VideoEncoder = prevVideo;
+      g.AudioEncoder = prevAudio;
+      g.MediaRecorder = prevMR;
+      clearExportCapabilitiesCache();
+    }
   });
 
   it('override 分键缓存：auto 与 force-unsupported 互不污染', async () => {
