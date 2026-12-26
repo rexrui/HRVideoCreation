@@ -1,0 +1,198 @@
+import { describe, expect, it } from 'vitest';
+
+import { ExportError } from './exportError';
+import { PingPongSourcePool } from './videoSource';
+import type { ExportVideoElement, SeekClock } from './videoSource';
+
+type Handler = (event?: unknown) => void;
+
+class FakeVideo implements ExportVideoElement {
+  src = '';
+  private _currentTime = 0;
+  seeking = false;
+  readyState = 4;
+  videoWidth = 1280;
+  videoHeight = 720;
+  muted = false;
+  playsInline = false;
+  preload = '';
+  crossOrigin: string | null = null;
+  /** false = 永不触发 seeked（测超时/取消）。 */
+  autoSeek = true;
+  loadCount = 0;
+  private listeners = new Map<string, Set<Handler>>();
+
+  get currentTime(): number {
+    return this._currentTime;
+  }
+  set currentTime(value: number) {
+    this._currentTime = value;
+    if (this.autoSeek) {
+      this.seeking = true;
+      queueMicrotask(() => {
+        this.seeking = false;
+        this.dispatch('seeked');
+      });
+    }
+  }
+
+  addEventListener(type: string, listener: Handler): void {
+    let set = this.listeners.get(type);
+    if (!set) {
+      set = new Set();
+      this.listeners.set(type, set);
+    }
+    set.add(listener);
+  }
+
+  removeEventListener(type: string, listener: Handler): void {
+    this.listeners.get(type)?.delete(listener);
+  }
+
+  dispatch(type: string): void {
+    for (const handler of [...(this.listeners.get(type) ?? [])]) handler();
+  }
+
+  load(): void {
+    this.loadCount += 1;
+    queueMicrotask(() => this.dispatch('loadeddata'));
+  }
+
+  pause(): void {}
+  removeAttribute(name: string): void {
+    if (name === 'src') this.src = '';
+  }
+}
+
+/** rAF 同步执行（seeked 后两 rAF 立即落定）；定时器走真实时钟。 */
+const syncRafClock: SeekClock = {
+  raf: (cb) => {
+    cb(0);
+    return 0;
+  },
+  cancelRaf: () => undefined,
+  setTimeout: (cb, ms) => setTimeout(cb, ms),
+  clearTimeout: (handle) =>
+    clearTimeout(handle as ReturnType<typeof setTimeout>),
+};
+
+function makePool(options?: {
+  readonly seekTimeoutMs?: number;
+  readonly clock?: SeekClock;
+}): { pool: PingPongSourcePool; videos: FakeVideo[] } {
+  const videos: FakeVideo[] = [];
+  const pool = new PingPongSourcePool({
+    createVideoElement: () => {
+      const video = new FakeVideo();
+      videos.push(video);
+      return video;
+    },
+    clock: options?.clock ?? syncRafClock,
+    ...(options?.seekTimeoutMs === undefined
+      ? {}
+      : { seekTimeoutMs: options.seekTimeoutMs }),
+  });
+  return { pool, videos };
+}
+
+const LABEL = { globalMs: 1234, clipName: '测试片段A', clipId: 'clip_1' };
+
+describe('PingPongSourcePool 乒乓切换', () => {
+  it('prime 预绑非活动槽；activate 同 URL 翻转到该槽，活动槽不变时直接复用', async () => {
+    const { pool, videos } = makePool();
+    const [v0, v1] = videos;
+
+    expect(pool.activeVideo()).toBe(v0);
+    await pool.prime('blob:media-b');
+    expect(v1!.src).toBe('blob:media-b');
+    expect(pool.activeVideo()).toBe(v0); // prime 不翻转
+
+    const activated = await pool.activate('blob:media-b', undefined);
+    expect(activated).toBe(v1);
+    expect(pool.activeVideo()).toBe(v1);
+
+    // 活动槽已是目标：不再切换。
+    expect(await pool.activate('blob:media-b', undefined)).toBe(v1);
+    pool.dispose();
+  });
+
+  it('activate 未预绑 URL 时现场绑定并等待 loadeddata', async () => {
+    const { pool, videos } = makePool();
+    const active = await pool.activate('blob:direct', undefined);
+    expect(active).toBe(videos[1]); // 首次切换走非活动槽
+    expect(videos[1]!.src).toBe('blob:direct');
+    pool.dispose();
+  });
+
+  it('http 源设 crossOrigin=anonymous；blob 源不设', async () => {
+    const { pool, videos } = makePool();
+    await pool.prime('https://example.com/a.mp4');
+    expect(videos[1]!.crossOrigin).toBe('anonymous');
+    await pool.activate('https://example.com/a.mp4', undefined);
+    await pool.activate('blob:b', undefined);
+    // 切回槽 0（原 v0）绑定 blob
+    expect(videos[0]!.crossOrigin).toBeNull();
+    pool.dispose();
+  });
+
+  it('seek 成功路径在 seeked + 两 rAF 后 resolve，并更新 currentTime', async () => {
+    const { pool } = makePool();
+    await pool.activate('blob:a', undefined);
+    await expect(pool.seek(1.5, LABEL, undefined)).resolves.toBeUndefined();
+    expect(pool.activeVideo().currentTime).toBe(1.5);
+    pool.dispose();
+  });
+
+  it('seek 8s（测试缩为 30ms）超时 → ExportError seek-timeout，含 globalMs/clip name', async () => {
+    const { pool, videos } = makePool({ seekTimeoutMs: 30 });
+    videos[0]!.autoSeek = false;
+    await pool.activate('blob:a', undefined);
+    videos[1]!.autoSeek = false; // activate 翻转后活动槽为 v1
+    const error = await pool.seek(2, LABEL, undefined).then(
+      () => null,
+      (e: unknown) => e,
+    );
+    expect(error).toBeInstanceOf(ExportError);
+    expect((error as ExportError).kind).toBe('seek-timeout');
+    expect((error as ExportError).details.globalMs).toBe(1234);
+    expect((error as ExportError).details.clipName).toBe('测试片段A');
+    expect((error as Error).message).toContain('测试片段A');
+    expect((error as Error).message).toContain('1234');
+    pool.dispose();
+  });
+
+  it('abort 后 seek 立即拒绝为 cancelled', async () => {
+    const { pool, videos } = makePool();
+    await pool.activate('blob:a', undefined);
+    videos[1]!.autoSeek = false;
+    const controller = new AbortController();
+    const promise = pool.seek(2, LABEL, controller.signal);
+    controller.abort();
+    const error = await promise.then(
+      () => null,
+      (e: unknown) => e as ExportError,
+    );
+    expect(error?.kind).toBe('cancelled');
+    pool.dispose();
+  });
+
+  it('dispose 暂停并清空两个 video 的 src（幂等）', () => {
+    const { pool, videos } = makePool();
+    pool.dispose();
+    expect(videos[0]!.src).toBe('');
+    expect(videos[1]!.src).toBe('');
+    expect(() => pool.dispose()).not.toThrow();
+  });
+
+  it('activate 前 signal 已 abort → cancelled', async () => {
+    const { pool } = makePool();
+    const controller = new AbortController();
+    controller.abort();
+    await expect(
+      pool.activate('blob:a', controller.signal),
+    ).rejects.toMatchObject({
+      kind: 'cancelled',
+    });
+    pool.dispose();
+  });
+});

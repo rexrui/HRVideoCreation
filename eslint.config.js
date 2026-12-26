@@ -44,12 +44,15 @@ restrictedPathZones.push({
   message: '内部包不得反向依赖 apps/web（ADR-0001 §2.4）',
 });
 
-// ADR-0012 §5.4 / 甲SA G1 B-2：mp4-muxer 只允许出现在导出管线模块的
-// 动态 await import('mp4-muxer')（Vite 拆 vendor-export 异步 chunk）。
-// 下列选择器只拦**静态** import/export-from 与 CJS require；ImportExpression
-// （动态 import()）不命中，故导出管线可动态加载。豁免目录见下方配置块
-// ignores（apps/web/src/features/export/**；C3 前该目录尚不存在也保持豁免先行）。
-const mp4MuxerStaticImportRules = [
+// ADR-0012 §5.4 / 甲SA G1 B-2 + C1 S5③：mp4-muxer 的**静态** import/
+// export-from/CJS require 全仓禁止；**动态** import('mp4-muxer') 也只允许
+// 出现在 apps/web/src/features/export/**（位置纪律工具化，G1 §8.2-3）。
+// 导出目录由文末豁免块整体重置 no-restricted-syntax（仅保留危险 HTML/
+// ObjectURL 规则），故该目录内静态/动态均允许——产物侧由 check-bundle
+// 正向断言 vendor-export 必须为异步 chunk 兜底（豁免内静态 import 会使
+// vendor-export 进入口闭包而使 check-bundle 失败）。
+// 四段边界由 apps/web/src/features/export/eslintBoundary.test.ts 自动化。
+const mp4MuxerImportRules = [
   {
     selector: "ImportDeclaration[source.value='mp4-muxer']",
     message:
@@ -70,6 +73,11 @@ const mp4MuxerStaticImportRules = [
       "CallExpression[callee.name='require'][arguments.length>=1][arguments.0.value='mp4-muxer']",
     message:
       '禁止 require(mp4-muxer)：仅允许导出管线内 ESM 动态 import()（ADR-0012 §5.4）',
+  },
+  {
+    selector: "ImportExpression[source.value='mp4-muxer']",
+    message:
+      '禁止在 features/export 目录之外动态 import mp4-muxer：动态加载位置为导出管线评审约定（ADR-0012 §5.4/G1 S5），vendor-export 必须保持单一异步 chunk',
   },
 ];
 
@@ -134,7 +142,7 @@ export default tseslint.config(
   {
     files: ['**/*.{js,mjs,cjs}'],
     rules: {
-      'no-restricted-syntax': ['error', ...mp4MuxerStaticImportRules],
+      'no-restricted-syntax': ['error', ...mp4MuxerImportRules],
     },
   },
 
@@ -163,7 +171,7 @@ export default tseslint.config(
       'no-restricted-syntax': [
         'error',
         ...dangerousSyntaxRules,
-        ...mp4MuxerStaticImportRules,
+        ...mp4MuxerImportRules,
       ],
       // any：warn 级，必须同行尾注释理由，评审逐个过（SA-03 §2.6）
       '@typescript-eslint/no-explicit-any': 'warn',
@@ -236,7 +244,7 @@ export default tseslint.config(
       'no-restricted-syntax': [
         'error',
         ...dangerousSyntaxRules,
-        ...mp4MuxerStaticImportRules,
+        ...mp4MuxerImportRules,
       ],
     },
   },
@@ -265,7 +273,7 @@ export default tseslint.config(
       'no-restricted-syntax': [
         'error',
         ...dangerousSyntaxRules,
-        ...mp4MuxerStaticImportRules,
+        ...mp4MuxerImportRules,
         {
           selector:
             'Identifier[name=/^(window|document|localStorage|indexedDB)$/]:not(MemberExpression > .property)',
@@ -311,8 +319,9 @@ export default tseslint.config(
 
   // ── ADR-0012 §5.4：导出管线是 mp4-muxer 唯一豁免目录（静态/动态均可）──
   // 后置块整体重置 no-restricted-syntax：危险 HTML/ObjectURL 规则保留，
-  // 仅移除 mp4-muxer 静态 import 禁令；check-bundle 从产物侧兜底断言
-  // vendor-export 不在入口闭包，防止静态 import 经此豁免污染初包。
+  // 移除全部 mp4-muxer 位置规则（含静态禁令与 C1 S5③ 动态位置禁令）；
+  // check-bundle 从产物侧正向断言 vendor-export 必须作为异步 chunk 存在且
+  // 不在入口闭包，防止静态 import 经此豁免污染初包或分组被删/被并包。
   {
     files: ['apps/web/src/features/export/**/*.{ts,tsx}'],
     rules: {

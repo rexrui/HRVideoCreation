@@ -17,7 +17,10 @@
  *   （detectExportCapabilities(signal, { fresh: true })）；
  * - 探测画幅取 9:16 竖屏（720×1280 / 1080×1920）为最坏代表：同档短边下
  *   16:9 横屏宏块数与竖屏相同（如 720×1280=1280×720），1:1 方屏更少，
- *   故竖屏通过即可安全覆盖三画幅（Spike 未实证档位见 ADR-0012 R9，C1 必补实测）。
+ *   故**规格/宏块级**推断竖屏通过即覆盖三画幅（同短边宏块数相等、方屏更少）；
+ *   但个别硬件编码器对最大宽/高可能有非对称实现限制，该推断**不替代**
+ *   ADR-0012 R9 的 C1 DoD：1080p 与 16:9/1:1 必须逐组合真实编码 + ffprobe
+ *   实证，真机/Windows msedge 矩阵归 C4/QA，不过则降发布档位或调 profile。
  */
 import type { ExportCapabilitiesOverride } from './debugOverrides';
 

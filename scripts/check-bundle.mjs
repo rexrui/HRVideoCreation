@@ -52,6 +52,15 @@ const CHUNK_CAPS_KB = {
 const EXPORT_CHUNK_PREFIX = 'vendor-export';
 const ASYNC_CHUNK_WARN_KB = Number(process.env.ASYNC_CHUNK_WARN_KB ?? 30);
 
+/**
+ * S5①（C1 首个真实 await import('mp4-muxer') 落地后翻转）：true 时
+ * vendor-export* 必须**存在**、必须在入口闭包外、且必须出现在 asyncChunks
+ * （有 dynamicImporters 或 isDynamicEntry）。块被静态并包、manualChunks
+ * 分组被删/改名、动态引用被 tree-shake 都会让本断言失败，消除 C0 时期
+ * 「无块可断、断言空转」的盲区。回退开关仅用于紧急回滚（需 PR 说明）。
+ */
+const REQUIRE_EXPORT_CHUNK = process.env.REQUIRE_EXPORT_CHUNK !== '0';
+
 function fail(message) {
   console.error(`✕ ${message}`);
   process.exitCode = 1;
@@ -194,6 +203,38 @@ for (const chunk of Object.values(manifest)) {
 }
 asyncChunks.sort((a, b) => a.file.localeCompare(b.file));
 
+// ── S5①：vendor-export 正向存在性 + 必须是异步 chunk（防分组删除/并包）────
+if (REQUIRE_EXPORT_CHUNK && exportChunkEntries.length === 0) {
+  fail(
+    `REQUIRE_EXPORT_CHUNK=true 但构建未产出 ${EXPORT_CHUNK_PREFIX}* chunk：` +
+      'mp4-muxer 的真实动态 import 可能被 tree-shake、manualChunks 分组被删，' +
+      '或动态 import 被改成静态（后者会先触发入口闭包断言）。如确需临时关闭，' +
+      '设 REQUIRE_EXPORT_CHUNK=0 并在 PR 书面说明。',
+  );
+}
+const asyncChunkByFile = new Map(
+  asyncChunks.map((chunk) => [chunk.file, chunk]),
+);
+for (const entry of exportChunkEntries) {
+  const file = entry.file;
+  const asyncEntry = asyncChunkByFile.get(file);
+  if (!asyncEntry) {
+    fail(
+      `${file} 未出现在 asyncChunks：${EXPORT_CHUNK_PREFIX} 必须是动态 import() 产生的异步块（可能被并入入口静态闭包或分组配置漂移）。`,
+    );
+    continue;
+  }
+  const reachedDynamically =
+    asyncEntry.isDynamicEntry === true ||
+    (Array.isArray(asyncEntry.dynamicImporters) &&
+      asyncEntry.dynamicImporters.length > 0);
+  if (!reachedDynamically) {
+    fail(
+      `${file} 虽在 asyncChunks 但无 dynamicImporters/isDynamicEntry 标记（unreferenced chunk），动态引用链可能已断。`,
+    );
+  }
+}
+
 // public/ 静态资产
 const publicAssets = walkPublic(join(webDir, 'public'));
 const publicBytes = publicAssets.reduce((sum, item) => sum + item.bytes, 0);
@@ -279,12 +320,18 @@ for (const chunk of asyncChunks) {
   }
 }
 if (exportChunkEntries.length === 0) {
-  console.log(
-    `  ℹ 当前构建未产出 ${EXPORT_CHUNK_PREFIX}*（mp4-muxer 尚无产品代码动态引用；C3 接线后自动出现于本段）`,
-  );
+  if (REQUIRE_EXPORT_CHUNK) {
+    console.log(
+      `  ✕ REQUIRE_EXPORT_CHUNK=true 但未产出 ${EXPORT_CHUNK_PREFIX}*（见上方硬失败）`,
+    );
+  } else {
+    console.log(
+      `  ℹ 当前构建未产出 ${EXPORT_CHUNK_PREFIX}*（REQUIRE_EXPORT_CHUNK=0；mp4-muxer 尚无产品代码动态引用）`,
+    );
+  }
 } else if (exportChunksInClosure.length === 0) {
   console.log(
-    `  ✓ ${EXPORT_CHUNK_PREFIX}* 仅作为异步 chunk 存在，不在入口静态闭包（初包零增长）`,
+    `  ✓ ${EXPORT_CHUNK_PREFIX}* 仅作为异步 chunk 存在，不在入口静态闭包（初包零增长；S5 正向断言通过）`,
   );
 }
 
@@ -294,8 +341,12 @@ const stats = {
   asyncChunks,
   exportChunkAssertion: {
     prefix: EXPORT_CHUNK_PREFIX,
+    required: REQUIRE_EXPORT_CHUNK,
     chunks: exportChunkEntries.map((chunk) => chunk.file),
     inEntryClosure: exportChunksInClosure,
+    asyncChunks: exportChunkEntries
+      .map((chunk) => chunk.file)
+      .filter((file) => asyncChunkByFile.has(file)),
   },
   groups,
   totals: {
