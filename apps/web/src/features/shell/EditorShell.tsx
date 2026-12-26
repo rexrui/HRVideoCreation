@@ -27,6 +27,7 @@ import {
 } from '../timeline';
 import { FunctionPanelHost } from './FunctionPanelHost';
 import { PlayerKernelHost, useStudioPlayback } from './PlayerKernelHost';
+import { useTimelineAudioDriver } from '../player/useTimelineAudioDriver';
 import type { ShellTabId } from './shellTabs';
 import { ToolRail } from './ToolRail';
 import { TopBar } from './TopBar';
@@ -80,6 +81,8 @@ export function EditorShell({
   useGlobalUndoRedo(kernel);
   // TC-PLY-002：唯一 PlaybackController 同时供 Player 与 TimelineKernel 刻度尺 seek。
   const playback = useStudioPlayback(kernel, services.urlRegistry);
+  // M1.5-A2：配乐块/分离音频块随连播时钟混音（AudioContext 懒创建于首次播放手势）。
+  useTimelineAudioDriver(kernel, playback, services.urlRegistry);
   const toast = useToast();
   // 真实 App 树在 PersistenceProvider 内；隔离挂载（壳测试/harness）为 null，走本地兜底。
   const persistence = usePersistenceOptional();
