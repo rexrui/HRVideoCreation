@@ -40,6 +40,8 @@ function videoClip(
     aiPrompt: null,
     trimState: 'confirmed',
     trimAdjustedByProbe: false,
+    clipVolume: 100,
+    clipMuted: false,
   };
 }
 

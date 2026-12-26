@@ -24,6 +24,8 @@ function clip(id: ClipId, name: string, endMs: number): Clip {
     aiPrompt: null,
     trimState: 'confirmed',
     trimAdjustedByProbe: false,
+    clipVolume: 100,
+    clipMuted: false,
   };
 }
 
@@ -32,8 +34,18 @@ function doc(): Project {
     id: PID,
     name: '测试工程',
     clips: [clip(C1, 'a.mp4', 4000), clip(C2, 'b.mp4', 8000)],
-    music: { musicId: 'music-brand-prelude', volume: 35 },
-    caption: { text: '', styleId: null },
+    musicBlocks: [
+      {
+        id: 'blk_aaaaaaaa-0001-4000-8000-000000000001',
+        kind: 'music',
+        musicId: 'music-brand-prelude' as never,
+        startMs: 0,
+        durationMs: 12_000,
+        volume: 35,
+      },
+    ],
+    audioBlocks: [],
+    captionBlocks: [],
   };
 }
 

@@ -81,12 +81,15 @@ export function createStudioCommands(deps: StudioCommandsDeps): StudioCommands {
     }
     const leftId = `clip_${ids.next()}` as ClipId;
     const rightId = `clip_${ids.next()}` as ClipId;
+    // M1.5：linked 音频块在场时右新块 id；工厂对无 linked 场景忽略。
+    const rightAudioBlockId = `blk_${ids.next()}` as never;
     const result = createSplitClipCommand(
       kernel.getDocument(),
       clipId,
       kernel.getSession().playheadMs,
       leftId,
       rightId,
+      { rightAudioBlockId },
     );
     if (!result.ok) {
       return { ok: false, reason: result.reason };

@@ -58,6 +58,8 @@ describe('@hrvs/core 公开出口（DEV1-02 表面）', () => {
       mediaId: 'media_22222222-2222-4222-8222-222222222222',
       aiPrompt: null,
       trimState: 'untrimmed',
+      clipVolume: 100,
+      clipMuted: false,
       trimAdjustedByProbe: false,
     };
     const cmd = core.createAddClipsCommand([clip]);

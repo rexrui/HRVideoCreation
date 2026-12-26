@@ -76,11 +76,11 @@ describe('App 持久化总开关（唯一 Provider/Autosave + 顶栏命令）', 
       { timeout: 3000 },
     );
     await vi.waitFor(() => expect(pill).toHaveAttribute('data-state', 'saved'));
-    // 信封走 toProjectEnvelope：caption 平铺为字符串。
+    // M1.5：字幕落在 captionBlocks 首块（兼容命令经内核 EditSession 建块）。
     const firstCall = storage.saveCurrent.mock.calls[0]?.[0] as {
-      caption?: string;
+      captionBlocks?: ReadonlyArray<{ text?: string }>;
     };
-    expect(firstCall.caption).toBe('自动保存字幕');
+    expect(firstCall.captionBlocks?.[0]?.text).toBe('自动保存字幕');
 
     // 顶栏「保存作品」：空 clips 时 saveCurrentProject 拦截为空（不调 saveSnapshot）；
     // 先造一个片段再点，验证真实快照命令接线。
@@ -94,6 +94,8 @@ describe('App 持久化总开关（唯一 Provider/Autosave + 顶栏命令）', 
         aiPrompt: null,
         trimState: 'confirmed',
         trimAdjustedByProbe: false,
+        clipVolume: 100,
+        clipMuted: false,
       };
       const result = createAddClipsCommand([clip]);
       if (!result.ok) throw new Error(result.reason);

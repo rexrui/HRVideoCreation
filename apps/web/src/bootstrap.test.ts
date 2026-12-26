@@ -17,6 +17,7 @@ describe('createDefaultServices（DEV5-04 真实装配）', () => {
         'bootRestore',
         'deleteSelected',
         'dispose',
+        'ids',
         'importFiles',
         'kernel',
         'library',

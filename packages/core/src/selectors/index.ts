@@ -26,6 +26,9 @@ export {
   tickSpacingMs,
 };
 
+// M1.5 多轨块选择器/几何（命中、移动/resize 钳制、磁吸、兼容投影）。
+export * from './blocks';
+
 /** 片段在轨道上的时长 = sourceEndMs − sourceStartMs（契约 §1.2 派生量）。 */
 export function clipDurationMs(clip: Clip): number {
   return clip.trim.sourceEndMs - clip.trim.sourceStartMs;

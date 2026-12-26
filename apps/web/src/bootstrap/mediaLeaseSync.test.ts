@@ -26,6 +26,8 @@ function videoClip(id: ClipId, mediaId: MediaId, endMs = 8000): Clip {
     aiPrompt: null,
     trimState: 'confirmed',
     trimAdjustedByProbe: false,
+    clipVolume: 100,
+    clipMuted: false,
   };
 }
 

@@ -23,6 +23,7 @@ import type {
   AiGenerationPort,
   AudioPreviewPort,
   ClipId,
+  IdGenerator,
   KernelInstance,
   MediaId,
   MediaProvider,
@@ -113,6 +114,8 @@ export interface AppServices {
   media: MediaProvider | null;
   /** AudioPreviewPort：@hrvs/audio WebAudioPreview（手势内懒创建 AudioContext）。 */
   audio: AudioPreviewPort;
+  /** M1.5：uuid 生成 seam（面板/块命令在 app 侧分配 blk_ id 用）。 */
+  ids: IdGenerator;
   /** ObjectURL 引用计数注册表（红线 #5；retain/release/liveUrlCount 唯一出口）。 */
   urlRegistry: ObjectUrlRegistry;
   /** DEV4-02 共享导入/素材控制器（素材库面板 controller 与 shell 输入共用）。 */
@@ -153,6 +156,7 @@ export function createDefaultServices(
     storage: runtime.storage,
     media: null,
     audio: runtime.audio,
+    ids: runtime.ids,
     urlRegistry: runtime.registry,
     library: runtime.library,
     bootRestore: options.bootRestore ?? EMPTY_BOOT_RESTORE,
@@ -218,13 +222,17 @@ export async function bootDefaultServices(
   const ids = options.ids ?? createCryptoIdGenerator();
   const kernel =
     options.kernel ??
-    createEditorKernel({ doc: restored.project ?? createDefaultProject(ids) });
+    createEditorKernel({
+      doc: restored.project ?? createDefaultProject(ids),
+      ids,
+    });
   for (const media of restored.envelope?.media ?? []) {
     kernel.dispatchTransient({ type: 'descriptor-updated', media });
   }
 
   const services = createDefaultServices({
     ...options,
+    ids,
     kernel,
     registry,
     storage,

@@ -14,6 +14,7 @@
  *   视频轨 drop 路由（DEV2-02/DEV5-04）共用同一实例。
  */
 import { createAddClipsCommand, revalidateClipAfterProbe } from '@hrvs/core';
+import { DEFAULT_CLIP_VOLUME } from '@hrvs/constants';
 import type {
   Clip,
   ClipId,
@@ -180,6 +181,8 @@ function makeVideoClip(
     aiPrompt: null,
     trimState: 'untrimmed',
     trimAdjustedByProbe: false,
+    clipVolume: DEFAULT_CLIP_VOLUME,
+    clipMuted: false,
   };
 }
 

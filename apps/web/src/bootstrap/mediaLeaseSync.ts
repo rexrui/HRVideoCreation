@@ -35,11 +35,16 @@ export function createMediaLeaseSync(deps: MediaLeaseSyncDeps): MediaLeaseSync {
 
   function collectDesiredCounts(): Map<MediaId, number> {
     const desired = new Map<MediaId, number>();
+    const count = (mediaId: MediaId | null): void => {
+      if (mediaId === null) return;
+      desired.set(mediaId, (desired.get(mediaId) ?? 0) + 1);
+    };
     for (const clip of kernel.getDocument().clips) {
-      if (clip.mediaId === null) {
-        continue;
-      }
-      desired.set(clip.mediaId, (desired.get(clip.mediaId) ?? 0) + 1);
+      count(clip.mediaId);
+    }
+    // M1.5：分离音频块持有同一 Blob 的运行时租约（删 linked 块后随引用计数释放）。
+    for (const block of kernel.getDocument().audioBlocks) {
+      count(block.mediaId);
     }
     return desired;
   }

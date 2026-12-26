@@ -335,7 +335,7 @@ export class IdbProjectStorage implements ProjectStoragePort {
 
     // 路径 A：物理值是 JSON 文本（QA/外部直写可能），走文本解析（parse-error 保留原字符串）。
     if (typeof raw === 'string') {
-      const parsed = parseProjectEnvelopeText(raw, this.sink);
+      const parsed = parseProjectEnvelopeText(raw, this.sink, this.ids);
       if (!parsed.ok) {
         return this.quarantineCurrent(raw, parsed.reason, parsed.detail);
       }
@@ -344,7 +344,7 @@ export class IdbProjectStorage implements ProjectStoragePort {
 
     // 路径 B：对象记录；先做物理键→逻辑 id 归一化，再过唯一反序列化入口。
     const normalized = normalizeCurrentRowForParse(raw);
-    const parsed = parseProjectEnvelope(normalized, this.sink);
+    const parsed = parseProjectEnvelope(normalized, this.sink, this.ids);
     if (!parsed.ok) {
       return this.quarantineCurrent(raw, parsed.reason, parsed.detail);
     }

@@ -26,18 +26,24 @@ function readRoute(): string {
   return window.location.hash === '#dnd-probe' ? '#dnd-probe' : '#editor';
 }
 
-/** 收集当前文档引用且内核媒体表已知的描述符（按片段首次出现去重）。 */
+/** 收集当前文档引用且内核媒体表已知的描述符（clips + 分离音频块，按首次出现去重）。 */
 function collectMediaRefs(kernel: KernelInstance): MediaRef[] {
   const refs: MediaRef[] = [];
   const seen = new Set<MediaId>();
-  for (const clip of kernel.getDocument().clips) {
-    const mediaId = clip.mediaId;
-    if (mediaId === null || seen.has(mediaId)) continue;
+  const visit = (mediaId: MediaId | null): void => {
+    if (mediaId === null || seen.has(mediaId)) return;
     const ref = kernel.getMediaDescriptor(mediaId);
     if (ref !== null) {
       seen.add(mediaId);
       refs.push(ref);
     }
+  };
+  for (const clip of kernel.getDocument().clips) {
+    visit(clip.mediaId);
+  }
+  // M1.5：分离音频块引用同一 Blob（不复制资产），信封 media[] 必须覆盖。
+  for (const block of kernel.getDocument().audioBlocks) {
+    visit(block.mediaId);
   }
   return refs;
 }

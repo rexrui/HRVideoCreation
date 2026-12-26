@@ -154,6 +154,8 @@ describe('DEV5-04 集成主线：导入→选中→分割→删除→undo（真�
       aiPrompt: null,
       trimState: 'confirmed',
       trimAdjustedByProbe: false,
+      clipVolume: 100,
+      clipMuted: false,
     };
     const result = createAddClipsCommand([clip]);
     if (!result.ok) {
@@ -180,6 +182,8 @@ describe('P1-missing/TC-PER-017：bootRestore 快照 → TL-11/LIB-16 → 同 id
       aiPrompt: null,
       trimState: 'confirmed',
       trimAdjustedByProbe: false,
+      clipVolume: 100,
+      clipMuted: false,
     };
     const addClip = createAddClipsCommand([clip]);
     if (!addClip.ok) {

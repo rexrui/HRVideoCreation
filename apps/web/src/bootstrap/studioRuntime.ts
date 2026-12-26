@@ -35,7 +35,6 @@ import type {
   ProbeDriverOverride,
 } from '@hrvs/core';
 import { WebAudioPreview } from '@hrvs/audio';
-import { DEFAULT_VOLUME } from '@hrvs/constants';
 import {
   createBrowserProbeMediaDriver,
   createProbeDebugBindings,
@@ -74,8 +73,9 @@ export function createDefaultProject(ids: IdGenerator): Project {
     id: `proj_${ids.next()}`,
     name: PROJECT_NAME_DEFAULT,
     clips: [],
-    music: { musicId: null, volume: DEFAULT_VOLUME },
-    caption: { text: '', styleId: null },
+    musicBlocks: [],
+    audioBlocks: [],
+    captionBlocks: [],
   };
 }
 
@@ -104,6 +104,8 @@ export interface StudioRuntimeOptions {
 
 export interface StudioRuntime {
   readonly kernel: KernelInstance;
+  /** 本运行时的 uuid 生成 seam（M1.5 块命令工厂在 app 侧分配 blk_ id 用）。 */
+  readonly ids: IdGenerator;
   readonly registry: ObjectUrlRegistry;
   readonly driver: MediaProbeDriver;
   readonly audio: AudioPreviewPort;
@@ -191,7 +193,8 @@ export function createStudioRuntime(
   const ids = options.ids ?? createCryptoIdGenerator();
   const clock = options.clock ?? createSystemClock();
   const kernel =
-    options.kernel ?? createEditorKernel({ doc: createDefaultProject(ids) });
+    options.kernel ??
+    createEditorKernel({ doc: createDefaultProject(ids), ids });
   const registry = options.registry ?? new ObjectUrlRegistry();
   // 持久化端口：同步工厂默认直接构造 IDB（构造期不开库，单测/SSR 安全）；
   // 生产启动的可用性检测/恢复/InMemory 降级在 bootstrap.bootDefaultServices 异步先行。
@@ -231,6 +234,7 @@ export function createStudioRuntime(
 
   const runtime: StudioRuntime = {
     kernel,
+    ids,
     registry,
     driver,
     audio,

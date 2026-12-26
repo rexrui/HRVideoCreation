@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createAddClipsCommand, planCaptionStyleCommands } from '@hrvs/core';
-import type { Clip, ClipId, MediaId, Project } from '@hrvs/core';
+import type { Clip, ClipId, MediaId } from '@hrvs/core';
 import { ObjectUrlRegistry } from '@hrvs/media';
 
 import { ToastProvider } from '../../components/ui/Toast';
@@ -29,6 +29,8 @@ function videoClip(): Clip {
     aiPrompt: null,
     trimState: 'confirmed',
     trimAdjustedByProbe: false,
+    clipVolume: 100,
+    clipMuted: false,
   };
 }
 
@@ -124,7 +126,8 @@ describe('PlayerKernelHost（DEV5-04 → DEV3-01 Player 装配）', () => {
       // 直接派发花字样式命令（fx-neon-outline = 冻结 fx3）。
       const styleCommands = planCaptionStyleCommands(
         services.kernel.getDocument(),
-        'fx-neon-outline' as NonNullable<Project['caption']['styleId']>,
+        services.ids,
+        'fx-neon-outline' as never,
       );
       for (const command of styleCommands) services.kernel.dispatch(command);
     });

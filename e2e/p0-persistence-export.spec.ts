@@ -26,6 +26,7 @@ import { expect, test } from './qa2/qa-test';
 import { PREVIEW_TEST_URL } from './qa2/constants';
 import { installIdbPutFault } from './qa2/idb-faults';
 import {
+  EXPORT_BLOCK_FORBIDDEN_KEYS,
   EXPORT_CLIP_FORBIDDEN_KEYS,
   EXPORT_ONLY_KEYS,
   ENVELOPE_INTERNAL_KEYS,
@@ -211,7 +212,7 @@ test.describe('PR-C 显式保存 / 纯 JSON / 导出 Schema（TC-PER-004/005/006
       (r) => typeof r.id === 'string' && r.id.startsWith('proj_'),
     );
     expect(snapshot, '新增一条 proj_ 快照记录').toBeTruthy();
-    expect(snapshot?.schemaVersion).toBe(1);
+    expect(snapshot?.schemaVersion).toBe(2);
     expect(snapshot?.kind).toBe('editor');
     expect(typeof snapshot?.id).toBe('string');
     expect(typeof snapshot?.name).toBe('string');
@@ -222,6 +223,12 @@ test.describe('PR-C 显式保存 / 纯 JSON / 导出 Schema（TC-PER-004/005/006
     expect(clips[0]?.startMs).toBe(1000);
     expect(clips[0]?.endMs).toBe(4000);
     expect(typeof clips[0]?.mediaId).toBe('string');
+    // M1.5：v2 新字段 clipVolume/clipMuted 与三块数组齐备。
+    expect(clips[0]?.clipVolume).toBe(100);
+    expect(clips[0]?.clipMuted).toBe(false);
+    expect(Array.isArray(snapshot?.musicBlocks)).toBe(true);
+    expect(Array.isArray(snapshot?.audioBlocks)).toBe(true);
+    expect(Array.isArray(snapshot?.captionBlocks)).toBe(true);
     // 递归红线（TC-PER-006）。
     assertPureJson(snapshot);
   });
@@ -254,11 +261,26 @@ test.describe('PR-C 显式保存 / 纯 JSON / 导出 Schema（TC-PER-004/005/006
     for (const k of EXPORT_CLIP_FORBIDDEN_KEYS) {
       expect(clip0).not.toHaveProperty(k);
     }
-    // 与信封共享字段值一致（枚举 id/音量/文案）。
-    expect(dto.musicId).toBe(envelope.musicId);
-    expect(dto.styleId).toBe(envelope.styleId);
-    expect(dto.volume).toBe(envelope.volume);
-    expect(dto.caption).toBe(envelope.caption);
+    // 与信封共享字段值一致（块业务字段；块 id/linkedClipId 不导出）。
+    const musicBlock = (dto.musicBlocks as Array<Record<string, unknown>>)[0]!;
+    const captionBlock = (
+      dto.captionBlocks as Array<Record<string, unknown>>
+    )[0]!;
+    for (const k of EXPORT_BLOCK_FORBIDDEN_KEYS) {
+      expect(musicBlock).not.toHaveProperty(k);
+      expect(captionBlock).not.toHaveProperty(k);
+    }
+    const envelopeMusic = (
+      envelope.musicBlocks as Array<Record<string, unknown>>
+    )[0]!;
+    const envelopeCaption = (
+      envelope.captionBlocks as Array<Record<string, unknown>>
+    )[0]!;
+    expect(musicBlock.musicId).toBe(envelopeMusic.musicId);
+    expect(musicBlock.volume).toBe(envelopeMusic.volume);
+    expect(captionBlock.text).toBe(envelopeCaption.text);
+    expect(captionBlock.styleId).toBe(envelopeCaption.styleId);
+    expect(dto.audioBlocks).toEqual([]);
   });
 
   test('TC-PER-013 @p0：空工程允许导出 clips=[] 合法 JSON', async ({
@@ -266,7 +288,10 @@ test.describe('PR-C 显式保存 / 纯 JSON / 导出 Schema（TC-PER-004/005/006
   }) => {
     const { dto } = await downloadAndValidate(page);
     expect(dto.clips).toEqual([]);
-    expect(dto.schemaVersion).toBe(1);
+    expect(dto.schemaVersion).toBe(2);
+    expect(dto.musicBlocks).toEqual([]);
+    expect(dto.audioBlocks).toEqual([]);
+    expect(dto.captionBlocks).toEqual([]);
   });
 });
 
@@ -321,17 +346,37 @@ test.describe('PR-C 启动恢复失败路径（TC-PER-009/010，4173 种子）',
   }) => {
     await gotoCleanEditor(page);
     await qa.idb.seedProject({
-      schemaVersion: 1,
+      // M1.5：未知枚举在块内（musicBlocks[0].musicId）；恢复解析期回退首项。
+      schemaVersion: 2,
       kind: 'editor',
       id: '__current__',
       name: '未知枚举工程',
       merchant: { id: 'demo', name: '演示商家' },
       clips: [],
       media: [],
-      musicId: 'music-unknown-99',
-      volume: 35,
-      caption: '',
-      styleId: 'fx-nope',
+      musicBlocks: [
+        {
+          id: 'blk_11111111-1111-4111-8111-111111111111',
+          kind: 'music',
+          musicId: 'music-unknown-99',
+          startMs: 0,
+          durationMs: 200,
+          volume: 35,
+        },
+      ],
+      audioBlocks: [],
+      captionBlocks: [
+        {
+          id: 'blk_22222222-2222-4222-8222-222222222222',
+          kind: 'caption',
+          text: '',
+          styleId: 'fx-nope',
+          startMs: 0,
+          durationMs: 3000,
+          posX: 0.5,
+          posY: 0.78,
+        },
+      ],
       createdAt: '2026-12-25T00:00:00.000Z',
       updatedAt: '2026-12-25T00:00:00.000Z',
     });

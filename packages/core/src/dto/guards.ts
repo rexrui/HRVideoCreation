@@ -1,27 +1,30 @@
 /**
- * 手写类型守卫（数据契约 §4.3；不引第三方校验库，ADR-0010 运行时依赖白名单）。
+ * 手写类型守卫 schema v2（数据契约 §4.3；不引第三方校验库，ADR-0010 运行时依赖白名单）。
  * 与 dto/schemas/*.json 同源：合法/缺字段/错类型/额外字段四类用例在 dto.test.ts
  * 同时跑守卫与 schema 子集解释器，结论一致。
  *
  * 严格性口径：isProjectDTO/isExportProjectDTO 做完整结构校验（含 id 形状、枚举 id
- * 成员、整数范围、additionalProperties:false 精确键集）。未知枚举 id 的「回退首项 +
- * warning」是解析期策略（§6.3），由 mappers.parseProjectEnvelope 先修复再入本守卫，
- * 因此本守卫可保持对 ProjectDTO 字面量联合的诚实类型谓词。
+ * 成员、整数范围、块时间约束、linkedClipId 引用存在性、additionalProperties:false
+ * 精确键集）。未知枚举 id 的「回退首项 + warning」是解析期策略（§6.3），由
+ * mappers.parseProjectEnvelope 先迁移/修复再入本守卫。
  */
-import { FX_STYLES, MUSIC_TRACKS } from '@hrvs/constants';
+import {
+  FX_STYLES,
+  MIN_BLOCK_DURATION_MS,
+  MUSIC_TRACKS,
+} from '@hrvs/constants';
 import type { ExportProjectDTO, ProjectDTO } from './types';
 
 /**
  * id 形状在 DTO 边界以随包 JSON Schema 的 pattern 为同源准绳（§4.3）：
- * 前缀 + 36 个十六进制/连字符。注意此处不直接复用 model/ids 的 isUuid——后者额外
- * 强制 RFC 4122 variant 位（[89ab]），而契约 §13.1 逐字示例的 media id 第三/四段为
- * `4ddd-eeee`（variant 位 e 不在 [89ab]），JSON Schema pattern 也只校验十六进制形状；
+ * 前缀 + 36 个十六进制/连字符。注意此处不直接复用 model/ids 的 isUuid——后者
+ * 强制 RFC 4122 variant 位，而历史信封/JSON Schema pattern 只校验十六进制形状；
  * 持久化/导入边界按 schema 宽容读取，新生成 id 仍由 IdGenerator 产出真 v4（§0.2）。
- * 该 §13.1 示例 variant 位与 RFC 的细微出入已作为契约勘误提请乙SA/甲SA G1 知悉。
  */
 const PROJECT_DTO_ID_RE = /^proj_[0-9a-f-]{36}(?:-batch-\d+)?$/;
 const CLIP_DTO_ID_RE = /^clip_[0-9a-f-]{36}$/;
 const MEDIA_DTO_ID_RE = /^media_[0-9a-f-]{36}$/;
+const BLOCK_DTO_ID_RE = /^blk_[0-9a-f-]{36}$/;
 
 const MUSIC_IDS: ReadonlySet<string> = new Set(
   MUSIC_TRACKS.map((track) => track.id),
@@ -100,6 +103,8 @@ const CLIP_DTO_KEYS = new Set([
   'aiPrompt',
   'trimState',
   'trimAdjustedByProbe',
+  'clipVolume',
+  'clipMuted',
 ]);
 const MEDIA_REF_KEYS = new Set([
   'mediaId',
@@ -113,6 +118,36 @@ const MEDIA_REF_KEYS = new Set([
   'height',
   'createdAt',
 ]);
+const MUSIC_BLOCK_KEYS = new Set([
+  'id',
+  'kind',
+  'musicId',
+  'startMs',
+  'durationMs',
+  'volume',
+]);
+const AUDIO_BLOCK_KEYS = new Set([
+  'id',
+  'kind',
+  'mediaId',
+  'linkedClipId',
+  'sourceStartMs',
+  'sourceEndMs',
+  'startMs',
+  'durationMs',
+  'volume',
+  'muted',
+]);
+const CAPTION_BLOCK_KEYS = new Set([
+  'id',
+  'kind',
+  'text',
+  'styleId',
+  'startMs',
+  'durationMs',
+  'posX',
+  'posY',
+]);
 const PROJECT_DTO_KEYS = new Set([
   'schemaVersion',
   'kind',
@@ -121,22 +156,43 @@ const PROJECT_DTO_KEYS = new Set([
   'merchant',
   'clips',
   'media',
-  'musicId',
-  'volume',
-  'caption',
-  'styleId',
+  'musicBlocks',
+  'audioBlocks',
+  'captionBlocks',
   'createdAt',
   'updatedAt',
 ]);
 const EXPORT_CLIP_KEYS = new Set(['name', 'durationMs', 'startMs', 'endMs']);
+const EXPORT_MUSIC_BLOCK_KEYS = new Set([
+  'musicId',
+  'startMs',
+  'durationMs',
+  'volume',
+]);
+const EXPORT_AUDIO_BLOCK_KEYS = new Set([
+  'mediaId',
+  'sourceStartMs',
+  'sourceEndMs',
+  'startMs',
+  'durationMs',
+  'volume',
+  'muted',
+]);
+const EXPORT_CAPTION_BLOCK_KEYS = new Set([
+  'text',
+  'styleId',
+  'startMs',
+  'durationMs',
+  'posX',
+  'posY',
+]);
 const EXPORT_PROJECT_KEYS = new Set([
   'schemaVersion',
   'name',
   'clips',
-  'musicId',
-  'volume',
-  'caption',
-  'styleId',
+  'musicBlocks',
+  'audioBlocks',
+  'captionBlocks',
 ]);
 
 function checkMerchant(value: unknown, path: string, errors: string[]): void {
@@ -197,6 +253,16 @@ function checkClipDto(value: unknown, path: string, errors: string[]): void {
   if (!isBoolean(value.trimAdjustedByProbe)) {
     errors.push(`${path}.trimAdjustedByProbe 必须是 boolean`);
   }
+  if (
+    !isInteger(value.clipVolume) ||
+    value.clipVolume < 0 ||
+    value.clipVolume > 100
+  ) {
+    errors.push(`${path}.clipVolume 必须是 0..100 整数`);
+  }
+  if (!isBoolean(value.clipMuted)) {
+    errors.push(`${path}.clipMuted 必须是 boolean`);
+  }
 }
 
 function checkMediaRef(value: unknown, path: string, errors: string[]): void {
@@ -240,7 +306,144 @@ function checkMediaRef(value: unknown, path: string, errors: string[]): void {
   }
 }
 
-/** 收集 ProjectDTO v1 的全部结构错误（空数组 = 合法）。 */
+function checkTiming(
+  value: Record<string, unknown>,
+  path: string,
+  errors: string[],
+): void {
+  if (!isNonNegInteger(value.startMs)) {
+    errors.push(`${path}.startMs 必须是非负整数毫秒`);
+  }
+  if (
+    !isInteger(value.durationMs) ||
+    value.durationMs < MIN_BLOCK_DURATION_MS
+  ) {
+    errors.push(
+      `${path}.durationMs 必须是 ≥${String(MIN_BLOCK_DURATION_MS)} 整数毫秒（linked 投影块例外由迁移/命令保证）`,
+    );
+  }
+}
+
+function checkVolume0to100(
+  value: unknown,
+  path: string,
+  errors: string[],
+): void {
+  if (!isInteger(value) || value < 0 || value > 100) {
+    errors.push(`${path} 必须是 0..100 整数`);
+  }
+}
+
+function checkMusicBlockDto(
+  value: unknown,
+  path: string,
+  errors: string[],
+): void {
+  if (!isRecord(value)) {
+    errors.push(`${path} 必须是 MusicBlockDTO 对象`);
+    return;
+  }
+  checkExactKeys(value, MUSIC_BLOCK_KEYS, path, errors);
+  if (!isString(value.id) || !BLOCK_DTO_ID_RE.test(value.id)) {
+    errors.push(`${path}.id 必须匹配 ^blk_[0-9a-f-]{36}$`);
+  }
+  if (value.kind !== 'music') errors.push(`${path}.kind 必须 const music`);
+  if (!(isString(value.musicId) && MUSIC_IDS.has(value.musicId))) {
+    errors.push(`${path}.musicId 必须是 15 个合法配乐 id 之一`);
+  }
+  checkTiming(value, path, errors);
+  checkVolume0to100(value.volume, `${path}.volume`, errors);
+}
+
+function checkAudioBlockDto(
+  value: unknown,
+  path: string,
+  errors: string[],
+  clipIds: ReadonlySet<string>,
+): void {
+  if (!isRecord(value)) {
+    errors.push(`${path} 必须是 AudioBlockDTO 对象`);
+    return;
+  }
+  checkExactKeys(value, AUDIO_BLOCK_KEYS, path, errors);
+  if (!isString(value.id) || !BLOCK_DTO_ID_RE.test(value.id)) {
+    errors.push(`${path}.id 必须匹配 ^blk_[0-9a-f-]{36}$`);
+  }
+  if (value.kind !== 'audio') errors.push(`${path}.kind 必须 const audio`);
+  if (!(isString(value.mediaId) && MEDIA_DTO_ID_RE.test(value.mediaId))) {
+    errors.push(`${path}.mediaId 必须匹配 ^media_[0-9a-f-]{36}$`);
+  }
+  if (!(
+    isNull(value.linkedClipId) ||
+    (isString(value.linkedClipId) &&
+      CLIP_DTO_ID_RE.test(value.linkedClipId) &&
+      clipIds.has(value.linkedClipId))
+  )) {
+    errors.push(
+      `${path}.linkedClipId 必须是本信封 clips[] 中存在的 clip id 或 null`,
+    );
+  }
+  if (!isNonNegInteger(value.sourceStartMs)) {
+    errors.push(`${path}.sourceStartMs 必须是非负整数毫秒`);
+  }
+  if (!isPositiveInteger(value.sourceEndMs)) {
+    errors.push(`${path}.sourceEndMs 必须是 ≥1 整数毫秒`);
+  }
+  // linked 音频块是片段投影：允许短至 1ms（随片段长度），仅音乐/字幕块强制 ≥200。
+  if (!isNonNegInteger(value.startMs)) {
+    errors.push(`${path}.startMs 必须是非负整数毫秒`);
+  }
+  if (!isPositiveInteger(value.durationMs)) {
+    errors.push(`${path}.durationMs 必须是 ≥1 整数毫秒（投影块随片段长度）`);
+  }
+  if (
+    isInteger(value.sourceEndMs) &&
+    isInteger(value.sourceStartMs) &&
+    isInteger(value.durationMs) &&
+    value.sourceEndMs - value.sourceStartMs !== value.durationMs
+  ) {
+    errors.push(`${path} 源区间长度必须等于 durationMs`);
+  }
+  checkVolume0to100(value.volume, `${path}.volume`, errors);
+  if (!isBoolean(value.muted)) errors.push(`${path}.muted 必须是 boolean`);
+}
+
+function checkCaptionBlockDto(
+  value: unknown,
+  path: string,
+  errors: string[],
+): void {
+  if (!isRecord(value)) {
+    errors.push(`${path} 必须是 CaptionBlockDTO 对象`);
+    return;
+  }
+  checkExactKeys(value, CAPTION_BLOCK_KEYS, path, errors);
+  if (!isString(value.id) || !BLOCK_DTO_ID_RE.test(value.id)) {
+    errors.push(`${path}.id 必须匹配 ^blk_[0-9a-f-]{36}$`);
+  }
+  if (value.kind !== 'caption') errors.push(`${path}.kind 必须 const caption`);
+  if (!isString(value.text))
+    errors.push(`${path}.text 必须是字符串（空串=空文本块）`);
+  if (!(
+    isNull(value.styleId) ||
+    (isString(value.styleId) && FX_IDS.has(value.styleId))
+  )) {
+    errors.push(`${path}.styleId 必须是 15 个合法花字 id 之一或 null`);
+  }
+  checkTiming(value, path, errors);
+  for (const key of ['posX', 'posY'] as const) {
+    if (
+      typeof value[key] !== 'number' ||
+      !Number.isFinite(value[key]) ||
+      value[key] < 0 ||
+      value[key] > 1
+    ) {
+      errors.push(`${path}.${key} 必须是 [0,1] 有限数`);
+    }
+  }
+}
+
+/** 收集 ProjectDTO v2 的全部结构错误（空数组 = 合法）。 */
 export function listProjectDtoErrors(value: unknown): string[] {
   const errors: string[] = [];
   if (!isRecord(value)) {
@@ -248,8 +451,8 @@ export function listProjectDtoErrors(value: unknown): string[] {
   }
   checkExactKeys(value, PROJECT_DTO_KEYS, '$', errors);
 
-  if (value.schemaVersion !== 1) {
-    errors.push('$.schemaVersion 必须 const 1（高版本由迁移/隔离路径处理）');
+  if (value.schemaVersion !== 2) {
+    errors.push('$.schemaVersion 必须 const 2（v1 由迁移注册表升至 2）');
   }
   if (value.kind !== 'editor') {
     errors.push("$.kind 必须 const 'editor'（quarantine 记录不是工程信封）");
@@ -268,9 +471,12 @@ export function listProjectDtoErrors(value: unknown): string[] {
 
   if (!Array.isArray(value.clips)) {
     errors.push('$.clips 必须是数组（空工程为 []）');
-  } else {
+  }
+  const clipIds = new Set<string>();
+  if (Array.isArray(value.clips)) {
     value.clips.forEach((clip, index) => {
       checkClipDto(clip, `$.clips[${String(index)}]`, errors);
+      if (isRecord(clip) && isString(clip.id)) clipIds.add(clip.id);
     });
   }
 
@@ -282,28 +488,49 @@ export function listProjectDtoErrors(value: unknown): string[] {
     });
   }
 
-  if (!(
-    isNull(value.musicId) ||
-    (isString(value.musicId) && MUSIC_IDS.has(value.musicId))
-  )) {
-    errors.push(
-      '$.musicId 必须是 15 个合法配乐 id 之一或 null（未知 id 走解析回退）',
-    );
+  const blockArrays: ReadonlyArray<{
+    readonly key: 'musicBlocks' | 'audioBlocks' | 'captionBlocks';
+    readonly label: string;
+  }> = [
+    { key: 'musicBlocks', label: 'MusicBlock' },
+    { key: 'audioBlocks', label: 'AudioBlock' },
+    { key: 'captionBlocks', label: 'CaptionBlock' },
+  ];
+  const blockIds = new Set<string>();
+  for (const { key, label } of blockArrays) {
+    if (!Array.isArray(value[key])) {
+      errors.push(`$.${key} 必须是 ${label}DTO 数组（空为 []）`);
+      continue;
+    }
+    value[key].forEach((block, index) => {
+      const path = `$.${key}[${String(index)}]`;
+      if (key === 'musicBlocks') checkMusicBlockDto(block, path, errors);
+      if (key === 'audioBlocks')
+        checkAudioBlockDto(block, path, errors, clipIds);
+      if (key === 'captionBlocks') checkCaptionBlockDto(block, path, errors);
+      if (isRecord(block) && isString(block.id)) {
+        if (blockIds.has(block.id)) {
+          errors.push(`${path}.id 块 id 在三条块轨内重复：${block.id}`);
+        }
+        blockIds.add(block.id);
+      }
+    });
   }
-  if (!isInteger(value.volume) || value.volume < 0 || value.volume > 100) {
-    errors.push('$.volume 必须是 0..100 整数');
+
+  // 同一 clip 至多一个 linked audioBlock（PRD §B2.2）。
+  if (Array.isArray(value.audioBlocks)) {
+    const linked = new Set<string>();
+    for (const block of value.audioBlocks) {
+      if (!isRecord(block) || !isString(block.linkedClipId)) continue;
+      if (linked.has(block.linkedClipId)) {
+        errors.push(
+          `$.audioBlocks 同一 clip 至多一个 linked 块：${block.linkedClipId}`,
+        );
+      }
+      linked.add(block.linkedClipId);
+    }
   }
-  if (!isString(value.caption)) {
-    errors.push('$.caption 必须是字符串（空串 = 无字幕，字段保留）');
-  }
-  if (!(
-    isNull(value.styleId) ||
-    (isString(value.styleId) && FX_IDS.has(value.styleId))
-  )) {
-    errors.push(
-      '$.styleId 必须是 15 个合法花字 id 之一或 null（未知 id 走解析回退）',
-    );
-  }
+
   if (!isIsoUtcString(value.createdAt)) {
     errors.push('$.createdAt 必须是 ISO 8601 UTC 字符串');
   }
@@ -337,7 +564,97 @@ function checkExportClip(value: unknown, path: string, errors: string[]): void {
   }
 }
 
-/** 收集 ExportProjectDTO v1 的全部结构错误（空数组 = 合法）。 */
+function checkExportMusicBlock(
+  value: unknown,
+  path: string,
+  errors: string[],
+): void {
+  if (!isRecord(value)) {
+    errors.push(`${path} 必须是导出配乐块对象`);
+    return;
+  }
+  checkExactKeys(value, EXPORT_MUSIC_BLOCK_KEYS, path, errors);
+  if (!(isString(value.musicId) && MUSIC_IDS.has(value.musicId))) {
+    errors.push(`${path}.musicId 必须是合法配乐 id`);
+  }
+  checkTiming(value, path, errors);
+  checkVolume0to100(value.volume, `${path}.volume`, errors);
+}
+
+function checkExportAudioBlock(
+  value: unknown,
+  path: string,
+  errors: string[],
+): void {
+  if (!isRecord(value)) {
+    errors.push(`${path} 必须是导出音频块对象`);
+    return;
+  }
+  checkExactKeys(value, EXPORT_AUDIO_BLOCK_KEYS, path, errors);
+  // PM 口径：块 id 与 linkedClipId 均为内部字段，不进导出 DTO。
+  if ('id' in value || 'linkedClipId' in value) {
+    errors.push(`${path} 不得含内部字段 id/linkedClipId`);
+  }
+  if (!(isString(value.mediaId) && MEDIA_DTO_ID_RE.test(value.mediaId))) {
+    errors.push(`${path}.mediaId 必须匹配 ^media_[0-9a-f-]{36}$`);
+  }
+  if (!isNonNegInteger(value.sourceStartMs)) {
+    errors.push(`${path}.sourceStartMs 必须是非负整数毫秒`);
+  }
+  if (!isPositiveInteger(value.sourceEndMs)) {
+    errors.push(`${path}.sourceEndMs 必须是 ≥1 整数毫秒`);
+  }
+  // linked 音频块是片段投影：允许短至 1ms（随片段长度），仅音乐/字幕块强制 ≥200。
+  if (!isNonNegInteger(value.startMs)) {
+    errors.push(`${path}.startMs 必须是非负整数毫秒`);
+  }
+  if (!isPositiveInteger(value.durationMs)) {
+    errors.push(`${path}.durationMs 必须是 ≥1 整数毫秒（投影块随片段长度）`);
+  }
+  if (
+    isInteger(value.sourceEndMs) &&
+    isInteger(value.sourceStartMs) &&
+    isInteger(value.durationMs) &&
+    value.sourceEndMs - value.sourceStartMs !== value.durationMs
+  ) {
+    errors.push(`${path} 源区间长度必须等于 durationMs`);
+  }
+  checkVolume0to100(value.volume, `${path}.volume`, errors);
+  if (!isBoolean(value.muted)) errors.push(`${path}.muted 必须是 boolean`);
+}
+
+function checkExportCaptionBlock(
+  value: unknown,
+  path: string,
+  errors: string[],
+): void {
+  if (!isRecord(value)) {
+    errors.push(`${path} 必须是导出字幕块对象`);
+    return;
+  }
+  checkExactKeys(value, EXPORT_CAPTION_BLOCK_KEYS, path, errors);
+  if ('id' in value) errors.push(`${path} 不得含内部字段 id`);
+  if (!isString(value.text)) errors.push(`${path}.text 必须是字符串`);
+  if (!(
+    isNull(value.styleId) ||
+    (isString(value.styleId) && FX_IDS.has(value.styleId))
+  )) {
+    errors.push(`${path}.styleId 必须是合法花字 id 或 null`);
+  }
+  checkTiming(value, path, errors);
+  for (const key of ['posX', 'posY'] as const) {
+    if (
+      typeof value[key] !== 'number' ||
+      !Number.isFinite(value[key]) ||
+      value[key] < 0 ||
+      value[key] > 1
+    ) {
+      errors.push(`${path}.${key} 必须是 [0,1] 有限数`);
+    }
+  }
+}
+
+/** 收集 ExportProjectDTO v2 的全部结构错误（空数组 = 合法）。 */
 export function listExportProjectDtoErrors(value: unknown): string[] {
   const errors: string[] = [];
   if (!isRecord(value)) {
@@ -345,8 +662,8 @@ export function listExportProjectDtoErrors(value: unknown): string[] {
   }
   checkExactKeys(value, EXPORT_PROJECT_KEYS, '$', errors);
 
-  if (value.schemaVersion !== 1) {
-    errors.push('$.schemaVersion 必须 const 1');
+  if (value.schemaVersion !== 2) {
+    errors.push('$.schemaVersion 必须 const 2');
   }
   if (
     !isString(value.name) ||
@@ -362,23 +679,22 @@ export function listExportProjectDtoErrors(value: unknown): string[] {
       checkExportClip(clip, `$.clips[${String(index)}]`, errors);
     });
   }
-  if (!(
-    isNull(value.musicId) ||
-    (isString(value.musicId) && MUSIC_IDS.has(value.musicId))
-  )) {
-    errors.push('$.musicId 必须是合法配乐 id 或 null');
-  }
-  if (!isInteger(value.volume) || value.volume < 0 || value.volume > 100) {
-    errors.push('$.volume 必须是 0..100 整数');
-  }
-  if (!isString(value.caption)) {
-    errors.push('$.caption 必须是字符串');
-  }
-  if (!(
-    isNull(value.styleId) ||
-    (isString(value.styleId) && FX_IDS.has(value.styleId))
-  )) {
-    errors.push('$.styleId 必须是合法花字 id 或 null');
+  const blockArrays: ReadonlyArray<{
+    readonly key: 'musicBlocks' | 'audioBlocks' | 'captionBlocks';
+    readonly check: (v: unknown, p: string, e: string[]) => void;
+  }> = [
+    { key: 'musicBlocks', check: checkExportMusicBlock },
+    { key: 'audioBlocks', check: checkExportAudioBlock },
+    { key: 'captionBlocks', check: checkExportCaptionBlock },
+  ];
+  for (const { key, check } of blockArrays) {
+    if (!Array.isArray(value[key])) {
+      errors.push(`$.${key} 必须是数组（空为 []）`);
+      continue;
+    }
+    value[key].forEach((block, index) => {
+      check(block, `$.${key}[${String(index)}]`, errors);
+    });
   }
   return errors;
 }

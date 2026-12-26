@@ -22,9 +22,12 @@ import {
   T0,
   makeAssetRecord,
   makeBlob,
+  makeCaptionBlock,
   makeClip,
   makeEnvelope,
   makeMediaRef,
+  makeMusicBlock,
+  makeV1Envelope,
   sequentialIds,
 } from './testFixtures';
 
@@ -105,6 +108,8 @@ describe('IdbProjectStorage：当前槽位往返（§11.1/§11.2）', () => {
     const envelope = makeEnvelope({
       clips: [makeClip(MEDIA_1)],
       media: [makeMediaRef(MEDIA_1)],
+      musicBlocks: [makeMusicBlock()],
+      captionBlocks: [makeCaptionBlock()],
     });
     await h.storage.saveCurrent(envelope);
 
@@ -118,10 +123,10 @@ describe('IdbProjectStorage：当前槽位往返（§11.1/§11.2）', () => {
     expect('ok' in (loaded as object)).toBe(false);
     const restored = loaded as ProjectEnvelope;
     expect(restored.name).toBe('演示作品A');
-    expect(restored.caption).toBe('夏季大促');
-    expect(restored.musicId).toBe('music-upbeat-commerce');
-    expect(restored.styleId).toBe('fx-neon-outline');
-    expect(restored.volume).toBe(40);
+    expect(restored.captionBlocks[0]?.text).toBe('夏季大促');
+    expect(restored.musicBlocks[0]?.musicId).toBe('music-upbeat-commerce');
+    expect(restored.captionBlocks[0]?.styleId).toBe('fx-neon-outline');
+    expect(restored.musicBlocks[0]?.volume).toBe(40);
     expect(restored.clips).toHaveLength(1);
     expect(restored.clips[0]?.mediaId).toBe(MEDIA_1);
     expect(restored.media[0]?.probeState).toBe('ready');
@@ -342,18 +347,54 @@ describe('IdbProjectStorage：损坏隔离与降级（§11.6/§11.7，TC-PER-009
     expect(record.id).toMatch(/^quarantine::[0-9a-f-]{36}$/);
   });
 
-  it('未知枚举 id 解析期回退首项 + warning（TC-PER-010）', async () => {
+  it('未知枚举 id 解析期回退首项 + warning（TC-PER-010；M1.5 扩展到块内）', async () => {
     const h = setup();
     const bad = makeEnvelope({
-      musicId: 'music-unknown-99' as never,
-      styleId: 'fx-nope' as never,
+      clips: [makeClip(MEDIA_1)],
+      musicBlocks: [makeMusicBlock({ musicId: 'music-unknown-99' as never })],
+      captionBlocks: [makeCaptionBlock({ styleId: 'fx-nope' as never })],
     });
     await h.storage.saveCurrent(bad);
     const restored = (await h.storage.loadCurrent()) as ProjectEnvelope;
-    expect(restored.musicId).toBe('music-upbeat-commerce');
-    expect(restored.styleId).toBe('fx-explosive-pop');
+    expect(restored.musicBlocks[0]?.musicId).toBe('music-upbeat-commerce');
+    expect(restored.captionBlocks[0]?.styleId).toBe('fx-explosive-pop');
     const types = h.warnings.map((w) => (w as { type: string }).type);
     expect(types.filter((t) => t === 'unknown-enum-id')).toHaveLength(2);
+    await h.storage.close();
+  });
+
+  it('v1 历史信封（单例 music/caption）经 loadCurrent 自动迁移为 v2 块数组', async () => {
+    const h = setup();
+    await seedRaw(h.factory, 'projects', {
+      ...makeV1Envelope(),
+      id: CURRENT_PROJECT_KEY,
+    });
+    const restored = (await h.storage.loadCurrent()) as ProjectEnvelope;
+    expect(restored.schemaVersion).toBe(2);
+    expect(restored.clips[0]?.clipVolume).toBe(100);
+    expect(restored.clips[0]?.clipMuted).toBe(false);
+    expect(restored.musicBlocks).toEqual([
+      {
+        id: 'blk_00000000-0000-4000-8000-000000000001',
+        kind: 'music',
+        musicId: 'music-upbeat-commerce',
+        startMs: 0,
+        durationMs: 8200,
+        volume: 40,
+      },
+    ]);
+    expect(restored.captionBlocks[0]).toMatchObject({
+      id: 'blk_00000000-0000-4000-8000-000000000002',
+      kind: 'caption',
+      text: '夏季大促',
+      styleId: 'fx-neon-outline',
+      startMs: 0,
+      durationMs: 8200,
+      posX: 0.5,
+      posY: 0.78,
+    });
+    expect(restored.audioBlocks).toEqual([]);
+    expect('musicId' in restored).toBe(false);
     await h.storage.close();
   });
 

@@ -99,6 +99,8 @@ describe('AiPanel 插入 AI 占位片段（AI-03，FR-12-2，TC-AI-001/FR-16-1�
       aiPrompt: '',
       trimState: 'untrimmed',
       trimAdjustedByProbe: false,
+      clipVolume: 100,
+      clipMuted: false,
     });
     expect(clip?.trim).toEqual({ sourceStartMs: 0, sourceEndMs: 5000 });
     expect(kernel.getSession().selectedClipId).toBe(FIXED_ID);

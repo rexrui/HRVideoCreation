@@ -16,6 +16,8 @@ export * from './warnings';
 export * from './command/commands';
 export * from './command/structural';
 export * from './command/settings';
+export * from './command/blocks';
+export * from './command/clipAudio';
 export * from './command/history';
 export * from './command/composite';
 export * from './command/editSession';
@@ -44,6 +46,7 @@ export * from './idb/reconcile';
 
 // 校验
 export * from './validation/trim';
+export * from './validation/blocks';
 
 // 播放 FSM
 export * from './playback/playbackFsm';

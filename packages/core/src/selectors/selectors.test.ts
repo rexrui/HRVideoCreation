@@ -42,6 +42,8 @@ function videoClip(
     aiPrompt: null,
     trimState: 'confirmed',
     trimAdjustedByProbe: false,
+    clipVolume: 100,
+    clipMuted: false,
   };
 }
 
@@ -55,6 +57,8 @@ function aiClip(id: ClipId, end = 5000): Clip {
     aiPrompt: '展示',
     trimState: 'untrimmed',
     trimAdjustedByProbe: false,
+    clipVolume: 100,
+    clipMuted: false,
   };
 }
 
@@ -63,8 +67,9 @@ function doc(clips: readonly Clip[]): Project {
     id: PROJECT_ID,
     name: '选择器',
     clips,
-    music: { musicId: null, volume: 35 },
-    caption: { text: '', styleId: null },
+    musicBlocks: [],
+    audioBlocks: [],
+    captionBlocks: [],
   };
 }
 

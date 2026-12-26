@@ -15,6 +15,7 @@ import type { FxStyleView } from './CaptionPanel';
 // G1 P1 门①：临时 panels/caption/CaptionOverlay 已删除，预览叠加层唯一正式件
 // 为 features/overlay（PR#41）；本测试的配对挂载改用正式件。
 import { KernelCaptionOverlay } from '../../overlay';
+import { getLegacyCaption } from '@hrvs/core';
 
 const FX_IDS = [
   'fx-explosive-pop',
@@ -43,13 +44,14 @@ const FX_FIXTURE: readonly FxStyleView[] = FX_IDS.map((id, index) => ({
 
 const PROJECT_ID = 'proj_bbbbbbbb-0000-4000-8000-000000000002' as ProjectId;
 
-function makeDoc(caption: Project['caption']): Project {
+function makeDoc(): Project {
   return {
     id: PROJECT_ID,
     name: '字幕测试工程',
     clips: [],
-    music: { musicId: null, volume: 35 },
-    caption,
+    musicBlocks: [],
+    audioBlocks: [],
+    captionBlocks: [],
   };
 }
 
@@ -108,10 +110,10 @@ describe('CaptionPanel 输入提交与实时预览（CAP-02/PLY-07，TC-AUD-011/
 
     fireEvent.keyDown(input(), { key: 'Enter' });
     expect(kernel.getHistoryDepth().past).toBe(1);
-    expect(kernel.getDocument().caption.text).toBe('夏季大促');
+    expect(getLegacyCaption(kernel.getDocument()).text).toBe('夏季大促');
 
     act(() => kernel.undo());
-    expect(kernel.getDocument().caption.text).toBe('');
+    expect(getLegacyCaption(kernel.getDocument()).text).toBe('');
     expect(
       screen.queryByTestId('studio-caption-overlay'),
     ).not.toBeInTheDocument();
@@ -137,7 +139,21 @@ describe('CaptionPanel 输入提交与实时预览（CAP-02/PLY-07，TC-AUD-011/
 
   it('Esc 取消未提交编辑：文本回退到会话起点且不入历史', () => {
     const kernel = createEditorKernel({
-      doc: makeDoc({ text: '已提交文案', styleId: null }),
+      doc: {
+        ...makeDoc(),
+        captionBlocks: [
+          {
+            id: 'blk_bbbbbbbb-0001-4000-8000-000000000001',
+            kind: 'caption',
+            text: '已提交文案',
+            styleId: null,
+            startMs: 0,
+            durationMs: 3000,
+            posX: 0.5,
+            posY: 0.78,
+          },
+        ],
+      },
     });
     renderPair(kernel);
     expect(input().value).toBe('已提交文案');
@@ -171,8 +187,10 @@ describe('CaptionPanel 样式选择与空文本默认（CAP-04，FR-11-4，TC-AU
     const fourth = fxButtons()[3] as HTMLElement;
     fireEvent.click(fourth);
 
-    expect(kernel.getDocument().caption.text).toBe('好生意 · 看得见');
-    expect(kernel.getDocument().caption.styleId).toBe('fx-neon-outline');
+    expect(getLegacyCaption(kernel.getDocument()).text).toBe('好生意 · 看得见');
+    expect(getLegacyCaption(kernel.getDocument()).styleId).toBe(
+      'fx-neon-outline',
+    );
     expect(kernel.getHistoryDepth().past).toBe(2);
 
     // 输入框与叠加层同步回显默认文案。
@@ -195,27 +213,49 @@ describe('CaptionPanel 样式选择与空文本默认（CAP-04，FR-11-4，TC-AU
 
   it('非空文本点样式：仅 1 条 setCaptionStyle，文本不变；连点两次 undo/redo 逐档往返', () => {
     const kernel = createEditorKernel({
-      doc: makeDoc({ text: '夏季大促', styleId: null }),
+      doc: {
+        ...makeDoc(),
+        captionBlocks: [
+          {
+            id: 'blk_bbbbbbbb-0001-4000-8000-000000000001',
+            kind: 'caption',
+            text: '夏季大促',
+            styleId: null,
+            startMs: 0,
+            durationMs: 3000,
+            posX: 0.5,
+            posY: 0.78,
+          },
+        ],
+      },
     });
     renderPair(kernel);
 
     fireEvent.click(fxButtons()[3] as HTMLElement);
     expect(kernel.getHistoryDepth().past).toBe(1);
-    expect(kernel.getDocument().caption.text).toBe('夏季大促');
-    expect(kernel.getDocument().caption.styleId).toBe('fx-neon-outline');
+    expect(getLegacyCaption(kernel.getDocument()).text).toBe('夏季大促');
+    expect(getLegacyCaption(kernel.getDocument()).styleId).toBe(
+      'fx-neon-outline',
+    );
 
     fireEvent.click(fxButtons()[10] as HTMLElement);
     expect(kernel.getHistoryDepth().past).toBe(2);
-    expect(kernel.getDocument().caption.styleId).toBe('fx-hot-bestseller');
+    expect(getLegacyCaption(kernel.getDocument()).styleId).toBe(
+      'fx-hot-bestseller',
+    );
     expect(fxButtons()[10]).toHaveAttribute('aria-pressed', 'true');
     expect(fxButtons()[3]).toHaveAttribute('aria-pressed', 'false');
 
     act(() => kernel.undo());
-    expect(kernel.getDocument().caption.styleId).toBe('fx-neon-outline');
+    expect(getLegacyCaption(kernel.getDocument()).styleId).toBe(
+      'fx-neon-outline',
+    );
     act(() => kernel.undo());
-    expect(kernel.getDocument().caption.styleId).toBeNull();
+    expect(getLegacyCaption(kernel.getDocument()).styleId).toBeNull();
     act(() => kernel.redo());
-    expect(kernel.getDocument().caption.styleId).toBe('fx-neon-outline');
+    expect(getLegacyCaption(kernel.getDocument()).styleId).toBe(
+      'fx-neon-outline',
+    );
   });
 });
 

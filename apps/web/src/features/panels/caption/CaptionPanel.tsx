@@ -24,9 +24,10 @@ import type {
   MouseEvent as ReactMouseEvent,
 } from 'react';
 
-import { planCaptionStyleCommands } from '@hrvs/core';
-import type { EditSession, KernelInstance, Project } from '@hrvs/core';
+import { getLegacyCaption, planCaptionStyleCommands } from '@hrvs/core';
+import type { EditSession, KernelInstance } from '@hrvs/core';
 
+import { useServices } from '../../../servicesContext';
 import { useKernelDocument } from '../../../bootstrap/kernelBinding';
 import { cx } from '../../../lib/cx';
 import styles from './CaptionPanel.module.css';
@@ -50,7 +51,9 @@ export interface CaptionPanelProps {
   readonly fxStyles: readonly FxStyleView[];
 }
 
-type CaptionStyleId = NonNullable<Project['caption']['styleId']>;
+type CaptionStyleId = NonNullable<
+  ReturnType<typeof getLegacyCaption>['styleId']
+>;
 
 /**
  * 动态字幕面板（CAP-01～04）。
@@ -67,8 +70,11 @@ export function CaptionPanel({
   // 进行中的文本编辑会话（Enter/blur 提交、Esc 取消；null=无会话）。
   const editRef = useRef<EditSession | null>(null);
 
-  const text = doc.caption.text;
-  const selectedStyleId = doc.caption.styleId;
+  const { ids } = useServices();
+  // M1.5 A0 单例投影：面板读写首个字幕块（无块时由兼容命令建全宽块）。
+  const legacyCaption = getLegacyCaption(doc);
+  const text = legacyCaption.text;
+  const selectedStyleId = legacyCaption.styleId;
 
   const ensureSession = (): EditSession => {
     const existing = editRef.current;
@@ -128,6 +134,7 @@ export function CaptionPanel({
     // FR-11-4：空文本时规划器返回 [默认文案, 样式] 两条；非空仅样式一条。
     const commands = planCaptionStyleCommands(
       kernel.getDocument(),
+      ids,
       style.id as CaptionStyleId,
     );
     for (const command of commands) {

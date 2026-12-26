@@ -19,17 +19,16 @@ export function makeEnvelope(
 ): ProjectEnvelope {
   const iso = new Date(T0).toISOString();
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     kind: 'editor',
     id: 'proj_11111111-1111-4111-8111-111111111111',
     name: '演示作品A',
     merchant: { id: 'demo', name: '演示商家' },
     clips: [],
     media: [],
-    musicId: null,
-    volume: 35,
-    caption: '',
-    styleId: null,
+    musicBlocks: [],
+    audioBlocks: [],
+    captionBlocks: [],
     createdAt: iso,
     updatedAt: iso,
     ...over,
@@ -121,6 +120,8 @@ export function makeNonEmptyEnvelope(): ProjectEnvelope {
         aiPrompt: null,
         trimState: 'untrimmed',
         trimAdjustedByProbe: false,
+        clipVolume: 100,
+        clipMuted: false,
       },
     ],
     media: [

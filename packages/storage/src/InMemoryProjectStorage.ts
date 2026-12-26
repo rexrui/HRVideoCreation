@@ -126,6 +126,7 @@ export class InMemoryProjectStorage implements ProjectStoragePort {
     const parsed = parseProjectEnvelope(
       normalizeCurrentRowForParse(raw),
       this.sink,
+      this.ids,
     );
     if (!parsed.ok) {
       const record = buildQuarantineRecord({

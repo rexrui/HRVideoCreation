@@ -23,13 +23,16 @@ function doc(): Project {
     aiPrompt: null,
     trimState: 'confirmed',
     trimAdjustedByProbe: false,
+    clipVolume: 100,
+    clipMuted: false,
   };
   return {
     id: PID,
     name: 'K',
     clips: [clip],
-    music: { musicId: null, volume: 35 },
-    caption: { text: '', styleId: null },
+    musicBlocks: [],
+    audioBlocks: [],
+    captionBlocks: [],
   };
 }
 
@@ -174,7 +177,7 @@ describe('EditorKernel EditSession 句柄防御', () => {
     const session = kernel.beginEdit('setCaptionText');
     const changed = kernel.changeEdit(session, '临时');
     kernel.cancelEdit(changed);
-    expect(kernel.getDocument().caption.text).toBe('');
+    expect(kernel.getDocument().captionBlocks[0]?.text ?? '').toBe('');
     kernel.commitEdit(changed); // 已取消
     expect(kernel.getHistoryDepth()).toEqual({ past: 0, future: 0 });
   });
