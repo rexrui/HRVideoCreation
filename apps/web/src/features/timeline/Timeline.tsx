@@ -9,6 +9,7 @@
  * 刻度尺层 / 片段层（视频轨内窗口化）/ 播放头层顺序挂载；配乐、字幕为
  * 整宽摘要行。高频播放头在传 kernel 时由 KernelPlayhead 独立订阅。
  */
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { JSX } from 'react';
 
 import {
@@ -29,10 +30,12 @@ import type {
 } from '@hrvs/core';
 
 import { KernelPlayhead, PlayheadLayer } from './PlayheadLayer';
+import { PlayheadFollowScroll } from './PlayheadFollowScroll';
 import { RulerLayer } from './RulerLayer';
 import { AudioTrack, CaptionTrack, MusicTrack, VideoTrack } from './TrackRows';
 import type { BlockMoveRequest, BlockResizeRequest } from './BlockLayer';
 import { TimelineToolbar } from './TimelineToolbar';
+import { zoomAtTime } from './timelineZoom';
 import { useTimelineViewport } from './useTimelineViewport';
 import type { BlockSelection } from './blockSelection';
 import type { TimelineLabelDictionary } from './labels';
@@ -80,6 +83,14 @@ export interface TimelineViewProps extends TimelineCommandSeams {
   readonly onOpenTab?: ((tab: TimelineOpenTab) => void) | undefined;
   /** DEV2-02 刻度尺点击 seek（全局整数毫秒；工厂接 PlaybackState/内核）。 */
   readonly onSeek?: ((globalMs: number) => void) | undefined;
+  /** B7-6 双击刻度尺/双击片段块后的「seek 并播放」统一播放入口。 */
+  readonly onPlayFrom?: ((globalMs: number) => void) | undefined;
+  /** B7-6 双击视频片段：选中 + seek 全局起点 + 播放。 */
+  readonly onActivateClip?:
+    ((clipId: ClipId, globalStartMs: number) => void) | undefined;
+  /** B7-6 双击配乐/音频块：选中 + seek 起点 + 播放（字幕块双击=编辑）。 */
+  readonly onActivateBlock?:
+    ((selection: BlockSelection, globalStartMs: number) => void) | undefined;
   /** DEV2-02 片段落点排序（clipId + 目标下标，一条 reorderClips）。 */
   readonly onReorder?: ((clipId: ClipId, toIndex: number) => void) | undefined;
   /** FR-08-6① 系统文件拖入视频轨。 */
@@ -146,6 +157,9 @@ export function TimelineView({
   onRequestImport,
   onOpenTab,
   onSeek,
+  onPlayFrom,
+  onActivateClip,
+  onActivateBlock,
   onReorder,
   onDropFiles,
   onDropMaterial,
@@ -163,6 +177,49 @@ export function TimelineView({
   onCaptionActivate,
 }: TimelineViewProps): JSX.Element {
   const { containerRef, viewport } = useTimelineViewport();
+
+  // B7-7：自动跟随与 B7-5 锚定缩放回写 scrollLeft 共享的「程序式横滚期望值」，
+  // 二者产生的 scroll 事件不被跟随逻辑误判为用户手动横滚。
+  const programmaticScrollRef = useRef<number | null>(null);
+  // B7-5：Ctrl/Cmd+滚轮以指针横坐标为锚缩放（非 passive 才能阻止浏览器缩放）。
+  const pendingZoomScrollRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const element = containerRef.current;
+    if (element === null || onZoomChange === undefined) return undefined;
+
+    const handleWheel = (event: WheelEvent): void => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      const rect = element.getBoundingClientRect();
+      const result = zoomAtTime({
+        zoom,
+        deltaY: event.deltaY,
+        pointerOffsetPx: event.clientX - rect.left,
+        scrollLeftPx: element.scrollLeft,
+      });
+      if (!result.changed) return;
+      // zoom 应用后内容宽度在下一渲染帧改变；记录目标 scrollLeft，
+      // useLayoutEffect 在 DOM 更新后回写（指针下时间点不动）。
+      pendingZoomScrollRef.current = result.scrollLeftPx;
+      programmaticScrollRef.current = result.scrollLeftPx;
+      onZoomChange(result.zoom);
+    };
+
+    element.addEventListener('wheel', handleWheel, { passive: false });
+    return () => element.removeEventListener('wheel', handleWheel);
+  }, [containerRef, zoom, onZoomChange]);
+
+  // zoom 应用后的布局帧回写（此时内容宽度已按新 zoom 渲染）。
+  useLayoutEffect(() => {
+    const target = pendingZoomScrollRef.current;
+    if (target === null) return;
+    pendingZoomScrollRef.current = null;
+    const element = containerRef.current;
+    if (element !== null) {
+      element.scrollLeft = target;
+    }
+  }, [containerRef, zoom]);
 
   // 一帧一次投影入参：像素视口 → 毫秒视口（换算函数全部来自 core）。
   const scale = pxPerMs(zoom);
@@ -220,7 +277,16 @@ export function TimelineView({
             className={styles.main}
             style={{ width: `${contentWidthMs * scale}px` }}
           >
-            <RulerLayer ticks={ticks} zoom={zoom} onSeekMs={handleRulerSeek} />
+            <RulerLayer
+              ticks={ticks}
+              zoom={zoom}
+              onSeekMs={handleRulerSeek}
+              onPlayMs={
+                onSeek === undefined || doc.clips.length === 0
+                  ? undefined
+                  : onPlayFrom
+              }
+            />
 
             <VideoTrack
               doc={doc}
@@ -238,6 +304,7 @@ export function TimelineView({
               getClipAsset={getClipAsset}
               onDropFiles={onDropFiles}
               onDropMaterial={onDropMaterial}
+              onActivateClip={onActivateClip}
             />
             <AudioTrack
               doc={doc}
@@ -252,6 +319,7 @@ export function TimelineView({
               onResizeBlock={onResizeBlock ?? (() => undefined)}
               onDeleteBlock={onDeleteBlock ?? (() => undefined)}
               onToggleMute={onToggleBlockMute ?? (() => undefined)}
+              onActivateBlock={onActivateBlock}
             />
             <MusicTrack
               doc={doc}
@@ -267,6 +335,7 @@ export function TimelineView({
               onResizeBlock={onResizeBlock ?? (() => undefined)}
               onDeleteBlock={onDeleteBlock ?? (() => undefined)}
               onToggleMute={onToggleBlockMute ?? (() => undefined)}
+              onActivateBlock={onActivateBlock}
             />
             <CaptionTrack
               doc={doc}
@@ -285,7 +354,16 @@ export function TimelineView({
             />
 
             {kernel !== undefined ? (
-              <KernelPlayhead kernel={kernel} zoom={zoom} />
+              <>
+                <KernelPlayhead kernel={kernel} zoom={zoom} />
+                {/* B7-7 播放头自动滚动跟随（纯逻辑见 playheadFollow.ts）。 */}
+                <PlayheadFollowScroll
+                  kernel={kernel}
+                  zoom={zoom}
+                  containerRef={containerRef}
+                  programmaticScrollRef={programmaticScrollRef}
+                />
+              </>
             ) : (
               <PlayheadLayer playheadMs={playheadMs} zoom={zoom} />
             )}

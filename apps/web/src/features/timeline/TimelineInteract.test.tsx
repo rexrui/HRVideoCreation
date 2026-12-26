@@ -530,3 +530,93 @@ describe('DEV2-02 CutPanel（EDIT-01/02/03；TSR-5 §1-5）', () => {
     expect(onSplit).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('B7-6 双击定位（FR-M15-07）', () => {
+  beforeEach(installLayoutMocks);
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it('双击刻度尺：seek 到该点并播放（onPlayFrom）；单击仍只 seek', () => {
+    const onSeek = vi.fn();
+    const onPlayFrom = vi.fn();
+    render(
+      <TimelineView
+        doc={threeClips()}
+        zoom={1}
+        onSeek={onSeek}
+        onPlayFrom={onPlayFrom}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('studio-ruler'), { clientX: 56 });
+    expect(onSeek).toHaveBeenLastCalledWith(1000);
+    expect(onPlayFrom).not.toHaveBeenCalled();
+
+    fireEvent.doubleClick(screen.getByTestId('studio-ruler'), {
+      clientX: 112,
+    });
+    expect(onSeek).toHaveBeenLastCalledWith(2000);
+    expect(onPlayFrom).toHaveBeenCalledTimes(1);
+    expect(onPlayFrom).toHaveBeenLastCalledWith(2000);
+  });
+
+  it('TimelineKernel：双击刻度尺经同一播放缝 seekGlobal + requestPlay', () => {
+    const kernel = createEditorKernel({ doc: threeClips() });
+    const seekGlobal = vi.fn();
+    const requestPlay = vi.fn();
+    render(
+      <TimelineKernel kernel={kernel} playback={{ seekGlobal, requestPlay }} />,
+    );
+
+    fireEvent.doubleClick(screen.getByTestId('studio-ruler'), {
+      clientX: 336,
+    });
+    expect(seekGlobal).toHaveBeenLastCalledWith(6000);
+    expect(requestPlay).toHaveBeenCalledTimes(1);
+  });
+
+  it('双击视频片段：onActivateClip(clipId, 全局起点)；kernel 选中+seek+播放', () => {
+    const onActivateClip = vi.fn();
+    render(
+      <TimelineView
+        doc={threeClips()}
+        zoom={1}
+        onActivateClip={onActivateClip}
+      />,
+    );
+
+    const c1 = document.querySelector(
+      `[data-testid="studio-clip"][data-clip-id="${C1}"]`,
+    ) as HTMLElement;
+    fireEvent.doubleClick(c1);
+    // 首个片段 C1 全局起点 0
+    expect(onActivateClip).toHaveBeenCalledWith(C1, 0);
+  });
+
+  it('TimelineKernel：双击 C2 → 选中 C2、seekGlobal(4000)、requestPlay', () => {
+    const kernel = createEditorKernel({ doc: threeClips() });
+    const seekGlobal = vi.fn();
+    const requestPlay = vi.fn();
+    render(
+      <TimelineKernel kernel={kernel} playback={{ seekGlobal, requestPlay }} />,
+    );
+
+    const c2 = document.querySelector(
+      `[data-testid="studio-clip"][data-clip-id="${C2}"]`,
+    ) as HTMLElement;
+    fireEvent.doubleClick(c2);
+
+    expect(kernel.getSession().selectedClipId).toBe(C2);
+    expect(seekGlobal).toHaveBeenLastCalledWith(4000);
+    expect(requestPlay).toHaveBeenCalledTimes(1);
+  });
+
+  it('空工程双击刻度尺不播放（无片段守卫）', () => {
+    const onPlayFrom = vi.fn();
+    render(<TimelineView doc={makeDoc([])} zoom={1} onPlayFrom={onPlayFrom} />);
+    fireEvent.doubleClick(screen.getByTestId('studio-ruler'), { clientX: 56 });
+    expect(onPlayFrom).not.toHaveBeenCalled();
+  });
+});

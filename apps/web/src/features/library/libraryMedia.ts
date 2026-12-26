@@ -23,18 +23,20 @@ export const VIDEO_EXTENSIONS = [
 /** pending / unknown-duration / failed 片段的统一占位时长（FR-03-4：[0,5000]ms）。 */
 export const PLACEHOLDER_DURATION_MS = 5000;
 
-/** FR-04-1 / LIB-03 标题映射（素材、视频拼接共用「我的素材」）。 */
+/** FR-04-1 / LIB-03 标题映射（M1.5-A3 起仅素材 Tab 为网格）。 */
 const LIBRARY_TITLES: Readonly<Record<string, string>> = {
   materials: '我的素材',
-  join: '我的素材',
   cut: '视频剪辑',
   ai: 'AI视频素材生成',
   music: '音频',
   caption: '动态字幕',
 };
 
-/** 素材网格型 Tab（其余 Tab 渲染功能面板挂载点 studio-panel-<id>）。 */
-const MATERIAL_GRID_TABS: ReadonlySet<string> = new Set(['materials', 'join']);
+/**
+ * 素材网格型 Tab（其余 Tab 渲染功能面板挂载点 studio-panel-<id>）。
+ * FR-M15-05：「视频拼接」Tab 退役后仅素材 Tab 为网格型。
+ */
+const MATERIAL_GRID_TABS: ReadonlySet<string> = new Set(['materials']);
 
 export function isMaterialGridTab(tab: string | null | undefined): boolean {
   return tab !== null && tab !== undefined && MATERIAL_GRID_TABS.has(tab);

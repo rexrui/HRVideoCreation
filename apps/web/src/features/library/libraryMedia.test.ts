@@ -111,22 +111,23 @@ describe('formatMediaDuration（LIB-10 MM:SS）', () => {
   });
 });
 
-describe('libraryTitleForTab / isMaterialGridTab（FR-04-1/LIB-03/SHELL-14）', () => {
-  it('六 Tab 冻结标题逐字正确', () => {
+describe('libraryTitleForTab / isMaterialGridTab（FR-04-1/LIB-03/SHELL-14；FR-M15-05）', () => {
+  it('五 Tab 冻结标题逐字正确（join 已退役）', () => {
     expect(libraryTitleForTab('materials')).toBe('我的素材');
-    expect(libraryTitleForTab('join')).toBe('我的素材');
     expect(libraryTitleForTab('cut')).toBe('视频剪辑');
     expect(libraryTitleForTab('ai')).toBe('AI视频素材生成');
     expect(libraryTitleForTab('music')).toBe('音频');
     expect(libraryTitleForTab('caption')).toBe('动态字幕');
+    // 退役 join id 不重用：落到未知 Tab 回退素材标题，且不再是网格型。
+    expect(libraryTitleForTab('join')).toBe('我的素材');
   });
 
-  it('null/未知回退「我的素材」；仅 materials/join 为网格型', () => {
+  it('null/未知回退「我的素材」；仅 materials 为网格型', () => {
     expect(libraryTitleForTab(null)).toBe('我的素材');
     expect(libraryTitleForTab(undefined)).toBe('我的素材');
     expect(libraryTitleForTab('unknown')).toBe('我的素材');
     expect(isMaterialGridTab('materials')).toBe(true);
-    expect(isMaterialGridTab('join')).toBe(true);
+    expect(isMaterialGridTab('join')).toBe(false);
     expect(isMaterialGridTab('cut')).toBe(false);
     expect(isMaterialGridTab(null)).toBe(false);
   });

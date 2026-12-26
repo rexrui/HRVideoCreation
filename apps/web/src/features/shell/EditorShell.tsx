@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, JSX } from 'react';
 
-import { createSetProjectNameCommand } from '@hrvs/core';
+import { createSetProjectNameCommand, totalMs } from '@hrvs/core';
 import type { MediaId } from '@hrvs/core';
 import { FX_STYLES, MUSIC_TRACKS } from '@hrvs/constants';
 
@@ -17,7 +17,11 @@ import {
 } from '../persistence';
 import {
   BlockSelectionProvider,
+  BlockSelectionStore,
+  blockSelectionExists,
   createTimelineLabels,
+  deleteBlockSelection,
+  seekTimeline,
   TimelineKernel,
   useKernelDocumentSelector,
 } from '../timeline';
@@ -26,6 +30,7 @@ import { PlayerKernelHost, useStudioPlayback } from './PlayerKernelHost';
 import type { ShellTabId } from './shellTabs';
 import { ToolRail } from './ToolRail';
 import { TopBar } from './TopBar';
+import { useEditorShortcuts } from './useEditorShortcuts';
 import { useGlobalUndoRedo } from './useGlobalUndoRedo';
 import shellStyles from './EditorShell.module.css';
 
@@ -81,6 +86,9 @@ export function EditorShell({
 
   const [activeTab, setActiveTab] = useState<ShellTabId>(initialTab);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // M1.5-A1：壳显式持有块选中 store 并注入 Provider，使 B7 全局快捷键
+  // （Delete 块优先）与 TimelineKernel/块层共享同一 app 层会话态。
+  const blockSelectionStore = useMemo(() => new BlockSelectionStore(), []);
 
   // P1-missing/TC-PER-017（Q1-03 v1.1 裁决④）：唯一启动源是
   // services.bootRestore.missingMediaIds（bootDefaultServices 挂的 reconcile
@@ -149,12 +157,10 @@ export function EditorShell({
     fileInputRef.current?.click();
   }, []);
 
+  // FR-M15-05：切 Tab 无副作用（「视频拼接」Tab 已退役；导入心智=多段导入
+  // 即在主轨首尾相接，FR-03-1 导入路径 4→3）。
   const handleSelectTab = useCallback((id: ShellTabId): void => {
     setActiveTab(id);
-    // FR-02-2 / TC-SHL-001：「视频拼接」切换同时打开本地文件选择器。
-    if (id === 'join') {
-      fileInputRef.current?.click();
-    }
   }, []);
 
   const handleOpenTabFromTrack = useCallback(
@@ -315,8 +321,66 @@ export function EditorShell({
     }
   }, [services, toast]);
 
+  // ── FR-M15-07/B7 全局快捷键（useEditorShortcuts 单通道托管）───────────
+
+  // J/L、↑/↓：与播放器 |◀/▶| 按钮同语义——切选中+定位、不自动播放、首末夹紧。
+  const handleSelectAdjacentClip = useCallback(
+    (direction: -1 | 1): void => {
+      const doc = kernel.getDocument();
+      const currentId = kernel.getSession().selectedClipId;
+      const index = doc.clips.findIndex((clip) => clip.id === currentId);
+      if (index < 0) return;
+      const target = doc.clips[index + direction];
+      if (target !== undefined) {
+        kernel.setSelectedClip(target.id);
+      }
+    },
+    [kernel],
+  );
+
+  // Delete/Backspace：选中块优先（music/caption 普通删除、audio linked 走
+  // restoreClipAudio composite），否则删选中视频片段（deleteClips 夹紧语义）。
+  const handleDeleteSelection = useCallback((): void => {
+    const selection = blockSelectionStore.getSelection();
+    if (selection !== null && blockSelectionExists(kernel, selection)) {
+      deleteBlockSelection(kernel, selection);
+      blockSelectionStore.select(null);
+      return;
+    }
+    const result = services.deleteSelected();
+    if (!result.ok) {
+      toast.warning(commandRejectionMessage(result.reason));
+    }
+  }, [blockSelectionStore, kernel, services, toast]);
+
+  // ←/→ 步进播放头：整数毫秒钳 [0,totalMs]，只 seek 不改播放状态
+  // （FSM seek 保持当前 phase；跨片段同步选中由 seekTimeline 收口）。
+  const handleNudgePlayhead = useCallback(
+    (deltaMs: number): void => {
+      const doc = kernel.getDocument();
+      if (doc.clips.length === 0) return;
+      const next = Math.min(
+        totalMs(doc),
+        Math.max(0, Math.round(kernel.getSession().playheadMs + deltaMs)),
+      );
+      seekTimeline(kernel, playback, next);
+    },
+    [kernel, playback],
+  );
+
+  // Space/K：等价主播放按钮（PlaybackController.toggle；AI 片段 Toast 口径不变）。
+  const handleTogglePlay = useCallback(() => playback.toggle(), [playback]);
+
+  useEditorShortcuts({
+    onTogglePlay: handleTogglePlay,
+    onSelectAdjacent: handleSelectAdjacentClip,
+    onSplit: handleSplit,
+    onDeleteSelection: handleDeleteSelection,
+    onNudgePlayhead: handleNudgePlayhead,
+  });
+
   return (
-    <BlockSelectionProvider>
+    <BlockSelectionProvider store={blockSelectionStore}>
       <div className={shellStyles.shell} data-testid="studio-editor">
         {persistence !== null ? <StorageBanner /> : null}
         <TopBar
@@ -340,7 +404,11 @@ export function EditorShell({
             onRequestImport={requestImport}
             onReimportMedia={handleReimportMedia}
             functionPanel={
-              <FunctionPanelHost activeTab={activeTab} kernel={kernel} />
+              <FunctionPanelHost
+                activeTab={activeTab}
+                kernel={kernel}
+                onSplit={handleSplit}
+              />
             }
           />
           <div className={shellStyles.right}>

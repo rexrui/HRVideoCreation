@@ -125,6 +125,8 @@ export const S = {
   editPanel: 'studio-edit-panel',
   splitClipButton: 'studio-split-clip-button',
   editHint: 'studio-edit-hint',
+  // M1.5-A3（B5.2 拼接心智迁移，testid 待 QA-1 契约 v2 冻结）
+  editJoinHint: 'studio-edit-join-hint',
   audioPanel: 'studio-audio-panel',
   musicRow: 'studio-music-row',
   musicPreviewButton: 'studio-music-preview-button',
@@ -150,15 +152,8 @@ export const S = {
 
 export type TestId = (typeof S)[keyof typeof S];
 
-/* ── Tab 身份（SHELL-13 冻结六枚举，顺序固定） ─────────────────── */
-export const TAB_IDS = [
-  'materials',
-  'cut',
-  'join',
-  'ai',
-  'music',
-  'caption',
-] as const;
+/* ── Tab 身份（SHELL-13 v2：FR-M15-05 后五枚举，join 已退役、edTool=1 不复用） ── */
+export const TAB_IDS = ['materials', 'cut', 'ai', 'music', 'caption'] as const;
 export type TabId = (typeof TAB_IDS)[number];
 
 /* ── 冻结枚举 id（FR-10-2 / FR-11-5；与 @hrvs/constants 同源） ──── */

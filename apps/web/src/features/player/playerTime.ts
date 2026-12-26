@@ -41,18 +41,19 @@ export function sourceSecondsToLocalMs(
 }
 
 /**
- * 整数毫秒 → `HH:MM:SS`（Q1-03 PLY-09 冻结格式；原型 timeFmt 同口径）。
- * 非有限/负值归零；亚秒向下取整（8000ms → `00:00:08`，3661999ms → `01:01:01`）。
+ * 整数毫秒 → `MM:SS.s`（FR-M15-07/B7-8：M1.5 升 1 位小数；Q1-03 PLY-09 的
+ * data-current-ms/data-total-ms 毫秒属性不变，仅文本格式升级）。
+ * 非有限/负值归零；亚秒按十分之一秒向下取整（8000ms → `00:08.0`，
+ * 12300ms → `00:12.3`，3661999ms → `61:01.9`，分钟不封顶小时）。
  */
 export function formatTimecode(timeMs: number): string {
   const safeMs = Number.isFinite(timeMs) ? Math.max(0, timeMs) : 0;
-  const totalSeconds = Math.floor(safeMs / MS_PER_SECOND);
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-  return [hours, minutes, seconds]
-    .map((unit) => String(unit).padStart(2, '0'))
-    .join(':');
+  const tenths = Math.floor(safeMs / 100);
+  const totalWholeSeconds = Math.floor(tenths / 10);
+  const minutes = Math.floor(totalWholeSeconds / 60);
+  const seconds = totalWholeSeconds % 60;
+  const decimal = tenths % 10;
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${decimal}`;
 }
 
 /** 原画比例在 metadata 未就绪/尺寸非法时的冻结回退（FR-05-2；Q1-03 PLY-03）。 */

@@ -1,11 +1,12 @@
 import type { JSX, ReactNode } from 'react';
 
 /**
- * 左侧工具轨 6 Tab 契约（FR-02-1/2，TC-SHL-001；原型 railButton/icons L1223/1227）。
- * 顺序、key、data-edtool 映射与原型逐字对齐，QA 选择器清单（TSR-5）以此为准。
+ * 左侧工具轨 5 Tab 契约（FR-M15-05/FR-02-1，TC-SHL-001 v2/TC-M15-033）。
+ * M1.5-A3 起「视频拼接」Tab 退役：多段导入即在主轨首尾相接，无需独立功能。
+ * data-edtool 保留 0/3/4/5 原值不复排（M15-T2），**1 退役不重用**，
+ * QA 契约 v2 登记；2 在原型期即空缺，一并留空。
  */
-export type ShellTabId =
-  'materials' | 'cut' | 'join' | 'ai' | 'music' | 'caption';
+export type ShellTabId = 'materials' | 'cut' | 'ai' | 'music' | 'caption';
 
 export type TabPanelKind = 'material-grid' | 'function-panel';
 
@@ -15,8 +16,11 @@ export interface ShellTabMeta {
   readonly label: string;
   /** 素材库面板标题（原型 tab() 的标题映射 L1229）。 */
   readonly libraryTitle: string;
-  /** 原型 data-edtool 序号（素材 Tab 无该属性）。 */
-  readonly edTool?: 0 | 1 | 2 | 3 | 4 | 5;
+  /**
+   * 原型 data-edtool 序号（素材 Tab 无该属性）。
+   * M15-T2：join 退役后保留 0/3/4/5 原值不复排，1 永久留空不重用。
+   */
+  readonly edTool?: 0 | 3 | 4 | 5;
   /** material-grid=素材网格；function-panel=#edoptions 功能面板。 */
   readonly panel: TabPanelKind;
   /** 功能面板占位说明（后续 DEV3/DEV2 任务填充真实面板）。 */
@@ -55,14 +59,6 @@ const iconCut = (
     <circle cx="6" cy="6" r="3" />
     <circle cx="6" cy="18" r="3" />
     <path d="m8 8 13 13M8 16 21 3M14 10l-3 3" />
-  </RailIcon>
-);
-
-const iconJoin = (
-  <RailIcon>
-    <rect x="2" y="6" width="8" height="12" rx="2" />
-    <rect x="14" y="6" width="8" height="12" rx="2" />
-    <path d="M10 12h4" />
   </RailIcon>
 );
 
@@ -105,15 +101,6 @@ export const SHELL_TABS: readonly ShellTabMeta[] = [
     placeholder:
       '剪辑辅助面板：在播放位置分割、裁剪与片段排序（分割能力随 DEV2-02 / DEV3 接入）。',
     icon: iconCut,
-  },
-  {
-    id: 'join',
-    label: '视频拼接',
-    libraryTitle: '我的素材',
-    edTool: 1,
-    panel: 'material-grid',
-    placeholder: '',
-    icon: iconJoin,
   },
   {
     id: 'ai',

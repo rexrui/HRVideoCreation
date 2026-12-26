@@ -68,6 +68,9 @@ export interface VideoTrackProps {
   readonly onDropFiles?: ((files: readonly File[]) => void) | undefined;
   /** FR-08-6 ③素材池卡片拖入：载荷为 materialId。 */
   readonly onDropMaterial?: ((materialId: string) => void) | undefined;
+  /** B7-6 双击片段：选中 + seek 全局起点 + 播放。 */
+  readonly onActivateClip?:
+    ((clipId: ClipId, globalStartMs: number) => void) | undefined;
 }
 
 export function VideoTrack({
@@ -86,6 +89,7 @@ export function VideoTrack({
   getClipAsset,
   onDropFiles,
   onDropMaterial,
+  onActivateClip,
 }: VideoTrackProps): JSX.Element {
   // 原生 HTML5 拖入（系统文件/素材卡/合成 clip MIME）的内部高亮态。
   const [nativeDropActive, setNativeDropActive] = useState(false);
@@ -208,6 +212,7 @@ export function VideoTrack({
           onReorder={onReorder}
           onTrimClip={onTrimClip}
           getClipAsset={getClipAsset}
+          onActivateClip={onActivateClip}
         />
       )}
     </div>
@@ -234,6 +239,9 @@ export interface BlockTrackProps {
     restoredVolume?: number,
   ) => void;
   readonly onCaptionActivate?: (() => void) | undefined;
+  /** B7-6 配乐/音频块双击：选中 + seek 起点 + 播放。 */
+  readonly onActivateBlock?:
+    ((selection: BlockSelection, globalStartMs: number) => void) | undefined;
 }
 
 function BlockTrack({
@@ -252,6 +260,7 @@ function BlockTrack({
   onDeleteBlock,
   onToggleMute,
   onCaptionActivate,
+  onActivateBlock,
 }: BlockTrackProps): JSX.Element {
   const blocks =
     kind === 'music'
@@ -321,6 +330,7 @@ function BlockTrack({
         onDelete={onDeleteBlock}
         onToggleMute={onToggleMute}
         onCaptionActivate={onCaptionActivate}
+        onActivate={onActivateBlock}
       />
     </div>
   );

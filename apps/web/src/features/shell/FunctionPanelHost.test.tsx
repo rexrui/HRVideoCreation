@@ -44,10 +44,16 @@ describe('FunctionPanelHost（DEV5-04 三面板装配）', () => {
     ).toBeInTheDocument();
   });
 
-  it('cut 不挂功能面板（裁剪操作在时间轴/Inspector）', () => {
+  it('cut 挂载 CutPanel（分割说明 + 多段首尾相接说明 + 同通道分割按钮）', () => {
     mount('cut');
     expect(screen.queryByTestId('studio-audio-panel')).toBeNull();
     expect(screen.queryByTestId('studio-caption-panel')).toBeNull();
     expect(screen.queryByTestId('studio-ai-panel')).toBeNull();
+    expect(screen.getByTestId('studio-edit-panel')).toBeInTheDocument();
+    expect(screen.getByTestId('studio-edit-hint')).toBeInTheDocument();
+    expect(screen.getByTestId('studio-edit-join-hint')).toHaveTextContent(
+      '导入多段视频即自动首尾相接',
+    );
+    expect(screen.getByTestId('studio-split-clip-button')).toBeDisabled();
   });
 });

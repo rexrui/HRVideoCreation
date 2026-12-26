@@ -131,6 +131,12 @@ export interface ClipBlockProps {
   readonly sortable?: ClipSortableBinding | undefined;
   /** M1.5-A1：边缘修剪绑定；缺省（独立单测）不渲染热区。 */
   readonly trim?: ClipTrimBinding | undefined;
+  /**
+   * B7-6 双击片段：选中 + seek 到全局起点 + 播放。
+   * 参数为片段 id 与全局起点毫秒（本块 offsetMs）。
+   */
+  readonly onActivate?:
+    ((clipId: ClipId, globalStartMs: number) => void) | undefined;
 }
 
 /**
@@ -148,6 +154,7 @@ export const ClipBlock = memo(function ClipBlock({
   onSelect,
   sortable,
   trim,
+  onActivate,
 }: ClipBlockProps): JSX.Element {
   const scale = pxPerMs(zoom);
   // FR-08-4：宽度 = 时长 × pxPerMs，最小 2px。
@@ -171,6 +178,13 @@ export const ClipBlock = memo(function ClipBlock({
   const handleClick = (event: MouseEvent<HTMLButtonElement>): void => {
     event.stopPropagation();
     onSelect?.(clip.id);
+  };
+
+  // B7-6：双击片段=选中+定位起点+播放（两次 click 已完成选中，这里再显式保证）。
+  const handleDoubleClick = (event: MouseEvent<HTMLButtonElement>): void => {
+    if (onActivate === undefined) return;
+    event.stopPropagation();
+    onActivate(clip.id, offsetMs);
   };
 
   return (
@@ -202,6 +216,7 @@ export const ClipBlock = memo(function ClipBlock({
       )}
       style={blockStyle}
       onClick={handleClick}
+      onDoubleClick={handleDoubleClick}
     >
       {/* M1.5-A1 左右缘 8px 修剪热区：pointerdown 阻止冒泡到 dnd-kit 排序；
           AI 占位片段渲染 not-allowed 不可拖热区。 */}
@@ -292,6 +307,8 @@ interface SortableClipBlockProps {
   readonly missing?: boolean | undefined;
   readonly onSelect?: ((clipId: ClipId) => void) | undefined;
   readonly trim?: ClipTrimBinding | undefined;
+  readonly onActivate?:
+    ((clipId: ClipId, globalStartMs: number) => void) | undefined;
 }
 
 /** 排序容器内的片段块：把 useSortable 绑定注入纯展示 ClipBlock。 */
@@ -346,6 +363,9 @@ export interface ClipLayerProps {
    * 工厂对 from===to/越界返回 ok:false，调用方不得预派命令。
    */
   readonly onReorder?: ((clipId: ClipId, toIndex: number) => void) | undefined;
+  /** B7-6 双击片段：选中 + seek 全局起点 + 播放。 */
+  readonly onActivateClip?:
+    ((clipId: ClipId, globalStartMs: number) => void) | undefined;
   /** 修剪手势期读取片段资产描述符（ready 上界/占位 5000ms）。 */
   readonly getClipAsset?: ((clipId: ClipId) => MediaRef | null) | undefined;
   /** M1.5-A1：松手提交一次 trimClip（整数毫秒；调用方工厂最终裁决）。 */
@@ -370,6 +390,7 @@ export function ClipLayer({
   onReorder,
   getClipAsset,
   onTrimClip,
+  onActivateClip,
 }: ClipLayerProps): JSX.Element {
   // 拖拽进行中的纯视觉态（不进 doc/undo；R-P1-008）。
   const [activeId, setActiveId] = useState<ClipId | null>(null);
@@ -593,6 +614,7 @@ export function ClipLayer({
                   missingMediaIds?.has(clip.mediaId) === true
                 }
                 onSelect={onSelectClip}
+                onActivate={onActivateClip}
                 trim={
                   trimBinding === undefined
                     ? undefined

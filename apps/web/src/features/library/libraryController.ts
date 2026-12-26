@@ -61,14 +61,12 @@ export interface LibraryServices {
   readonly clock?: Clock | undefined;
 }
 
-/** ADR-0005 导入来源（facade 第二参；不参与裁决，仅留痕/未来遥测）。 */
+/**
+ * ADR-0005 导入来源（facade 第二参；不参与裁决，仅留痕/未来遥测）。
+ * M1.5-A3：'join-tab' 随「视频拼接」Tab 一并退役（枚举值不重用）。
+ */
 export type LibraryImportSource =
-  | 'file-input'
-  | 'button'
-  | 'import-zone'
-  | 'video-track'
-  | 'join-tab'
-  | 'reimport';
+  'file-input' | 'button' | 'import-zone' | 'video-track' | 'reimport';
 
 /**
  * LIB-16 缺失资产重导结果（P1-missing/TC-PER-017 延伸）：

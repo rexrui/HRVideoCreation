@@ -89,7 +89,7 @@ describe('PlayerKernelHost（DEV5-04 → DEV3-01 Player 装配）', () => {
 
     expect(screen.getByTestId('studio-play-button')).toBeEnabled();
     expect(screen.getByTestId('studio-time')).toHaveTextContent(
-      '00:00:00 / 00:00:05',
+      '00:00.0 / 00:05.0',
     );
     // 唯一播放 video 由 @hrvs/media DomVideoElementFactory 创建并由控制器挂入。
     const video = document.querySelector('[data-testid="studio-player-video"]');

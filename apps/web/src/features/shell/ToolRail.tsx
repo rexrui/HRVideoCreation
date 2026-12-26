@@ -11,8 +11,9 @@ export interface ToolRailProps {
 }
 
 /**
- * 左侧工具轨 6 Tab（FR-02-1/3）：素材/视频剪辑/视频拼接/AI素材/音频/动态字幕。
- * 只负责激活态与切换事件；「视频拼接」打开文件选择器等副作用由 EditorShell 编排。
+ * 左侧工具轨 5 Tab（FR-M15-05/FR-02-1/3，TC-M15-033）：
+ * 素材/视频剪辑/AI素材/音频/动态字幕（「视频拼接」M1.5-A3 退役，edTool=1 不复用）。
+ * 只负责激活态与切换事件；无切 Tab 副作用。
  */
 export function ToolRail({ active, onSelect }: ToolRailProps): JSX.Element {
   return (

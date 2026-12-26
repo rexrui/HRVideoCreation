@@ -88,6 +88,12 @@ export interface BlockLayerProps {
   ) => void;
   /** caption 块双击（占位/文本）→ 打开字幕面板并聚焦输入。 */
   readonly onCaptionActivate?: (() => void) | undefined;
+  /**
+   * B7-6 配乐/音频块双击：选中 + seek 到块起点 + 播放
+   * （字幕块双击沿用 onCaptionActivate 编辑语义，不播放）。
+   */
+  readonly onActivate?:
+    ((selection: BlockSelection, globalStartMs: number) => void) | undefined;
 }
 
 type TimedBlock = MusicBlock | AudioBlock | CaptionBlock;
@@ -173,6 +179,7 @@ export function BlockLayer({
   onDelete,
   onToggleMute,
   onCaptionActivate,
+  onActivate,
 }: BlockLayerProps): JSX.Element {
   const [gesture, setGesture] = useState<Gesture | null>(null);
   // 拖拽后压制合成 click（pointer 过阈值后浏览器仍会补发 click）。
@@ -372,10 +379,20 @@ export function BlockLayer({
     event: KeyboardEvent<HTMLDivElement>,
     block: TimedBlock,
   ): void => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    // 焦点在块上时四向键都归块上下文（A3 播放头方向键让位，PRD §B2.6/B7-4）：
+    // 块只能水平移动，↑/↓ 不派生命令但拦截，不触发全局上一段/下一段。
+    if (
+      event.key !== 'ArrowLeft' &&
+      event.key !== 'ArrowRight' &&
+      event.key !== 'ArrowUp' &&
+      event.key !== 'ArrowDown'
+    ) {
+      return;
+    }
     event.preventDefault();
     // 不冒泡：A3 全局播放头方向键在块聚焦时让位（PRD §B2.6）。
     event.stopPropagation();
+    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') return;
     const step = event.shiftKey
       ? KEYBOARD_MOVE_FINE_STEP_MS
       : KEYBOARD_MOVE_STEP_MS;
@@ -466,7 +483,11 @@ export function BlockLayer({
             style={{
               left: `${previewStart * scale}px`,
               width: `${Math.max(2, previewDuration * scale)}px`,
-              cursor: 'grab',
+              // B7-8：块体 grab；拖拽激活中 grabbing（内联样式优先于类，需随态切换）。
+              cursor:
+                isGesturing && gesture !== null && gesture.active
+                  ? 'grabbing'
+                  : 'grab',
             }}
             onPointerDown={(event) => startMove(event, block)}
             onPointerMove={handlePointerMove}
@@ -483,8 +504,14 @@ export function BlockLayer({
               onSeek(block.startMs);
             }}
             onKeyDown={(event) => handleKeyDown(event, block)}
-            onDoubleClick={() => {
-              if (kind === 'caption') onCaptionActivate?.();
+            onDoubleClick={(event) => {
+              // caption 块双击=编辑字幕（A1 语义优先）；其余块=选中+起点播放。
+              if (kind === 'caption') {
+                onCaptionActivate?.();
+                return;
+              }
+              event.stopPropagation();
+              onActivate?.({ kind, id: block.id }, block.startMs);
             }}
           >
             {canResizeEdges ? (
