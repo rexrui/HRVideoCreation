@@ -19,35 +19,47 @@ import type { KernelInstance } from '@hrvs/core';
 import type { BlockSelection } from './blockSelection';
 import type { TimelinePlaybackSeam } from './playbackSeam';
 
+/** 删除块结果：dispatched=是否实际派发；restoredLinkedAudio=本次是否走了恢复原音 composite。 */
+export interface DeleteBlockResult {
+  readonly dispatched: boolean;
+  readonly restoredLinkedAudio: boolean;
+}
+
+const NOT_DISPATCHED: DeleteBlockResult = {
+  dispatched: false,
+  restoredLinkedAudio: false,
+};
+
 /**
- * 删除选中块；返回是否实际派发命令。
- * 与 TimelineKernel.handleDeleteBlock 同源：linked 音频块删除=恢复原音 composite。
+ * 删除选中块；返回是否实际派发命令及是否触发「恢复原音」语义。
+ * 与 TimelineKernel.handleDeleteBlock 同源：linked 音频块删除=恢复原音 composite
+ * （PRD §B6.4，调用方据此 Toast「已恢复原视频声音」）。
  */
 export function deleteBlockSelection(
   kernel: KernelInstance,
   selection: BlockSelection,
-): boolean {
+): DeleteBlockResult {
   const current = kernel.getDocument();
   if (selection.kind === 'music') {
     const result = createDeleteMusicBlockCommand(current, selection.id);
-    if (!result.ok) return false;
+    if (!result.ok) return NOT_DISPATCHED;
     kernel.dispatch(result.command);
-    return true;
+    return { dispatched: true, restoredLinkedAudio: false };
   }
   if (selection.kind === 'caption') {
     const result = createDeleteCaptionBlockCommand(current, selection.id);
-    if (!result.ok) return false;
+    if (!result.ok) return NOT_DISPATCHED;
     kernel.dispatch(result.command);
-    return true;
+    return { dispatched: true, restoredLinkedAudio: false };
   }
   const block = current.audioBlocks.find((item) => item.id === selection.id);
-  const result =
-    block !== undefined && block.linkedClipId !== null
-      ? createRestoreClipAudioCommand(current, selection.id)
-      : createDeleteAudioBlockCommand(current, selection.id);
-  if (!result.ok) return false;
+  const isLinked = block !== undefined && block.linkedClipId !== null;
+  const result = isLinked
+    ? createRestoreClipAudioCommand(current, selection.id)
+    : createDeleteAudioBlockCommand(current, selection.id);
+  if (!result.ok) return NOT_DISPATCHED;
   kernel.dispatch(result.command);
-  return true;
+  return { dispatched: true, restoredLinkedAudio: isLinked };
 }
 
 /** 块选中是否仍指向文档中存在的块（删除/undo 后悬空清理）。 */

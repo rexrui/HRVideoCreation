@@ -14,7 +14,7 @@
  *   不入 undo 栈）；Esc/松手在自身 → 零命令；
  * - 拖拽开始时冻结虚拟化视窗，拖拽中边缘自动滚动也不卸载被拖/可见节点。
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { memo } from 'react';
 import type {
   CSSProperties,
@@ -137,6 +137,8 @@ export interface ClipBlockProps {
    */
   readonly onActivate?:
     ((clipId: ClipId, globalStartMs: number) => void) | undefined;
+  /** M1.5-A2 B6.2：该片段存在 linked 分离音频块 → 显示「原音已分离」角标。 */
+  readonly detached?: boolean | undefined;
 }
 
 /**
@@ -155,6 +157,7 @@ export const ClipBlock = memo(function ClipBlock({
   sortable,
   trim,
   onActivate,
+  detached = false,
 }: ClipBlockProps): JSX.Element {
   const scale = pxPerMs(zoom);
   // FR-08-4：宽度 = 时长 × pxPerMs，最小 2px。
@@ -275,6 +278,15 @@ export const ClipBlock = memo(function ClipBlock({
       <span className={styles.clipDuration} data-testid="studio-clip-duration">
         {formatClipDuration(durationMs)}
       </span>
+      {detached ? (
+        <span
+          className={styles.clipDetachedBadge}
+          data-testid="studio-clip-detached-badge"
+          title="原音已分离到音频轨"
+        >
+          原音已分离
+        </span>
+      ) : null}
       {missing ? (
         <span
           className={styles.clipMissingFlag}
@@ -309,6 +321,8 @@ interface SortableClipBlockProps {
   readonly trim?: ClipTrimBinding | undefined;
   readonly onActivate?:
     ((clipId: ClipId, globalStartMs: number) => void) | undefined;
+  /** M1.5-A2：存在 linked 分离音频块（透传 ClipBlock 角标）。 */
+  readonly detached?: boolean | undefined;
 }
 
 /** 排序容器内的片段块：把 useSortable 绑定注入纯展示 ClipBlock。 */
@@ -426,6 +440,16 @@ export function ClipLayer({
   );
 
   const scale = pxPerMs(zoom);
+  // M1.5-A2 B6.2：linked 分离块 → 片段「原音已分离」角标（随 doc 引用重算）。
+  const detachedClipIds = useMemo(
+    () =>
+      new Set(
+        doc.audioBlocks
+          .map((block) => block.linkedClipId)
+          .filter((id): id is ClipId => id !== null),
+      ),
+    [doc],
+  );
   const handleTrimPointerDown = (
     edge: 'start' | 'end',
     event: ReactPointerEvent<HTMLElement>,
@@ -615,6 +639,7 @@ export function ClipLayer({
                 }
                 onSelect={onSelectClip}
                 onActivate={onActivateClip}
+                detached={detachedClipIds.has(clip.id)}
                 trim={
                   trimBinding === undefined
                     ? undefined

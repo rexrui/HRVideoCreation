@@ -225,6 +225,25 @@
   white-space: nowrap;
 }
 
+/* M1.5-A2 B6.2：片段「原音已分离」角标（与 Inspector 同名 testid）。 */
+.clipDetachedBadge {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  max-width: calc(100% - 8px);
+  padding: 0 5px;
+  overflow: hidden;
+  border: 1px solid var(--ed-blue-border-hover, #5b82ff);
+  border-radius: 8px;
+  background: rgba(47, 107, 255, 0.22);
+  color: #d4deff;
+  font-size: 9px;
+  line-height: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
 /* TL-11/P1-missing：缺失素材黄标态（与 data-trim-adjusted 的调整态正交：
    adjusted 无填充样式，仅属性 + Inspector 提示；本态为黄色描边/底 + 警示行）。 */
 .clipMissing {
@@ -409,6 +428,23 @@
 .blockMute[data-muted='true'] {
   color: var(--ed-danger);
   opacity: 1;
+}
+
+/* M1.5-A2 B6.3：unlinked 音频块角标（独立移动/修剪后与原片解链）。 */
+.blockUnlinkedFlag {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: rgba(227, 189, 87, 0.18);
+  color: #e3bd57;
+  font-size: 9px;
+  line-height: 1;
+  pointer-events: none;
 }
 
 /* 左右缘 8px resize 热区（ew-resize；linked 音频块不渲染缘热区）。 */

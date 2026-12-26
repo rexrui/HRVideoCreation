@@ -75,8 +75,15 @@ async function playheadOffsetPx(
       '[data-testid="studio-playhead"]',
     );
     if (!body || !head) return Number.NaN;
+    // 原点取粘性「轨道标签」列右缘（时间轴坐标原点）：标签列 sticky left:0
+    // 占 68px 文档流，播放头在 .main 内按时间定位；直接对 body 左边测量会把
+    // 该槽宽计入（M1.5-A2 跑批定位的 A3 测量口径修正）。
+    const labels = body.querySelector<HTMLElement>('[class*="labels"]');
+    const gutter = labels ? labels.getBoundingClientRect().width : 0;
     return (
-      head.getBoundingClientRect().left - body.getBoundingClientRect().left
+      head.getBoundingClientRect().left -
+      body.getBoundingClientRect().left -
+      gutter
     );
   });
 }
@@ -464,10 +471,15 @@ test.describe('TC-M15-040 播放头自动滚动跟随（B7-7）', () => {
         timeout: 12_000,
       })
       .toBeTruthy();
-    // 触发后播放头保持在视口 30% 附近（容差到 45%：仅在越线瞬间回写）。
-    const offset = await playheadOffsetPx(page);
-    expect(offset).toBeLessThan(width * 0.45);
-    expect(offset).toBeGreaterThan(0);
+    // 触发是越 70% 后一次性回写到 30%，随后播放头继续推进：以 100ms 密采样轮询
+    // 捕获回写后的稳定窗口（容差到 45%），避免单帧测量竞态（A3 flake 加固；禁 sleep）。
+    await expect
+      .poll(() => playheadOffsetPx(page), {
+        timeout: 8_000,
+        intervals: [100],
+      })
+      .toBeLessThan(width * 0.45);
+    expect(await playheadOffsetPx(page)).toBeGreaterThan(0);
 
     // 用户手动向左横滚（deltaX 负值 → scrollLeft 减小、播放头右移），暂停本次跟随。
     const bodyBox = (await page.getByTestId(S.timelineBody).boundingBox()) as {
@@ -509,8 +521,12 @@ test.describe('TC-M15-040 播放头自动滚动跟随（B7-7）', () => {
         timeout: 8_000,
       })
       .toBeTruthy();
-    const resumedOffset = await playheadOffsetPx(page);
-    expect(resumedOffset).toBeLessThan(width * 0.45);
+    await expect
+      .poll(() => playheadOffsetPx(page), {
+        timeout: 8_000,
+        intervals: [100],
+      })
+      .toBeLessThan(width * 0.45);
 
     await page.keyboard.press('Space');
   });

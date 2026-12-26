@@ -104,6 +104,16 @@ export const S = {
   trimApplyButton: 'studio-trim-apply-button',
   trimFieldError: 'studio-trim-field-error',
   trimAdjustedHint: 'studio-trim-adjusted-hint',
+  // M1.5-A2 音量三件套/分离音频（testid 待 QA-1 契约 v2 冻结）
+  clipAudioSection: 'studio-clip-audio-section',
+  clipVolumeSlider: 'studio-clip-volume-slider',
+  clipMutedCheckbox: 'studio-clip-muted-checkbox',
+  detachAudioButton: 'studio-detach-audio-button',
+  clipDetachedBadge: 'studio-clip-detached-badge',
+  audioInspectorTitle: 'studio-audio-inspector-title',
+  audioBlockVolumeSlider: 'studio-audio-block-volume-slider',
+  audioBlockMutedCheckbox: 'studio-audio-block-muted-checkbox',
+  blockUnlinkedBadge: 'studio-block-unlinked-badge',
 
   /* 播放器 / 花字（§2.6） */
   player: 'studio-player',
@@ -219,6 +229,8 @@ export const COPY = {
   toastBatchBlocked: '请先添加并编辑视频，再使用批量操作。',
   toastAiClipUnplayable: '示例片段无实际视频，无法播放。',
   toastAudioUnavailable: '当前浏览器无法播放合成音乐',
+  toastTimelineAudioUnavailable: '当前浏览器无法播放合成音乐/分离音频',
+  toastRestoreClipAudio: '已恢复原视频声音',
   libraryEmpty: '导入视频后，可预览、剪辑或拼接素材',
   inspectorEmpty: '选择时间轴片段，调整起止时间或片段顺序。',
   inspectorFoot: 'P1 演示 · AI 素材及最终渲染将在后续阶段接入',

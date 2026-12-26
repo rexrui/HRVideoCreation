@@ -100,6 +100,7 @@ interface SetupOptions {
   initialClipId?: ClipId | null;
   resolveSource?: (clip: Clip) => string | null;
   onUnavailableClip?: (clip: Clip) => void;
+  onActiveClipChange?: (clipId: ClipId) => void;
 }
 
 function setup(options: SetupOptions) {
@@ -130,6 +131,7 @@ function setup(options: SetupOptions) {
         ? (options.doc.clips[0]?.id ?? null)
         : options.initialClipId,
     onUnavailableClip: options.onUnavailableClip,
+    onActiveClipChange: options.onActiveClipChange,
   });
   const host = document.createElement('div');
   document.body.appendChild(host);
@@ -399,5 +401,130 @@ describe('PlaybackController 单源约束（F-1 红线证据）', () => {
     controller.syncDocument();
     expect(controller.getSnapshot().state.clipId).toBeNull();
     expect(built[0]!.raw.getAttribute('src')).toBeNull();
+  });
+});
+
+describe('PlaybackController M1.5 §C.5 整片连播', () => {
+  it('片段到点自动接续下一段：回声选中、换源 autoplay、rAF 跨段续推、到总时长停止', () => {
+    // C1 [0,3000] dur3000；C2 [1000,6000] dur5000；总 8000。
+    const doc = makeProject([makeClip(C1, 0, 3000), makeClip(C2, 1000, 6000)]);
+    const onActiveClipChange = vi.fn();
+    const { controller, raf, built, sink } = setup({
+      doc,
+      initialClipId: C1,
+      onActiveClipChange,
+    });
+    const video = built[0]!;
+    vi.spyOn(video.raw, 'readyState', 'get').mockReturnValue(1);
+
+    controller.toggle(); // 播放 C1
+    expect(video.play).toHaveBeenCalledTimes(1);
+
+    // C1 到 sourceEnd=3.0s → FSM 接续 C2（playing@0）。
+    video.raw.currentTime = 3.0;
+    raf.step();
+    expect(controller.getSnapshot().state).toMatchObject({
+      clipId: C2,
+      phase: 'playing',
+      localMs: 0,
+    });
+    expect(onActiveClipChange).toHaveBeenCalledTimes(1);
+    expect(onActiveClipChange).toHaveBeenCalledWith(C2);
+    // 换源挂起 autoplay；metadata 就绪后定位 C2 sourceStart=1.0s 并起播。
+    expect(video.raw.src).toContain('media_2222');
+    video.raw.dispatchEvent(new Event('loadedmetadata'));
+    expect(video.raw.currentTime).toBeCloseTo(1.0, 6);
+    expect(video.play).toHaveBeenCalledTimes(2);
+    expect(raf.pendingHandle()).not.toBeNull();
+
+    // 跨段后 rAF tick 写入 C2 局部时间（source 2.2s − sourceStart 1.0s = 1200ms）。
+    video.raw.currentTime = 2.2;
+    raf.step();
+    expect(controller.getSnapshot().state.localMs).toBe(1200);
+    expect(controller.getSnapshot().globalMs).toBe(4200); // offset C2=3000 + 1200
+
+    // C2 到 sourceEnd=6.0s（local 5000=全片 total 8000）→ 末段停止。
+    video.raw.currentTime = 6.0;
+    raf.step();
+    expect(controller.getSnapshot().state).toMatchObject({
+      clipId: C2,
+      phase: 'idle',
+      localMs: 5000,
+    });
+    expect(controller.getSnapshot().globalMs).toBe(8000);
+    expect(sink.setPlaying).toHaveBeenLastCalledWith(false);
+    expect(raf.pendingHandle()).toBeNull();
+  });
+
+  it('连播进入无播放源片段：停止并回调 onUnavailableClip，不谎称 playing', () => {
+    const doc = makeProject([
+      makeClip(C1, 0, 3000),
+      makeClip(C2, 0, 3000, { kind: 'ai-placeholder', mediaId: null }),
+    ]);
+    const onUnavailableClip = vi.fn();
+    const onActiveClipChange = vi.fn();
+    const { controller, raf, built } = setup({
+      doc,
+      initialClipId: C1,
+      resolveSource: (clip) => (clip.mediaId === null ? null : 'blob:c1'),
+      onUnavailableClip,
+      onActiveClipChange,
+    });
+    const video = built[0]!;
+    vi.spyOn(video.raw, 'readyState', 'get').mockReturnValue(1);
+    controller.toggle();
+
+    video.raw.currentTime = 3.0;
+    raf.step();
+    expect(onActiveClipChange).toHaveBeenCalledWith(C2);
+    expect(onUnavailableClip).toHaveBeenCalledTimes(1);
+    expect(controller.getSnapshot().state.phase).toBe('idle');
+  });
+});
+
+describe('PlaybackController FR-M15-04① 片段原声音量', () => {
+  it('绑源即应用 clipVolume/clipMuted（默认 100/false 不改变响度）', () => {
+    const doc = makeProject([
+      makeClip(C1, 0, 5000, { clipVolume: 40, clipMuted: true }),
+    ]);
+    const { built } = setup({ doc });
+    const video = built[0]!.raw;
+    expect(video.volume).toBeCloseTo(0.4, 5);
+    expect(video.muted).toBe(true);
+  });
+
+  it('默认片段 volume=1/muted=false；documentChanged 音量命令即时写原生通道', () => {
+    const holder: { current: Project } = {
+      current: makeProject([makeClip(C1, 0, 5000)]),
+    };
+    const raf = createManualRaf();
+    const built: BuiltVideo[] = [];
+    const controller = new PlaybackController({
+      getDocument: () => holder.current,
+      videoFactory: {
+        create: () => {
+          const video = createVideo();
+          built.push(video);
+          return video.seam;
+        },
+      },
+      resolveSource: () => 'blob:c1',
+      raf,
+      initialClipId: C1,
+    });
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    controller.attachHost(host);
+    const video = built[0]!.raw;
+    expect(video.volume).toBe(1);
+    expect(video.muted).toBe(false);
+
+    // 模拟 setClipVolume/setClipMuted 命令提交后的新文档引用 → documentChanged。
+    holder.current = makeProject([
+      makeClip(C1, 0, 5000, { clipVolume: 20, clipMuted: true }),
+    ]);
+    controller.syncDocument();
+    expect(video.volume).toBeCloseTo(0.2, 5);
+    expect(video.muted).toBe(true);
   });
 });

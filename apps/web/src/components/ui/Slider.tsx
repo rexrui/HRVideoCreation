@@ -50,7 +50,9 @@ export function Slider({
         type="range"
         className={styles.input}
         aria-label={label}
+        aria-valuenow={value}
         aria-valuetext={valueText}
+        data-value={value}
         data-testid={testId}
         min={min}
         max={max}
