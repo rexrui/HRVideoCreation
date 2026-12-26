@@ -1,8 +1,11 @@
 /**
- * 逐片段播放 FSM（数据契约 §8；ADR-0003 §2.5；ADR-0004 §2.6；裁决 3；FR-09）。
- * 纯逻辑零 DOM：M1 逐片段播放，到片段终点自动暂停、不自动连播下一段
- * （FR-09-1/FR-09-7/TC-PLY-001）；到点暂停后再按播放从本片段起点重新开始，
- * 中途暂停再播放从暂停位置恢复。
+ * 整片连播 FSM（数据契约 §8；ADR-0003 §2.5；ADR-0004 §2.6；裁决 3；FR-09；
+ * M1.5 §C.5 正式变更 TC-PLY-001 v2）。
+ * 纯逻辑零 DOM：播放跨片段连续进行——当前片段到 sourceEnd（或媒体自然结束）
+ * 自动接续下一片段（不暂停、硬切无转场），到全片 totalMs 停止（idle@total）；
+ * 手动上一段/下一段/选中仍只切选中+定位、不自动播放（select 事件不携带 playing）。
+ * M1 旧语义（到片段终点自动暂停不连播）由 TC-PLY-001 v2 正式替换。
+ * 到点停止后再按播放从末片段起点重新开始，中途暂停再播放从暂停位置恢复。
  *
  * 毫秒域约定（FR-09-3）：`state.localMs` 是**片段内偏移**（相对本片段起点，
  * ∈ [0, duration]，duration = sourceEndMs − sourceStartMs）；全局播放头
@@ -72,12 +75,50 @@ function locateClip(doc: Project, clipId: ClipId | null): LocatedClip | null {
 }
 
 /**
- * 到点判定（FR-09-1/FR-09-5/TC-PLY-006）：到达或越过片段终点即暂停。
+ * 到点判定（FR-09-1/FR-09-5/TC-PLY-006）：到达或越过片段终点即到点。
  * 全内核唯一 1ms 容差（裁决 1）：`localMs + 1 >= duration` 视为到点，
  * 对外状态随后钳到 duration，不把越界值写入任何裁剪字段。
  */
 function hasReachedEnd(localMs: number, duration: number): boolean {
   return localMs + TIME_TOLERANCE_MS >= duration;
+}
+
+/**
+ * 连播顺序下一片段 id（M1.5 §C.5；数组序即主轨首尾相接序）。
+ * 末片段/找不到当前片段返回 null。FSM 不判素材可播放性（URL/探测态是
+ * 适配层知识）：连播进入无播放源片段时由 PlaybackController 停止+提示。
+ */
+export function nextClipId(
+  doc: Project,
+  clipId: ClipId | null,
+): ClipId | null {
+  if (clipId === null) return null;
+  const index = doc.clips.findIndex((clip) => clip.id === clipId);
+  if (index < 0) return null;
+  return doc.clips[index + 1]?.id ?? null;
+}
+
+/**
+ * 播放中到片段终点（M1.5 §C.5）：有下一段 → 接续（playing@下一段 localMs=0，
+ * 硬切无转场）；末片段 → idle@本片段 duration（=idle@totalMs）。
+ */
+function reachClipEndWhilePlaying(
+  state: PlaybackState,
+  doc: Project,
+): PlaybackState {
+  const index = doc.clips.findIndex((clip) => clip.id === state.clipId);
+  if (index < 0) return INITIAL_PLAYBACK_STATE;
+  const next = doc.clips[index + 1];
+  if (next !== undefined) {
+    return { clipId: next.id, phase: 'playing', localMs: 0 };
+  }
+  const last = doc.clips[index];
+  if (last === undefined) return INITIAL_PLAYBACK_STATE;
+  return {
+    clipId: last.id,
+    phase: 'idle',
+    localMs: clipDurationMs(last),
+  };
 }
 
 function onPlay(state: PlaybackState, doc: Project): PlaybackState {
@@ -112,10 +153,11 @@ function onTick(
   if (located === null) return INITIAL_PLAYBACK_STATE;
   if (!Number.isFinite(rawLocalMs)) return state;
 
-  // FR-09-5/TC-PLY-006：越界（如 end=3000 而 timeupdate 抛到 3200）立即暂停，
-  // 对外 localMs 精确钳到 duration；不设秒级越界容差，也不回写 trim。
+  // FR-09-5/TC-PLY-006 + M1.5 §C.5：越界（如 end=3000 而 timeupdate 抛到 3200）
+  // 到点——播放中自动接续下一段（playing@next localMs=0），末片段才 idle@duration；
+  // 对外 localMs 精确钳到 duration，不设秒级越界容差，也不回写 trim。
   if (hasReachedEnd(rawLocalMs, located.duration)) {
-    return { ...state, phase: 'idle', localMs: located.duration };
+    return reachClipEndWhilePlaying(state, doc);
   }
   const localMs = clampMs(rawLocalMs, 0, located.duration);
   if (localMs === state.localMs) return state;
@@ -125,7 +167,11 @@ function onTick(
 function onClipEnded(state: PlaybackState, doc: Project): PlaybackState {
   const located = locateClip(doc, state.clipId);
   if (located === null) return INITIAL_PLAYBACK_STATE;
-  // 媒体元素 'ended' 与到点 tick 同态：停在本片段终点、不推进下一段。
+  // 播放中媒体自然结束（unknown-duration 实际时长短于裁剪占位等）与到点 tick
+  // 同态：M1.5 §C.5 自动接续下一段；非播放态（暂停后残余 ended）停在本片段终点。
+  if (state.phase === 'playing') {
+    return reachClipEndWhilePlaying(state, doc);
+  }
   return { ...state, phase: 'idle', localMs: located.duration };
 }
 
@@ -178,10 +224,10 @@ function onDocumentChanged(state: PlaybackState, doc: Project): PlaybackState {
     return INITIAL_PLAYBACK_STATE;
   }
   // 裁剪/探测回写改变 duration：把 localMs 重新钳进新区间；
-  // 播放中若已到新终点则同到点语义暂停（FR-16-4 联动）。
+  // 播放中若已到新终点则同到点语义——M1.5 §C.5 自动接续下一段（末片段才停）。
   const localMs = clampMs(state.localMs, 0, located.duration);
   if (state.phase === 'playing' && hasReachedEnd(localMs, located.duration)) {
-    return { clipId: state.clipId, phase: 'idle', localMs: located.duration };
+    return reachClipEndWhilePlaying(state, doc);
   }
   if (localMs === state.localMs) return state;
   return { ...state, localMs };
