@@ -14,7 +14,7 @@
  * } from '@hrvs/audio';
  *
  * const audio = new WebAudioPreview({
- *   volume: kernel.getDocument().music.volume, // 默认 35（DEFAULT_VOLUME）
+ *   volume: 35, // M1.5 起为配乐块音量（MUSIC_DEFAULT_VOLUME/DEFAULT_VOLUME=35）
  *   factory: new BrowserAudioContextFactory(), // AudioContext 唯一 seam（TSR-6）
  *   onUnavailable: () => toast.error('当前浏览器无法播放合成音乐'),
  * });

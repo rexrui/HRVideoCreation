@@ -512,6 +512,29 @@ describe('moveBlock/resizeBlock（三类块通用；钳 totalMs、不 ripple）'
     ).toBe(false);
   });
 
+  it('linked 音频块：用户 move 拒绝（投影块随 trim/reorder，移动即解链留 A1）', () => {
+    // G1 B1：moveBlock 必须与 resizeBlock 对称拒绝 linked 块，否则用户移动会被
+    // 下一次结构投影静默覆盖、且载荷无法 undo 解链（PRD §B6.3）。
+    const linkedKernel = createEditorKernel({
+      doc: {
+        ...doc(),
+        audioBlocks: [audioBlock(B1, { linkedClipId: C1, startMs: 2000 })],
+      },
+    });
+    const move = createMoveBlockCommand(linkedKernel.getDocument(), {
+      kind: 'audio',
+      blockId: B1,
+      desiredStartMs: 4000,
+      gestureId: 'm',
+    });
+    expect(move.ok).toBe(false);
+    if (move.ok) throw new Error('linked move must be rejected');
+    expect(move.reason).toBe('move-linked-block-projects-with-clip');
+    // 文档不变（仍是投影位置 2000）。
+    expect(linkedKernel.getDocument().audioBlocks[0]?.startMs).toBe(2000);
+    expect(linkedKernel.getHistoryDepth().past).toBe(0);
+  });
+
   it('resolveBlockResize 纯函数：caption 时钟跨度 max(total,3000)', () => {
     const d = doc([
       clip(C1, { trim: { sourceStartMs: 0, sourceEndMs: 1000 } }),

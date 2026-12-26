@@ -703,6 +703,12 @@ export function createMoveBlockCommand(
   const blocks = blockArray(doc, input.kind);
   const current = blocks.find((b) => b.id === input.blockId);
   if (current === undefined) return fail(`block-not-found:${input.blockId}`);
+  // linked 音频块是片段投影：用户独立移动必须先解链（PRD §B6.3）。A0 与 resize
+  // 对称直接拒绝（避免移动被后续 trim/reorder 投影静默覆盖、且载荷无法 undo 解链）；
+  // A1 以「detach + move」扩展载荷（或 composite）实现移动即解链。
+  if (input.kind === 'audio' && (current as AudioBlock).linkedClipId !== null) {
+    return fail('move-linked-block-projects-with-clip');
+  }
   if (!Number.isInteger(input.desiredStartMs) || input.desiredStartMs < 0) {
     return fail('move-block-bad-start');
   }
