@@ -1,23 +1,40 @@
 #!/usr/bin/env node
 /* global window */
 /**
- * M1.5-C1 真实编码验证 + R1 帧精确证据（ADR-0012 §8/§9-R1/R8/R9；任务 C1-6/8）。
+ * M1.5-C1 真实编码验证 + R1 帧精确证据（ADR-0012 §8/§9-R1/R8/R9；任务 C1-6/8，
+ * C4 接入 export-verify CI 作业与节拍断言）。
  *
- * 做四件事（全部本机可复现，CI 是否跑 ffprobe 由 C4 与 ubuntu ffmpeg 协商）：
+ * 做四件事（全部本机可复现；CI 由 .github/workflows/export-verify.yml 调度）：
  *  1. 确保烧帧号 fixture（缺失则调 make_fixtures.py，Pillow 生成 + ffmpeg 编码）；
  *  2. 确保 apps/web/dist 含 export-harness.html（缺则跑 pnpm build），
- *     起 vite preview（默认 4317）；
- *  3. Playwright chromium 打开 export-harness.html，走**产品代码**
- *     renderVideo 真实编码 4 个规格组合（720×1280 / 1080×1920 / 1920×1080 /
- *     1080×1080，R9），回收 MP4 base64 与每帧 16×16 源帧指纹；
- *  4. ffprobe 断言 h264/yuv420p/30fps/90 帧/尺寸 + moov 前置（R8/§8.1），
- *     并把浏览器顺序 seek 得到的帧指纹与 ffmpeg 顺序解码的 fixture 帧做
- *     逐帧最优匹配（90/90、无重复/跳帧）——R1 自动化证据。
+ *     起 vite preview（默认 4317）与支持 Range(206) 的 fixture 静态服务（4319）；
+ *  3. Playwright 打开 export-harness.html，走**产品代码** renderVideo 真实编码
+ *     4 个规格组合（720×1280 / 1080×1920 / 1920×1080 / 1080×1080，R9），
+ *     回收 MP4 base64；
+ *  4. ffprobe 断言 h264/yuv420p/color_range=tv/30fps/帧数±1/尺寸 + moov 前置
+ *     （R8/§8.1），并从**产物 MP4 底部 24bit 条码带**逐帧解码全局帧号，要求
+ *     序列恰为 0..N-1（90/90、无重复/跳帧，长 GOP 900/900）——R1 自动化证据。
+ *     产物若含音轨（C3 音频总装合入后），自动调 beat_sync.mjs 做 ≤80ms
+ *     节拍音画同步断言；当前 C1 harness 为 video-only，结果记 skipped。
+ *
+ * 通道（N6，R8 分层裁决）：
+ *  - 推荐系统 Chrome/Edge channel：`--channel=chrome` 或
+ *    `EXPORT_VERIFY_CHANNEL=chrome`。Playwright 内置 Chromium 在 macOS headless
+ *    的 VideoToolbox 路径已知忽略 colorSpace 出 yuvj420p（环境问题，非产品缺陷），
+ *    故未显式指定时本脚本会探测本机系统 Chrome 并默认使用；探测不到才回退内置
+ *    chromium 并打印警告（该通道下 pixFmtYuv420p 断言可能红）。
+ *  - CI ubuntu-latest 由 export-verify.yml 显式 EXPORT_VERIFY_CHANNEL=chrome。
  *
  * 可选 --long：追加 2 个 30s 长 GOP 样本（各 900 帧，R1 长 GOP 要求）。
+ * 节拍断言门控（甲 SA G1 PR#68 F1）：默认**仅当产物被 beat_sync 识别为节拍轨**
+ * （≥3 拍落在 500ms 网格且覆盖率 ≥80%）或 case 显式 `requireBeat:true` 时，
+ * beat fail 才计入退出码；普通有声产物与 C3 全程无声工程的静音 AAC 床只把
+ * beat 报告写入 evidence（beatGate=report-only），不判失败。`--require-beat`
+ * （或 REQUIRE_BEAT=1）对全部含音轨产物强制启用节拍硬断言，供节拍工程片值守跑。
  * 产物与 evidence.json 写 .fixtures-cache/export-verify/（gitignore）。
  *
- * 用法：node scripts/export-verify/verify.mjs [--port 4317] [--skip-build] [--long]
+ * 用法：node scripts/export-verify/verify.mjs [--port 4317] [--skip-build]
+ *          [--long] [--channel=chrome|msedge] [--only=<case-id>] [--require-beat]
  */
 import { spawn, spawnSync } from 'node:child_process';
 import {
@@ -34,6 +51,8 @@ import { fileURLToPath } from 'node:url';
 
 import { chromium } from '@playwright/test';
 
+import { analyzeBeatSync } from './beat_sync.mjs';
+
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const webDir = join(repoRoot, 'apps/web');
 const cacheDir = join(repoRoot, '.fixtures-cache', 'export-verify');
@@ -47,9 +66,60 @@ const BASE_URL = `http://127.0.0.1:${PORT}`;
 const FIXTURE_BASE_URL = `http://127.0.0.1:${FIXTURE_PORT}`;
 const RUN_LONG = args.has('--long');
 const SKIP_BUILD = args.has('--skip-build');
-const ONLY = [...args]
-  .find((a) => a.startsWith('--only='))
-  ?.slice('--only='.length);
+const argValue = (prefix) =>
+  [...args].find((a) => a.startsWith(prefix))?.slice(prefix.length);
+const ONLY = argValue('--only=');
+
+/**
+ * N6/R8：未显式给 --channel/EXPORT_VERIFY_CHANNEL 时探测本机系统 Chrome。
+ * 内置 Playwright Chromium 在 macOS headless 已知走 VideoToolbox 忽略
+ * colorSpace 出 yuvj420p（红路径）；探测不到才回退（并在 main 打印警告）。
+ */
+function detectSystemChannel() {
+  if (process.platform === 'darwin') {
+    const candidates = [
+      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+      '/Applications/Google Chrome Beta.app/Contents/MacOS/Google Chrome Beta',
+      '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+    ];
+    if (candidates.some((p) => existsSync(p))) {
+      return existsSync(candidates[0]) ? 'chrome' : 'msedge';
+    }
+    return null;
+  }
+  if (process.platform === 'linux') {
+    for (const name of [
+      'google-chrome',
+      'google-chrome-stable',
+      'microsoft-edge',
+    ]) {
+      const result = spawnSync('which', [name], { encoding: 'utf8' });
+      if (result.status === 0)
+        return name.includes('edge') ? 'msedge' : 'chrome';
+    }
+    return null;
+  }
+  if (process.platform === 'win32') {
+    const candidates = [
+      'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+      'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+      'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    ];
+    if (candidates.some((p) => existsSync(p))) {
+      return candidates[2] && !existsSync(candidates[0]) ? 'msedge' : 'chrome';
+    }
+  }
+  return null;
+}
+
+const CHANNEL =
+  process.env.EXPORT_VERIFY_CHANNEL ||
+  argValue('--channel=') ||
+  detectSystemChannel();
+
+// F1：显式强制全部 case 启用节拍硬断言（节拍工程片/值守跑）。
+const REQUIRE_BEAT =
+  args.has('--require-beat') || process.env.REQUIRE_BEAT === '1';
 
 const SHORT_FIXTURE = 'frameburn-720x1280-3s.mp4';
 const LONG_FIXTURES = [
@@ -278,7 +348,7 @@ function ffprobe(file) {
       '-select_streams',
       'v:0',
       '-show_entries',
-      'stream=codec_name,profile,width,height,pix_fmt,r_frame_rate,avg_frame_rate,nb_frames',
+      'stream=codec_name,profile,width,height,pix_fmt,r_frame_rate,avg_frame_rate,nb_frames,color_range,color_space,color_primaries,color_transfer',
       '-show_entries',
       'format=duration',
       '-of',
@@ -441,6 +511,50 @@ async function runCase(browser, testCase) {
 
   const r1 = testCase.r1 ? evaluateBarcodeR1(mp4Path, testCase) : null;
 
+  // C4 §2 + F1 门控（甲 SA G1 PR#68）：对每个产物跑节拍分析并写 evidence，
+  // 但是否把 beat fail 计入退出码取决于 beatGate——默认仅节拍轨（检出网格拍点）
+  // 或显式 --require-beat / case.requireBeat 才硬断言；C3 静音 AAC 床与普通
+  // 混音产物为 report-only，避免「拿节拍检测器分析不含节拍的产物」误红。
+  // 当前 C1 harness 为 video-only，analyzeBeatSync 返回 skipped(no-audio-track)。
+  const beatForced = REQUIRE_BEAT || testCase.requireBeat === true;
+  let beat;
+  try {
+    beat = analyzeBeatSync(mp4Path, {
+      label: testCase.id,
+      expectedDurationSec: testCase.frames / 30,
+      expectBeats: beatForced,
+    });
+  } catch (error) {
+    beat = { status: 'error', label: testCase.id, message: String(error) };
+  }
+
+  // C4 §1 音轨断言（ADR-0012 §8.1(b)）：C3 音频总装合入、产物含音轨后自动
+  // 生效——aac / 48kHz / 立体声（全程无声工程也必须是静音 AAC 立体声床）。
+  // 当前 C1 harness 为 video-only，checks.audioAac48kStereo=null 表示「待 C3
+  // 合入后打开」，不计失败。注意：自动生效的只有**音轨规格**断言；节拍 ≤80ms
+  // 硬断言按上面的 beatGate 门控（F1），并非对所有含音轨产物自动启用。
+  if (beat?.audio) {
+    checks.audioAac48kStereo =
+      beat.audio.codecName === 'aac' &&
+      beat.audio.sampleRate === 48_000 &&
+      beat.audio.channels === 2;
+  } else {
+    checks.audioAac48kStereo = null;
+  }
+
+  const beatEnforced =
+    beat?.status !== 'error' &&
+    Boolean(beat?.audio) &&
+    (beatForced || beat?.beatTrack?.detected === true);
+  const beatGate =
+    beat?.status === 'error'
+      ? 'analysis-error'
+      : !beat?.audio
+        ? 'skipped-no-audio'
+        : beatEnforced
+          ? 'enforced'
+          : 'report-only-not-beat-track';
+
   const result = {
     id: testCase.id,
     mp4Path: relativeRepo(mp4Path),
@@ -452,6 +566,10 @@ async function runCase(browser, testCase) {
       width: stream.width,
       height: stream.height,
       pix_fmt: stream.pix_fmt,
+      color_range: stream.color_range,
+      color_space: stream.color_space,
+      color_primaries: stream.color_primaries,
+      color_transfer: stream.color_transfer,
       r_frame_rate: stream.r_frame_rate,
       nb_frames: stream.nb_frames,
       formatDuration: probe.format?.duration,
@@ -460,11 +578,15 @@ async function runCase(browser, testCase) {
     mdatPos,
     checks,
     r1,
+    beat,
+    beatGate,
+    beatEnforced,
     pageErrors,
     logs: harness.logs,
   };
+  // null = 条件未就绪的显式 SKIP（当前 audioAac48kStereo 待 C3 音轨），不算失败。
   const failedChecks = Object.entries(checks)
-    .filter(([, ok]) => !ok)
+    .filter(([, ok]) => ok === false)
     .map(([key]) => key);
   if (failedChecks.length > 0) {
     throw new Error(
@@ -476,12 +598,28 @@ async function runCase(browser, testCase) {
       `[${testCase.id}] R1 条码帧顺序断言失败：exactOrder=${r1.exactOrder}/${r1.expectedFrames} decoded=${r1.decodedFrames} adjacentDup=${r1.adjacentDuplicates} firstMismatches=${JSON.stringify(r1.firstMismatches)}`,
     );
   }
+  const beatNote =
+    beat?.status === 'pass'
+      ? ` | beat ${beat.matches.length}/${beat.expectedBeatCount} maxΔ=${beat.maxAbsFrameDeltaMs}ms [${beatGate}]`
+      : beat?.status === 'fail'
+        ? ` | beat FAIL ${beat.matches.length}/${beat.expectedBeatCount} maxΔ=${beat.maxAbsFrameDeltaMs}ms [${beatGate}${beatEnforced ? '' : '-nonblocking'}]`
+        : ` | beat ${beat?.status ?? 'unknown'} [${beatGate}]`;
   console.log(
-    `  ✓ ${stream.codec_name} ${stream.profile ?? ''} ${stream.width}x${stream.height} ${stream.pix_fmt} ${stream.r_frame_rate} frames=${stream.nb_frames} moov@${moovPos}<mdat@${mdatPos} ${harness.bytes}B` +
+    `  ✓ ${stream.codec_name} ${stream.profile ?? ''} ${stream.width}x${stream.height} ${stream.pix_fmt}/${stream.color_range ?? '?'} ${stream.r_frame_rate} frames=${stream.nb_frames} moov@${moovPos}<mdat@${mdatPos} ${harness.bytes}B` +
       (r1
         ? ` | R1 barcode ${r1.exactOrder}/${r1.decodedFrames} dup=${r1.adjacentDuplicates}`
-        : ''),
+        : '') +
+      beatNote,
   );
+  if (
+    beat?.status === 'fail' &&
+    beatEnforced &&
+    process.env.BEAT_STRICT !== '0'
+  ) {
+    throw new Error(
+      `[${testCase.id}] 节拍音画同步断言失败（beatGate=${beatGate}）：matched=${beat.matches.length}/${beat.expectedBeatCount} missed=${JSON.stringify(beat.missed)} extra=${JSON.stringify(beat.extraOnsetsSec)} maxΔ=${beat.maxAbsFrameDeltaMs}ms`,
+    );
+  }
   return result;
 }
 
@@ -498,22 +636,35 @@ async function main() {
     generatedAt: new Date().toISOString(),
     node: process.version,
     platform: process.platform,
-    engine: 'playwright-chromium',
+    engine: CHANNEL ? `channel:${CHANNEL}` : 'playwright-chromium',
+    channelSource: process.env.EXPORT_VERIFY_CHANNEL
+      ? 'EXPORT_VERIFY_CHANNEL'
+      : argValue('--channel=')
+        ? '--channel'
+        : CHANNEL
+          ? 'auto-detected-system-browser'
+          : 'bundled-chromium-fallback',
     cases: [],
   };
+  if (!CHANNEL) {
+    console.warn(
+      '⚠ 未找到系统 Google Chrome/Edge，回退 Playwright 内置 Chromium。' +
+        '该通道在 macOS headless 已知可能出 yuvj420p/full-range（N6/R8 环境问题，' +
+        '非产品缺陷）；如 pixFmtYuv420p 断言变红，请安装系统 Chrome 后重试，' +
+        '或显式传 --channel=chrome / EXPORT_VERIFY_CHANNEL=chrome。',
+    );
+  } else {
+    console.log(`浏览器通道：${CHANNEL}（${evidence.channelSource}）`);
+  }
   let browser;
   try {
     await waitForServer();
-    // EXPORT_VERIFY_CHANNEL=chrome|msedge：用系统稳定通道（R8 实测：本机
-    // Playwright 内置 Chromium 161 headless 的 VideoToolbox 编码忽略
-    // colorSpace.range 产出 yuvj420p；系统 Chrome 159 正确产 yuv420p/tv。
-    // CI ubuntu/msedge 矩阵由 C4 接入，默认仍用 Playwright chromium）。
-    const channel = process.env.EXPORT_VERIFY_CHANNEL;
+    // R8 分层裁决：产物级 yuv420p/tv 硬断言只在系统 Chrome/Edge channel 通道
+    // 与 C4 export-verify CI 作业运行；Playwright 三 e2e project 不承担色彩断言。
     browser = await chromium.launch({
       headless: true,
-      ...(channel ? { channel } : {}),
+      ...(CHANNEL ? { channel: CHANNEL } : {}),
     });
-    evidence.engine = channel ? `channel:${channel}` : 'playwright-chromium';
     const page0 = await browser.newPage();
     evidence.engineUserAgent = await page0.evaluate(() => navigator.userAgent);
     await page0.close();
@@ -532,23 +683,55 @@ async function main() {
   const evidencePath = join(outDir, 'evidence.json');
   writeFileSync(evidencePath, JSON.stringify(evidence, null, 2));
 
-  console.log('\n━━━ M1.5-C1 验证汇总 ━━━');
+  console.log('\n━━━ M1.5-C1/C4 验证汇总 ━━━');
   for (const c of evidence.cases) {
+    const beatSummary =
+      c.beat?.status === 'pass'
+        ? `beat=${c.beat.matches.length}/${c.beat.expectedBeatCount}[${c.beatGate}]`
+        : `beat=${c.beat?.status ?? '—'}[${c.beatGate ?? '—'}]`;
     console.log(
-      `${c.id.padEnd(22)} ${c.ffprobe.codec_name}/${c.ffprobe.pix_fmt} ${c.ffprobe.width}x${c.ffprobe.height} frames=${c.ffprobe.nb_frames} moov-front=${c.checks.moovBeforeMdat} R1=${c.r1 ? `${c.r1.exactOrder}/${c.r1.decodedFrames}` : '—'}`,
+      `${c.id.padEnd(22)} ${c.ffprobe.codec_name}/${c.ffprobe.pix_fmt}/${c.ffprobe.color_range ?? '?'} ${c.ffprobe.width}x${c.ffprobe.height} frames=${c.ffprobe.nb_frames} moov-front=${c.checks.moovBeforeMdat} R1=${c.r1 ? `${c.r1.exactOrder}/${c.r1.decodedFrames}` : '—'} ${beatSummary}`,
     );
   }
   console.log(`\n证据：${relativeRepo(evidencePath)}`);
   const allGreen = evidence.cases.every(
-    (c) => Object.values(c.checks).every(Boolean) && (!c.r1 || c.r1.pass),
+    (c) =>
+      Object.values(c.checks).every((v) => v !== false) &&
+      (!c.r1 || c.r1.pass) &&
+      // F1：report-only 的 beat fail（非节拍产物/静音床）不阻断。
+      (c.beat?.status !== 'fail' || c.beatGate !== 'enforced'),
   );
   if (!allGreen) process.exit(1);
   console.log(
-    '✓ 全部断言通过（R8 yuv420p / R9 四组合 / R1 帧顺序 / moov 前置）',
+    '✓ 全部断言通过（R8 yuv420p/tv / R9 四组合 / R1 帧顺序 / moov 前置 / 节拍按门控）',
   );
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+// 供 memory.mjs 复用 preview/Range 服务/构建等基础设施（import 不触发 main）。
+export {
+  repoRoot,
+  webDir,
+  cacheDir,
+  outDir,
+  PORT,
+  FIXTURE_PORT,
+  run,
+  ensureBuild,
+  ensureFixtures,
+  startPreview,
+  startFixtureServer,
+  waitForServer,
+  relativeRepo,
+  CHANNEL,
+};
+
+// 仅在作为入口直接执行时运行；被 memory.mjs import 时不触发完整验证。
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}
