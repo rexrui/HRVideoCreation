@@ -1,23 +1,31 @@
 /*
- * DEV3-02 花字字幕叠加层全部样式（FR-06 / FR-11-5；Q1-03 PLY-07；TSR-11 golden）。
+ * DEV3-02 花字字幕叠加层全部样式（FR-06 / FR-11-5；Q1-03 PLY-07；M1.5-B1 中心锚点）。
  *
  * 唯一视觉源（禁止臆造值）：
  * - 原型 L5：.edcaption 基础规则、.fx1–.fx9 差异规则、@keyframes popfx；
  * - 原型 L1818–1819：后置 .fx10–.fx14（D-5 易漏，五项齐备）。
  * 本文件为 CSS Modules：fx0–fx14 局部类携带真实声明；组件同时挂同名字面量
  * 全局类 fx0–fx14 作为 Q1-03/TC-AUD-010 的被断言锚点（类在、样式由哈希类承载）。
- * 结构定位值为 PLY-07 冻结计算断言：absolute / bottom 22% / left+right 5% /
- * 水平居中 / pointer-events:none。
+ *
+ * M1.5-B1 定位模型（PRD §B3.2；TC-AUD-013 正式变更）：
+ * - 块以 posX/posY 中心锚点 absolute 定位（left/top 内联百分比），独立 translate
+ *   属性做 -50% 居中——与 popfx 的 transform:scale() 分属两个合成属性，互不覆盖；
+ * - 默认观感（0.5,0.78）对齐原 bottom:22%（DEV 190px 原型基准校准，容差内接受）；
+ * - 外接矩形随文字测量（width:max-content，92% 折行上限=双侧 4% 安全边）；
+ * - 基础态 pointer-events:none 穿透=画面播放/暂停；.overlayDraggable
+ *   （选中且播放头命中）才 auto + grab。
  */
 
 /* ── 基础层：原型 .fxsample,.edcaption 共享规则 + .edcaption 定位/动画 ─────── */
 .overlay {
   position: absolute;
-  bottom: 22%;
-  left: 5%;
-  right: 5%;
+  left: 50%;
+  top: 78%;
+  translate: -50% -50%;
   z-index: 2;
   box-sizing: border-box;
+  width: max-content;
+  max-width: 92%;
   margin: 0;
   padding: calc(9px * var(--caption-scale, 1));
   border: 0;
@@ -35,7 +43,23 @@
   animation: popfx 1.5s infinite;
 }
 
-/* popfx（L5 @keyframes 逐字）：scale .95 ↔ 1.08。 */
+/* M1.5-B1：选中且播放头命中的块可拖（PRD §B3.1 M15-C2；未选中保持穿透）。 */
+.overlayDraggable {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+.overlayDraggable:focus-visible {
+  outline: 2px solid #63f6ff;
+  outline-offset: 2px;
+}
+
+.overlayDragging {
+  cursor: grabbing;
+}
+
+/* popfx（L5 @keyframes 逐字）：scale .95 ↔ 1.08。独立 translate 居中不被覆盖。 */
 @keyframes popfx {
   0%,
   100% {
@@ -120,11 +144,32 @@
     0 0 14px #7751ff;
 }
 
-/* M1.5-A1：多块只读容器（命中全部非空块；pointer-events 全层 none，拖动留 B1） */
+/* M1.5-A1：多块容器（命中全部非空块；容器恒 pointer-events:none，
+   仅选中命中块自身 auto——B1 拖动定位）。 */
 .overlayRoot,
 .overlayRootHidden {
   position: absolute;
   inset: 0;
   z-index: 2;
   pointer-events: none;
+}
+
+/* M1.5-B1：中心/三分线吸附参考线（studio-caption-guide；拖拽中临时出现）。 */
+.guide {
+  position: absolute;
+  z-index: 1;
+  background: rgba(99, 246, 255, 0.85);
+  pointer-events: none;
+}
+
+.guideVertical {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.guideHorizontal {
+  left: 0;
+  right: 0;
+  height: 1px;
 }

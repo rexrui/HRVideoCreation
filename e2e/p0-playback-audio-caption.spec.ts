@@ -301,52 +301,60 @@ test.describe('PR-B 播放语义（TC-PLY-001/002/005/006/007/008）', () => {
     // M1.5-A1：先显式添加字幕块，再编辑其文本。
     await page.getByTestId(S.captionAddButton).click();
     await page.getByTestId(S.captionInput).fill('夏季大促');
+    // M1.5-B1 v2：testid 直接挂块节点（添加后块处于选中态 → 可拖）。
     const overlay = page.getByTestId(S.captionOverlay);
+    await expect(overlay).toHaveCount(1);
     await expect(overlay).toBeVisible();
+    await expect(overlay).toHaveAttribute('data-block-id', /.+/);
+    await expect(overlay).toHaveAttribute('data-pos-x', '0.500');
+    await expect(overlay).toHaveAttribute('data-pos-y', '0.780');
+    await expect(overlay).toHaveAttribute('data-draggable', 'true');
 
-    // TC-AUD-013：几何锚点在块节点（容器仅承载多块；bottom22%/左右5% 在块上），
-    // offset* 不受花字动画 transform 影响；断言 bottom22%/左右5%/居中/穿透。
+    // TC-AUD-013 v2（PRD §B3.2 正式变更）：中心锚点 left/top 投影 +
+    // translate(-50%,-50%) 居中；默认 (0.5,0.78) 观感≈原 bottom:22%；
+    // 选中命中态 pointer-events:auto（未选中穿透由 TC-M15-028 覆盖）。
     const geom = await overlay.evaluate((el) => {
-      const container = el as HTMLElement;
-      const node = container.querySelector<HTMLElement>('[data-block-id]');
-      if (!node) return null;
+      const node = el as HTMLElement;
       const cs = getComputedStyle(node);
-      const cb = node.offsetParent as HTMLElement | null;
+      const frame = node.closest<HTMLElement>(
+        '[data-testid="studio-player-frame"]',
+      );
+      if (frame === null) {
+        return {
+          position: cs.position,
+          pointerEvents: cs.pointerEvents,
+          translate: cs.translate,
+          centerXRatio: null,
+          centerYRatio: null,
+        };
+      }
+      const nr = node.getBoundingClientRect();
+      const fr = frame.getBoundingClientRect();
+      // 中心用 rect（含独立 translate:-50% 居中；popfx scale 以中心为原点不移中心）。
       return {
         position: cs.position,
         pointerEvents: cs.pointerEvents,
-        cbTestid: cb?.getAttribute('data-testid') ?? null,
-        leftPct: cb ? node.offsetLeft / cb.clientWidth : null,
-        rightPct: cb
-          ? (cb.clientWidth - node.offsetLeft - node.offsetWidth) /
-            cb.clientWidth
-          : null,
-        bottomPct: cb
-          ? (cb.clientHeight - node.offsetTop - node.offsetHeight) /
-            cb.clientHeight
-          : null,
-        centerDelta: cb
-          ? Math.abs(
-              node.offsetLeft + node.offsetWidth / 2 - cb.clientWidth / 2,
-            )
-          : null,
+        translate: cs.translate,
+        centerXRatio: (nr.left + nr.width / 2 - fr.left) / fr.width,
+        centerYRatio: (nr.top + nr.height / 2 - fr.top) / fr.height,
       };
     });
-    expect(geom).not.toBeNull();
-    expect(geom?.position).toBe('absolute');
-    expect(geom?.pointerEvents).toBe('none');
-    expect(geom?.leftPct).toBeCloseTo(0.05, 1);
-    expect(geom?.rightPct).toBeCloseTo(0.05, 1);
-    expect(geom?.bottomPct).toBeCloseTo(0.22, 1);
-    expect(geom?.centerDelta ?? 99).toBeLessThan(2);
+    expect(geom.position).toBe('absolute');
+    expect(geom.pointerEvents).toBe('auto');
+    // 独立 translate 居中（-50% 解析为负的自身宽高一半，矩阵含负平移）。
+    expect(geom.translate).not.toBe('none');
+    expect(geom.centerXRatio).toBeCloseTo(0.5, 1);
+    expect(geom.centerYRatio).toBeCloseTo(0.78, 1);
 
-    // 全屏：请求全屏 → stage data-fullscreen=true，overlay 仍挂载。
+    // 全屏：请求全屏 → stage data-fullscreen=true，overlay 仍挂载且归一化坐标不变。
     await page.getByTestId(S.fullscreenButton).click();
     await expect(page.getByTestId(S.playerStage)).toHaveAttribute(
       'data-fullscreen',
       'true',
     );
     await expect(overlay).toBeVisible();
+    await expect(overlay).toHaveAttribute('data-pos-x', '0.500');
+    await expect(overlay).toHaveAttribute('data-pos-y', '0.780');
     // 无头环境用 stub 模拟浏览器 Esc 的退出动作（Esc 本身是浏览器原生行为）。
     await page.evaluate(() => document.exitFullscreen());
     await expect(page.getByTestId(S.playerStage)).toHaveAttribute(
@@ -382,7 +390,8 @@ test.describe('PR-B 花字面板（TC-AUD-010/011/012/014）', () => {
     );
     const overlay = page.getByTestId(S.captionOverlay);
     await expect(overlay).toHaveCount(1);
-    const overlayBlock = overlay.locator('[data-block-id]');
+    // M1.5-B1：testid 即块节点本身。
+    const overlayBlock = overlay;
     await expect(overlayBlock).toHaveClass(/fx3/);
     await expect(fxButton(page, FX_IDS[3] as never)).toHaveAttribute(
       'aria-pressed',

@@ -26,6 +26,7 @@ export {
   resolveFxStyle,
   computeFrameScale,
   CAPTION_OVERLAY_TESTID,
+  CAPTION_GUIDE_TESTID,
   PROTOTYPE_FRAME_WIDTH_PX,
 } from './CaptionOverlay';
 export type {
@@ -33,3 +34,34 @@ export type {
   KernelCaptionOverlayProps,
   FxStyleView,
 } from './CaptionOverlay';
+export {
+  CAPTION_SNAP_DISTANCE_PX,
+  CAPTION_KEYBOARD_STEP_PX,
+  CAPTION_KEYBOARD_FINE_STEP_PX,
+  CAPTION_SNAP_RATIOS,
+  formatPos,
+  roundPos,
+  clientPointToNormalized,
+  normalizedToClientPoint,
+  measuredHalfSize,
+  clampCaptionAxis,
+  clampCaptionCenter,
+  resolveCaptionDrag,
+  dragCaptionPosition,
+  nudgeCaptionPosition,
+  hitTestCaptionRects,
+} from './captionGeometry';
+export type {
+  FrameRect,
+  NormalizedPoint,
+  CaptionHalfSize,
+  CaptionGuideState,
+  CaptionDragResult,
+  CaptionNudgeDirection,
+  AxisRect,
+} from './captionGeometry';
+export { useCaptionPositionCommit } from './useCaptionPositionCommit';
+export type {
+  CaptionPositionCommitRequest,
+  CommitCaptionPosition,
+} from './useCaptionPositionCommit';

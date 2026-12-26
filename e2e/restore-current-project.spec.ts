@@ -129,8 +129,8 @@ async function assertRestoredProject(page: import('@playwright/test').Page) {
   const overlay = page.getByTestId(S.captionOverlay);
   await expect(overlay).toHaveCount(1);
   await expect(overlay).toHaveText(CAPTION_TEXT);
-  // 样式落在块节点（fx-neon-outline = 冻结 fx3 字面量类）。
-  await expect(overlay.locator('[data-block-id]')).toHaveClass(/fx3/);
+  // 样式落在块节点（fx-neon-outline = 冻结 fx3 字面量类；M1.5-B1 testid 即块）。
+  await expect(overlay).toHaveClass(/fx3/);
 }
 
 test.describe('DEV5-04 刷新恢复（M1.5：v1 自动迁移 + v2 原生恢复）', () => {

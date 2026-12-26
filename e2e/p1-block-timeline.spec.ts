@@ -122,7 +122,7 @@ test.describe('TC-M15-016 v1→v2 迁移（音乐/字幕单例→块）', () => 
     const overlay = page.getByTestId(S.captionOverlay);
     await expect(overlay).toHaveCount(1);
     await expect(overlay).toHaveText('迁移字幕');
-    await expect(overlay.locator('[data-block-id]')).toHaveClass(/fx3/);
+    await expect(overlay).toHaveClass(/fx3/);
   });
 });
 
@@ -424,15 +424,16 @@ test.describe('TC-M15-024 多字幕块命中与只读穿透', () => {
     await page.getByTestId(S.captionAddButton).click();
     await page.getByTestId(S.captionInput).fill('重叠二');
 
-    const overlay = page.getByTestId(S.captionOverlay);
-    await expect(overlay).toHaveCount(1);
-    await expect(overlay).toHaveAttribute('data-block-count', '2');
-    const nodes = overlay.locator('[data-block-id]');
+    // M1.5-B1 v2：studio-caption-overlay 挂每块（多实例=2）；data-block-count 在容器。
+    const nodes = page.getByTestId(S.captionOverlay);
     await expect(nodes).toHaveCount(2);
-    expect(await nodes.first()).toHaveText('重叠一');
-    expect(await nodes.nth(1)).toHaveText('重叠二');
+    await expect(page.locator('[data-block-count="2"]')).toHaveCount(1);
+    expect(nodes.first()).toHaveText('重叠一');
+    expect(nodes.nth(1)).toHaveText('重叠二');
 
-    // 只读：pointer-events 全层 none（可拖留 B1）。
+    // 刚添加的块2 选中可拖（auto）；块1 未选中保持 pointer-events:none 穿透。
+    await expect(nodes.nth(1)).toHaveAttribute('data-draggable', 'true');
+    await expect(nodes.first()).toHaveAttribute('data-draggable', 'false');
     const pointerEvents = await nodes
       .first()
       .evaluate((el) => getComputedStyle(el).pointerEvents);
