@@ -48,6 +48,9 @@ export type CommandKind =
   // M1.5 三类块通用
   | 'moveBlock'
   | 'resizeBlock'
+  // M1.5 linked 音频块随主轨结构变化的内部投影（trim/reorder 并入 composite，
+  // 非用户命令；独立 kind 避免按 kind 做撤销文案/遥测时漏网，G1 S5）
+  | 'projectLinkedAudio'
   | 'composite';
 
 /** 三类块轨判别（move/resize/volume 共用）。 */
@@ -211,6 +214,12 @@ export interface MoveBlockPayload {
   readonly prevStartMs: number;
   readonly nextStartMs: number;
   readonly gestureId: string;
+  /**
+   * 移动即解链（PRD §B6.3）：仅 linked 音频块用户独立移动时携带原
+   * linkedClipId——apply 同时把 linkedClipId 置 null（unlinked），undo 恢复
+   * 联动与原起点。其余情形缺省/恒 null。
+   */
+  readonly prevLinkedClipId?: ClipId;
 }
 export type BlockResizeEdge = 'start' | 'end';
 export interface BlockTimingSnapshot {
