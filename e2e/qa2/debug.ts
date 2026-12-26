@@ -28,6 +28,7 @@ type DebugMethodName =
   | 'idbAssetCount'
   | 'projectCount'
   | 'refCounts'
+  | 'urlLeaseRefCounts'
   | 'historyDepth'
   | 'persistState'
   | 'blobStorageState'
@@ -91,6 +92,16 @@ export const debugIdbAssetCount = (page: Page): Promise<number> =>
 
 export const debugLiveUrlCount = (page: Page): Promise<number> =>
   callDebug(page, 'liveUrlCount') as Promise<number>;
+
+/**
+ * M1.5-C3 B-2：ObjectUrlRegistry 内存租约的逐 mediaId 引用计数
+ * （`__hrvsDebug.urlLeaseRefCounts`）。注意与 {@link debugRefCounts} 区分：
+ * 后者是 IDB 持久化引用计数（IdbProjectStorage 扫描工程信封）。
+ */
+export const debugUrlLeaseRefCounts = (
+  page: Page,
+): Promise<Record<string, number>> =>
+  callDebug(page, 'urlLeaseRefCounts') as Promise<Record<string, number>>;
 
 export const debugPersistState = (page: Page): Promise<string> =>
   callDebug(page, 'persistState') as Promise<string>;

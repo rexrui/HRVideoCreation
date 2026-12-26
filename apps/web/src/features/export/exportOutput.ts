@@ -15,10 +15,62 @@
  */
 import type { ObjectUrlRegistry } from '@hrvs/media';
 
+import { ExportError } from './exportError';
 import type { MuxerFactory, MuxerHandle } from './mp4MuxerAdapter';
 
 /** Blob 兜底超过该字节数时提示「建议 Chrome/Edge 直接保存到磁盘」（400MB）。 */
 export const LARGE_BLOB_WARNING_BYTES = 400 * 1024 * 1024;
+
+/** PRD §B1.4 写盘/配额冻结文案（B-4 独立 write-quota 分类）。 */
+export const WRITE_QUOTA_MESSAGE = '视频文件写入失败，请检查磁盘空间后重试。';
+
+/**
+ * 把 File System Access 写入/关闭或锚点下载路径的失败统一归类为
+ * `write-quota`（PRD B1.4 冻结文案）；已是 ExportError（含 cancelled）原样返回。
+ */
+export function classifyWriteError(error: unknown): ExportError {
+  if (error instanceof ExportError) return error;
+  if (error instanceof DOMException && error.name === 'AbortError') {
+    return new ExportError('cancelled', '导出已取消。', { cause: error });
+  }
+  return new ExportError('write-quota', WRITE_QUOTA_MESSAGE, { cause: error });
+}
+
+/**
+ * 包装 FileSystemWritableFileStream：write/close 失败（含 QuotaExceededError、
+ * 磁盘满、权限撤销）一律转成 write-quota ExportError，供状态机显示冻结文案。
+ */
+export function guardingWritable(
+  writable: ExportWritableFileStream,
+): ExportWritableFileStream {
+  return {
+    write: async (data: unknown): Promise<void> => {
+      try {
+        await writable.write(data);
+      } catch (error) {
+        throw classifyWriteError(error);
+      }
+    },
+    close: async (): Promise<void> => {
+      try {
+        await writable.close();
+      } catch (error) {
+        throw classifyWriteError(error);
+      }
+    },
+    ...(writable.abort
+      ? {
+          abort: async (reason?: unknown): Promise<void> => {
+            try {
+              await writable.abort?.(reason);
+            } catch (error) {
+              throw classifyWriteError(error);
+            }
+          },
+        }
+      : {}),
+  };
+}
 
 /** File System Access 结构面（TS lib 版本差异时不依赖全局具体类型）。 */
 export interface ExportWritableFileStream {
@@ -109,10 +161,12 @@ export async function chooseSaveFileTarget(
 export function fileStreamMuxerFactory(
   writable: ExportWritableFileStream,
 ): MuxerFactory {
+  // B-4：muxer finalize 期的磁盘写入/配额失败经守卫转 write-quota 分类。
+  const guarded = guardingWritable(writable);
   return async (options) => {
     const mod = await import('mp4-muxer');
     const target = new mod.FileSystemWritableFileStreamTarget(
-      writable as unknown as FileSystemWritableFileStream,
+      guarded as unknown as FileSystemWritableFileStream,
       { chunkSize: 16 * 1024 * 1024 },
     );
     const muxer = new mod.Muxer({
@@ -142,8 +196,19 @@ export function fileStreamMuxerFactory(
 }
 
 /**
+ * 关闭流式文件句柄（B-4：close 失败归 write-quota 冻结文案）。
+ * 幂等：调用方在成功收尾路径调用一次；取消路径不 close 未完成文件。
+ */
+export async function closeExportWritable(
+  writable: ExportWritableFileStream,
+): Promise<void> {
+  await guardingWritable(writable).close();
+}
+
+/**
  * Blob 兜底下载：经 ObjectUrlRegistry 短租约触发锚点下载，
  * click 同步完成后 withTempUrl finally 立即 revoke（TC-PER-015 同模式）。
+ * 锚点点击/挂载异常按 PRD B1.4 下载失败归 write-quota。
  */
 export async function downloadBlobWithRegistry(
   registry: ObjectUrlRegistry,
@@ -151,14 +216,18 @@ export async function downloadBlobWithRegistry(
   filename: string,
 ): Promise<void> {
   await registry.withTempUrl(blob, (url) => {
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.rel = 'noopener';
-    anchor.style.display = 'none';
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
+    try {
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = filename;
+      anchor.rel = 'noopener';
+      anchor.style.display = 'none';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+    } catch (error) {
+      throw classifyWriteError(error);
+    }
   });
 }
 

@@ -97,7 +97,7 @@ export interface RenderJobSnapshot {
   readonly progressPercent: number;
   readonly renderedMs: number;
   readonly totalMs: number;
-  /** 能力路由：webcodecs-mp4/mediarecorder/unsupported；未探测为 null。 */
+  /** 细粒度能力路由（B-1）：webcodecs-mp4/mediarecorder-mp4/mediarecorder-webm/unsupported；未探测为 null。 */
   readonly route: string | null;
   /** 分辨率档 480/720/1080；未选择为 null。 */
   readonly resolution: string | null;

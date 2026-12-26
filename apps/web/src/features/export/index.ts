@@ -127,6 +127,7 @@ export {
   formatDurationClock,
   isJobActive,
   isStartAllowed,
+  resolveExportRouteKind,
 } from './exportJobState';
 export type {
   ExportDialogStage,
@@ -134,6 +135,7 @@ export type {
   ExportJobState,
   ExportOutputInfo,
   ExportRenderPhase,
+  ExportRouteKind,
   ExportRunMode,
 } from './exportJobState';
 
@@ -152,11 +154,15 @@ export type {
 
 export {
   chooseSaveFileTarget,
+  classifyWriteError,
+  closeExportWritable,
   downloadBlobWithRegistry,
   fileStreamMuxerFactory,
+  guardingWritable,
   isLargeBlob,
   isSaveFilePickerSupported,
   LARGE_BLOB_WARNING_BYTES,
+  WRITE_QUOTA_MESSAGE,
 } from './exportOutput';
 export type {
   ExportWritableFileStream,

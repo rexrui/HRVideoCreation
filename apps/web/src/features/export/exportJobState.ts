@@ -32,6 +32,26 @@ export type ExportDialogStage =
 /** 本次作业走的封装路线（兼容模式为用户显式选择，绝不自动降级）。 */
 export type ExportRunMode = 'webcodecs' | 'compat';
 
+/**
+ * 只读能力路由的细粒度展示口径（M1.5-C3 B-1）：
+ * 对话框 S1 根节点 `data-export-route` 与 renderJobs 快照使用，E2E 据此做
+ * 路由感知分层（Linux runner 能力门落 mediarecorder 时跳过 WebCodecs 离线契约）。
+ */
+export type ExportRouteKind =
+  'webcodecs-mp4' | 'mediarecorder-mp4' | 'mediarecorder-webm' | 'unsupported';
+
+/** 能力门结果 → 细粒度路由（未探测为 null，UI 写空串/检查中）。 */
+export function resolveExportRouteKind(
+  capabilities: ExportCapabilities | null,
+): ExportRouteKind | null {
+  if (!capabilities) return null;
+  if (capabilities.route === 'webcodecs-mp4') return 'webcodecs-mp4';
+  if (capabilities.route === 'unsupported') return 'unsupported';
+  return capabilities.mime === 'video/mp4'
+    ? 'mediarecorder-mp4'
+    : 'mediarecorder-webm';
+}
+
 export interface ExportOutputInfo {
   readonly filename: string;
   readonly bytes: number;
@@ -270,6 +290,13 @@ export function buildErrorView(error: unknown): {
       return {
         kind,
         message: '浏览器内存不足，请关闭其他标签页后重试，或降低分辨率。',
+        detail,
+      };
+    case 'write-quota':
+      // PRD §B1.4 冻结文案（File System Access 写盘/配额/下载失败）。
+      return {
+        kind,
+        message: '视频文件写入失败，请检查磁盘空间后重试。',
         detail,
       };
     case 'capability-changed':

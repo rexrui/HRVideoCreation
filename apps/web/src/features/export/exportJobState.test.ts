@@ -342,6 +342,10 @@ describe('buildErrorView PRD §B1.4 分类文案', () => {
       '视频封装失败',
     );
     expect(buildErrorView({ kind: 'unknown' }).message).toContain('渲染未完成');
+    // B-4：write-quota 独立分类 + PRD B1.4 冻结文案（逐字）。
+    expect(buildErrorView({ kind: 'write-quota' }).message).toBe(
+      '视频文件写入失败，请检查磁盘空间后重试。',
+    );
     // 非 ExportError 输入归一 unknown，不抛。
     expect(buildErrorView(new Error('boom')).kind).toBe('unknown');
     expect(buildErrorView('字符串错误').kind).toBe('unknown');

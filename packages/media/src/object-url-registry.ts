@@ -144,6 +144,20 @@ export class ObjectUrlRegistry {
     return this.leases.get(mediaId)?.refCount ?? 0;
   }
 
+  /**
+   * 调试只读快照：当前**全部活跃 ObjectURL 租约**的 mediaId → 引用计数
+   * （M1.5-C3 B-2）。这是内存 URL 租约口径，区别于 `__hrvsDebug.refCounts()`
+   * 绑定的 IDB 持久化引用计数（IdbProjectStorage 扫描工程信封）。
+   * 无活跃租约返回 `{}`；返回的是普通对象副本，调用方修改不影响注册表。
+   */
+  leaseRefCounts(): Record<string, number> {
+    const snapshot: Record<string, number> = {};
+    for (const [mediaId, lease] of this.leases) {
+      snapshot[mediaId as string] = lease.refCount;
+    }
+    return snapshot;
+  }
+
   /** 当前活跃 ObjectURL；未持有租约返回 undefined（release 归零后即 undefined）。 */
   getUrl(mediaId: MediaId): string | undefined {
     return this.leases.get(mediaId)?.url;

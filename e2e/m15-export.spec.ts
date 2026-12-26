@@ -27,8 +27,8 @@ import {
 import {
   debugHistoryDepth,
   debugLiveUrlCount,
-  debugRefCounts,
   debugRenderJobs,
+  debugUrlLeaseRefCounts,
 } from './qa2/debug';
 import { idbSeedProject } from './qa2/idb';
 import { S } from './qa2/selectors';
@@ -92,6 +92,26 @@ async function openExportDialog(
   await expect(page.getByTestId(S.exportFormat)).not.toContainText('正在检测', {
     timeout: 20_000,
   });
+}
+
+/**
+ * B-1：读 S1 对话框暴露的只读能力路由
+ * （data-export-route=webcodecs-mp4|mediarecorder-mp4|mediarecorder-webm|unsupported）。
+ * openExportDialog 已等能力探测结束；这里再等属性非空。
+ */
+async function readExportRoute(
+  page: import('@playwright/test').Page,
+): Promise<string> {
+  const settings = page.getByTestId(S.exportSettings);
+  await expect
+    .poll(
+      async () => (await settings.getAttribute('data-export-route')) ?? '',
+      {
+        timeout: 10_000,
+      },
+    )
+    .not.toBe('');
+  return (await settings.getAttribute('data-export-route')) as string;
 }
 
 // ── ffprobe / MP4 原子检查（CI ubuntu 安装 ffmpeg；缺失时跳过 ffprobe 断言）──
@@ -464,8 +484,23 @@ test('TC-M15-011 @p0：短工程真实导出 MP4，ffprobe H.264/yuv420p/30fps/�
 
   const historyBefore = await debugHistoryDepth(page);
   const urlsBefore = await debugLiveUrlCount(page);
+  const leaseBefore = await debugUrlLeaseRefCounts(page);
 
   await openExportDialog(page);
+  const routeKind = await readExportRoute(page);
+  // 能力门四态之一；unsupported 时开始按钮禁用，本用例无导出可验。
+  expect([
+    'webcodecs-mp4',
+    'mediarecorder-mp4',
+    'mediarecorder-webm',
+    'unsupported',
+  ]).toContain(routeKind);
+  test.skip(
+    routeKind === 'unsupported',
+    '当前 runner 能力门为 unsupported，无导出产物（环境问题，非产品回归）',
+  );
+  const expectedExt = routeKind === 'mediarecorder-webm' ? 'webm' : 'mp4';
+  const expectedFilename = `新建视频_720p.${expectedExt}`;
   await expect(page.getByTestId(S.exportStartButton)).toBeEnabled();
 
   const downloadPromise = page.waitForEvent('download', { timeout: 180_000 });
@@ -485,7 +520,8 @@ test('TC-M15-011 @p0：短工程真实导出 MP4，ffprobe H.264/yuv420p/30fps/�
 
   const download = await downloadPromise;
   const suggested = download.suggestedFilename();
-  expect(suggested).toBe('新建视频_720p.mp4');
+  // B-1：文件名仍按 {作品名}_720p.{mp4|webm} 冻结规则（MediaRecorder WebM 路由为 .webm）。
+  expect(suggested).toBe(expectedFilename);
 
   const filePath = downloadFilePath(download);
   await download.saveAs(filePath);
@@ -495,7 +531,7 @@ test('TC-M15-011 @p0：短工程真实导出 MP4，ffprobe H.264/yuv420p/30fps/�
     timeout: 30_000,
   });
   await expect(page.getByTestId(S.exportSuccess)).toContainText(
-    '新建视频_720p.mp4',
+    expectedFilename,
   );
   await expect(page.getByTestId(S.exportAnotherButton)).toBeVisible();
   await expect(page.getByTestId(S.exportDoneButton)).toBeVisible();
@@ -508,22 +544,30 @@ test('TC-M15-011 @p0：短工程真实导出 MP4，ffprobe H.264/yuv420p/30fps/�
     .toBe('done');
   const jobs = await debugRenderJobs(page);
   expect(jobs[0]?.progressPercent).toBe(100);
-  expect(jobs[0]?.route).toBe('webcodecs-mp4');
+  // B-1：route 为 S1 暴露的同一细粒度路由（Linux runner 可能为 mediarecorder-*）。
+  expect(jobs[0]?.route).toBe(routeKind);
 
   // 模态锁定：导出全程无文档命令。
   expect(await debugHistoryDepth(page)).toEqual(historyBefore);
-  // 导出租约全部释放，liveUrlCount 回到作业前基线；逐 media 引用计数回到 1
-  // （导入/预览基线；导出 retain 恰好 release，无孤儿租约/临时 URL）。
+  // B-2：无孤儿 URL——liveUrlCount 与 ObjectURLRegistry 逐 id 租约引用计数
+  // 双回导出前基线（urlLeaseRefCounts 是内存租约口径，非 IDB 持久化 refCounts）。
   expect(await debugLiveUrlCount(page)).toBe(urlsBefore);
-  const refCountsAfterDone = await debugRefCounts(page);
-  expect(Object.values(refCountsAfterDone).every((count) => count === 1)).toBe(
-    true,
-  );
+  expect(await debugUrlLeaseRefCounts(page)).toEqual(leaseBefore);
 
   // 完成 → 焦点归还导出视频按钮。
   await page.getByTestId(S.exportDoneButton).click();
   await expect(page.getByTestId(S.exportDialog)).toBeHidden();
   await expect(page.getByTestId(S.exportVideoButton)).toBeFocused();
+
+  // B-1：WebCodecs 离线契约（240±1 帧/30fps 精确帧网格/ffprobe 硬色彩/moov）
+  // 只在 webcodecs-mp4 路由断言。Linux 标准 runner（内置 Chromium 与系统 chrome）
+  // 能力门落 mediarecorder 时，上面的下载成功/文件名/完成态/租约/焦点断言已覆盖
+  // 产品降级路径；WebCodecs 离线 ffprobe 证据缺口移交 C4 export-verify 的
+  // ubuntu 系统 chrome 作业（.github/workflows/export-verify.yml，非阻断孵化）。
+  test.skip(
+    routeKind !== 'webcodecs-mp4',
+    `实际路由 ${routeKind} 非 webcodecs-mp4：跳过离线帧/ffprobe 硬契约（B-1 分层，C4 export-verify 跟踪 Linux WebCodecs 可得性）`,
+  );
 
   // ── ffprobe 三口径（CI/本地有 ffprobe；windows msedge 无则跳过本块）──
   const probe = ffprobeFile(filePath);
@@ -615,6 +659,7 @@ test('TC-M15-008 @p0：渲染中取消进入 cancelled，无下载且 liveUrlCou
   );
 
   const urlsBefore = await debugLiveUrlCount(page);
+  const leaseBefore = await debugUrlLeaseRefCounts(page);
   await openExportDialog(page);
 
   const downloadPromise = page
@@ -673,11 +718,9 @@ test('TC-M15-008 @p0：渲染中取消进入 cancelled，无下载且 liveUrlCou
     .toBe('cancelled');
   expect((await debugRenderJobs(page))[0]?.active).toBe(false);
   expect(await debugLiveUrlCount(page)).toBe(urlsBefore);
-  // 取消路径同样逐 media 引用计数回到基线 1（ADR §5.3 取消清理，无 URL 泄漏）。
-  const refCountsAfterCancel = await debugRefCounts(page);
-  expect(
-    Object.values(refCountsAfterCancel).every((count) => count === 1),
-  ).toBe(true);
+  // B-2：取消路径 ObjectURLRegistry 逐 id 租约引用计数双回导出前基线
+  // （urlLeaseRefCounts 为内存租约口径；三路径精确 +1/释放配对另由单测覆盖）。
+  expect(await debugUrlLeaseRefCounts(page)).toEqual(leaseBefore);
 
   // 可直接重新开始（不跑完整导出，仅验证按钮恢复 S1 路径）。
   await expect(page.getByTestId(S.exportRestartButton)).toBeVisible();
@@ -696,6 +739,14 @@ test('TC-M15-009 @p0：encoder 注入失败给分类文案与兼容重试，不�
   await expectClipCount(page, 1);
 
   await openExportDialog(page);
+  // B-1：exportFailure=encoder 的首帧/编码器注入只在 C1 WebCodecs 渲染器消费
+  // （videoRenderer.ts）；mediarecorder/unsupported 路由不经该注入点，其失败
+  // 分类由能力门/兼容路线与单测覆盖，本用例在非 webcodecs-mp4 环境跳过。
+  const routeKind009 = await readExportRoute(page);
+  test.skip(
+    routeKind009 !== 'webcodecs-mp4',
+    `TC-M15-009 仅覆盖 webcodecs-mp4 的 encoder 注入（实际路由 ${routeKind009}；B-1 分层）`,
+  );
   await page.getByTestId(S.exportStartButton).click();
 
   const errorBox = page.getByTestId(S.exportError);

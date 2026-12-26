@@ -21,6 +21,7 @@ import type { ExportCapabilities } from './capabilities';
 import { ExportError, isAbortError, toExportError } from './exportError';
 import { createResilientExportAudioContext } from './exportAudioContext';
 import {
+  closeExportWritable,
   downloadBlobWithRegistry,
   fileStreamMuxerFactory,
 } from './exportOutput';
@@ -411,8 +412,9 @@ export async function runExportJob(
 
     let output: ExportOutputInfo;
     if (destination.kind === 'file') {
-      // 流式 target：mp4-muxer finalize 已写完；关闭文件流落盘。
-      await destination.writable.close();
+      // 流式 target：mp4-muxer finalize 已写完；守卫关闭文件流落盘
+      // （B-4：close/配额失败归 write-quota 冻结文案）。
+      await closeExportWritable(destination.writable);
       output = {
         filename,
         bytes: result.bytes,

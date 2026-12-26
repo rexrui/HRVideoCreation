@@ -122,6 +122,11 @@ export interface StudioRuntime {
 
 interface DebugSurfaceBag {
   liveUrlCount(): number;
+  /**
+   * M1.5-C3 B-2：ObjectUrlRegistry 内存租约的逐 mediaId 引用计数快照
+   * （区别于下方 storage 扩展的 IDB 持久化 refCounts）。
+   */
+  urlLeaseRefCounts?(): Record<string, number>;
   historyDepth(): { readonly past: number; readonly future: number };
   idbAssetCount?(): Promise<number>;
   waitForPersisted?(): Promise<void>;
@@ -162,6 +167,8 @@ function attachDebugSurface(runtime: {
 }): void {
   const bag: DebugSurfaceBag = {
     liveUrlCount: () => runtime.registry.liveUrlCount(),
+    // B-2：ObjectURL 租约层逐 id 引用计数（导出 retain/release 配对的 E2E 证据）。
+    urlLeaseRefCounts: () => runtime.registry.leaseRefCounts(),
     historyDepth: () => runtime.kernel.getHistoryDepth(),
     // ADR-0012 §C.7：C3 真实单槽作业注册表（phase/progress/error 快照）。
     renderJobs: () => exportJobDebugRegistry.list(),

@@ -35,8 +35,9 @@ import {
   formatDurationClock,
   isJobActive,
   isStartAllowed,
+  resolveExportRouteKind,
 } from './exportJobState';
-import type { ExportJobState } from './exportJobState';
+import type { ExportJobState, ExportRouteKind } from './exportJobState';
 import {
   chooseSaveFileTarget,
   isLargeBlob,
@@ -94,7 +95,8 @@ function toDebugSnapshot(
     progressPercent: state.percent,
     renderedMs: state.renderedMs,
     totalMs: state.totalMs,
-    route: state.capabilities?.route ?? null,
+    // B-1：细粒度路由（webcodecs-mp4/mediarecorder-mp4/mediarecorder-webm/unsupported）。
+    route: resolveExportRouteKind(state.capabilities),
     resolution: state.resolution,
     errorCode: state.errorKind,
     updatedAt: Date.now(),
@@ -348,6 +350,7 @@ export function ExportVideoDialog({
 
   const startAllowed = isStartAllowed(state);
   const caps = state.capabilities;
+  const routeKind: ExportRouteKind | null = resolveExportRouteKind(caps);
   const isWebCodecs = caps?.route === 'webcodecs-mp4';
   const isMediaRecorder = caps?.route === 'mediarecorder';
   const isWebm = isMediaRecorder && caps.mime !== 'video/mp4';
@@ -383,7 +386,11 @@ export function ExportVideoDialog({
     >
       {/* ── S1/S2：设置 + 预检 ─────────────────────────────────────────── */}
       {state.stage === 'settings' ? (
-        <div data-testid="studio-export-settings">
+        <div
+          data-testid="studio-export-settings"
+          data-export-route={routeKind ?? ''}
+          data-capabilities-status={state.capabilitiesStatus}
+        >
           <p className={styles.summary} data-testid="studio-export-summary">
             <span className={styles.summaryItem}>
               <span className={styles.summaryLabel}>时长</span>
@@ -558,6 +565,14 @@ export function ExportVideoDialog({
           </div>
           <p className={styles.fieldHint} style={{ margin: 0 }}>
             导出期间请保持本页面前台；可随时取消，取消后不会下载任何文件。
+          </p>
+          {/* PRD §B1.5 冻结锁定提示（B-4）。 */}
+          <p
+            className={styles.fieldHint}
+            style={{ margin: 0 }}
+            data-testid="studio-export-lock-hint"
+          >
+            渲染期间不可编辑，取消后即可恢复。
           </p>
           {state.visibilityHidden ? (
             <p className={styles.notice} data-testid="studio-export-bg-warning">
