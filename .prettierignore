@@ -14,3 +14,5 @@ yarn.lock
 fixtures/**/*.mp4
 fixtures/**/*.webm
 *.local
+# ADR-0012 独立证据工程（自带 npm/package-lock，CI 不安装），不适用产品格式门禁
+scripts/spike/export/**

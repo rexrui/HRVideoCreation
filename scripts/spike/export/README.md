@@ -1,7 +1,13 @@
 # ADR-0012 技术 Spike：浏览器端视频合成导出
 
-> 隔离 Spike 工程，**不属于 pnpm workspace**（`pnpm-workspace.yaml` 仅含 `apps/*`、`packages/*`），
-> 不进 `apps/web` 主包，不受 `scripts/check-deps.mjs` 白名单约束。结论与实证见
+> ⚠️ **合规横幅（甲SA G1 评审 §2-②-3 要求）**：本目录的 `@ffmpeg/*` 依赖为 **GPL-2.0-or-later**，
+> 仅作为 ADR-0012 方案二（ffmpeg.wasm）的**路线否决证据**保留于此。**严禁**将本目录纳入
+> pnpm workspace、**严禁**复制到 `apps/` 或 `packages/`、**严禁**任何生产构建引用；
+> CI 不安装本目录依赖（独立 npm 工程，自带 package-lock，不属 pnpm workspace 与 deps-guard 扫描范围）。
+> 产品实际采用的 `mp4-muxer@5.2.2` 为 MIT，经白名单与 SA-04 登记后由 `apps/web` 导出管线动态 import。
+
+> 隔离 Spike 工程（`package.json.spikeEvidenceOnly=true`），**不属于 pnpm workspace**（`pnpm-workspace.yaml` 仅含 `apps/*`、`packages/*`），
+> 不进 `apps/web` 主包，不受 `scripts/check-deps.mjs` 白名单约束（扫描范围不含 `scripts/spike` 是经 G1 评审确认的例外，未来扩大扫描范围须先处理本目录）。结论与实证见
 > [`../../../docs/adr/ADR-0012-视频合成导出.md`](../../../docs/adr/ADR-0012-视频合成导出.md)。
 
 ## 复现
@@ -37,6 +43,12 @@ COEP=1 node server.mjs     # 附加 COOP/COEP，验证 crossOriginIsolated / Sha
 
 ## 统一 PoC 规格
 
-720×1280（9:16）/ 30fps / 3s / 源 `demo-a-8s-aac.mp4`（1280×720 H.264 + AAC mono）
+720×1280（9:16）/ 30fps / 3s / 源 `public/assets/demo-a-8s-aac.mp4`（1280×720 H.264 + AAC 48k mono，8s 取前 3s）
 contain 适配 + 上下黑边 / 一条黄色花字（x=48,y=210）/ 原音 + 三角波配乐混音。
-变体：`?asset=silent`（无音轨素材）、`?mute=1`（原音增益 0）。
+变体：`?asset=silent`（无音轨素材 `clip-3s-silent.mp4`）、`?mute=1`（原音增益 0）。
+
+## 素材出处（G1 评审 M6）
+
+- `public/assets/demo-a-8s-aac.mp4` 为主仓 `fixtures/demo-a.mp4` 的副本（ffmpeg 合成彩条，非第三方版权素材；SHA-256 与主仓文件一致，前缀 `a6a297f1…b8a08`，完整值见 `out/evidence.json`）。
+- `public/assets/clip-3s-silent.mp4` 由前者去音轨生成：
+  `ffmpeg -i demo-a-8s-aac.mp4 -an -c:v copy -t 3 clip-3s-silent.mp4`。
