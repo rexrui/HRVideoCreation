@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { MASTER_BUS_SPEC } from '@hrvs/audio';
+
 import { buildExportSchedule } from './schedule';
 import type {
   ClipOriginalAudioSegment,
@@ -14,7 +16,6 @@ import {
   classifyAudioError,
   encodeAudioToAac,
   expandMusicNotes,
-  MASTER_BUS_SPEC,
   renderAudioMix,
   resolveAudioChunkMuxTimestamp,
 } from './audioMixer';

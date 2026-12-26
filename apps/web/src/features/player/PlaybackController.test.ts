@@ -205,7 +205,7 @@ describe('PlaybackController F-1 播放/ tick /到点', () => {
     expect(controller.getSnapshot()).toBe(snapshotBefore);
   });
 
-  it('到 duration 边界：FSM 钳到终点并暂停，data-play-state=ended，不连播', () => {
+  it('末片段到点停止：FSM 钳到终点并暂停，data-play-state=ended（单片段即末段，无下一段可接续）', () => {
     const doc = makeProject([makeClip(C1, 0, 5000)]);
     const { controller, raf, built, sink } = setup({ doc });
     const video = built[0]!;

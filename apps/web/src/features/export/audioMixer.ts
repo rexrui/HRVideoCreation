@@ -15,8 +15,9 @@
  *   全程无声（仍渲染成片长静音 buffer，{@link AudioMixPlan.needsSilenceBed}=true，
  *   由 C3 编码成立体声 AAC 静音床）；
  * - 配乐按 `segment.cycleCount` 把 16 拍计划整数循环铺开到块尾，末遍余数截断；
- * - 总线：各路 Gain → 唯一 DynamicsCompressorNode（规格与 M1.5-A2
- *   `@hrvs/audio` masterBusSpec 同源，见 {@link MASTER_BUS_SPEC} 汇合点 TODO）；
+ * - 总线：各路 Gain → 唯一 DynamicsCompressorNode（规格统一取自
+ *   `@hrvs/audio` 的 {@link MASTER_BUS_SPEC}，预览 TimelineAudioDriver 与
+ *   本离线导出共用同一份阈值/比率常量，PRD §B4.5）；
  * - AAC priming（默认 2112 帧 ≈44ms，G1 实测口径）经首块
  *   `addAudioChunk(chunk, meta, muxTimestampUs)` 第三参补偿；尾部 AAC 量化
  *   padding（≤1024 帧 ≈21.3ms）按裁决**不裁齐**，仅记录；
@@ -30,6 +31,7 @@
 import {
   buildPlaybackPlan,
   clampVolume,
+  MASTER_BUS_SPEC,
   NOTE_ATTACK_PEAK,
   NOTE_ATTACK_SECONDS,
   NOTE_RELEASE_LEVEL,
@@ -43,31 +45,10 @@ import type { AcceptedAudioConfig } from './capabilities';
 import type { ExportAudioSegment, MusicAudioSegment } from './schedule';
 import { AUDIO_CHANNELS, AUDIO_SAMPLE_RATE } from './settings';
 
-// ── 总线规格（与 M1.5-A2 同源；A2 合入汇合点）────────────────────────────────
-
-/**
- * 主总线规格（预览/导出共用，PRD §B4.5）。
- *
- * TODO(M1.5-A2 汇合)：A2 PR（分支 rexrui/m15-a2-audio-volume，新增
- * `packages/audio/src/masterBusSpec.ts` 导出 `MASTER_BUS_SPEC`/
- * `MASTER_COMPRESSOR_SPEC`）合入 m0-baseline 后，删除本本地副本，改为
- * `import { MASTER_BUS_SPEC } from '@hrvs/audio'`；两侧参数必须逐字一致
- * （threshold -14dB / knee 20dB / ratio 8 / attack 3ms / release 250ms）。
- * 在 A2 合入前，本常量是 C2 离线图的唯一总线规格出处。
- */
-export const MASTER_BUS_SPEC = {
-  /** 配乐增益因子（= synthesis.MASTER_GAIN_FACTOR，volume/100×0.12）。 */
-  musicGainFactor: 0.12,
-  /** 原音/分离音频线性增益因子（volume/100×1）。 */
-  audioGainFactor: 1,
-  compressor: {
-    threshold: -14,
-    knee: 20,
-    ratio: 8,
-    attack: 0.003,
-    release: 0.25,
-  },
-} as const;
+// G1-2 汇合（M1.5-A2 PR#64）：主总线规格不再保留本地副本，统一从
+// `@hrvs/audio` 导入 MASTER_BUS_SPEC（threshold -14/knee 20/ratio 8/
+// attack 0.003/release 0.25、music 0.12、audio 1），预览 TimelineAudioDriver
+// 与本离线混音共用同一出处，杜绝两份规格独立漂移。
 
 // ── AAC 编码常量（ADR-0012 §3.3 / G1 ⑨-3）──────────────────────────────────
 
