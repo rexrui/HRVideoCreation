@@ -47,30 +47,52 @@ function docWithClip(): Project {
         aiPrompt: null,
         trimState: 'confirmed',
         trimAdjustedByProbe: false,
+        clipVolume: 100,
+        clipMuted: false,
       },
     ],
-    music: { musicId: 'music-brand-prelude' as never, volume: 40 },
-    caption: { text: '夏季大促', styleId: 'fx-neon-outline' as never },
+    musicBlocks: [
+      {
+        id: 'blk_11111111-1111-4111-8111-111111111111',
+        kind: 'music' as const,
+        musicId: 'music-brand-prelude' as never,
+        startMs: 0,
+        durationMs: 8200,
+        volume: 40,
+      },
+    ],
+    audioBlocks: [],
+    captionBlocks: [
+      {
+        id: 'blk_22222222-2222-4222-8222-222222222222',
+        kind: 'caption' as const,
+        text: '夏季大促',
+        styleId: 'fx-neon-outline' as never,
+        startMs: 0,
+        durationMs: 8200,
+        posX: 0.5,
+        posY: 0.78,
+      },
+    ],
   };
 }
 
-describe('buildExportJson（FR-14-2 字段集/缩进/时长口径）', () => {
-  it('非空工程：仅 7 个导出字段，clip 仅 4 字段，整数毫秒，2 空格缩进', () => {
+describe('buildExportJson（FR-14-2 字段集/缩进/时长口径，M1.5 v2）', () => {
+  it('非空工程：6 个顶层字段，块数组剥除 id/linkedClipId，2 空格缩进', () => {
     const json = buildExportJson({
       doc: docWithClip(),
       media: new Map([[M1, mediaRef()]]),
     });
-    expect(json.startsWith('{\n  "schemaVersion": 1,\n  "name"')).toBe(true);
+    expect(json.startsWith('{\n  "schemaVersion": 2,\n  "name"')).toBe(true);
     const parsed = JSON.parse(json) as Record<string, unknown>;
     expect(Object.keys(parsed).sort()).toEqual(
       [
-        'caption',
+        'audioBlocks',
+        'captionBlocks',
         'clips',
-        'musicId',
+        'musicBlocks',
         'name',
         'schemaVersion',
-        'styleId',
-        'volume',
       ].sort(),
     );
     expect(parsed).not.toHaveProperty('id');
@@ -79,6 +101,25 @@ describe('buildExportJson（FR-14-2 字段集/缩进/时长口径）', () => {
     expect(parsed).not.toHaveProperty('updatedAt');
     expect(parsed).not.toHaveProperty('media');
     expect(parsed).not.toHaveProperty('probeState');
+
+    const musicBlock = (
+      parsed.musicBlocks as Array<Record<string, unknown>>
+    )[0]!;
+    expect(Object.keys(musicBlock).sort()).toEqual(
+      ['durationMs', 'musicId', 'startMs', 'volume'].sort(),
+    );
+    expect(musicBlock).not.toHaveProperty('id');
+    const captionBlock = (
+      parsed.captionBlocks as Array<Record<string, unknown>>
+    )[0]!;
+    expect(captionBlock).toEqual({
+      text: '夏季大促',
+      styleId: 'fx-neon-outline',
+      startMs: 0,
+      durationMs: 8200,
+      posX: 0.5,
+      posY: 0.78,
+    });
 
     const clip = (parsed.clips as Array<Record<string, unknown>>)[0]!;
     expect(Object.keys(clip).sort()).toEqual(

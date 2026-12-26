@@ -1,8 +1,11 @@
 /**
- * DTO mapper 边界（数据契约 §4.2）。纯函数；storage/io 不另定义 DTO 类型、不做字段裁剪。
+ * DTO mapper 边界 schema v2（数据契约 §4.2；M1.5 多轨块模型，PRD §C.1）。纯函数；
+ * storage/io 不另定义 DTO 类型、不做字段裁剪。
  *
- * 双向口径（契约 §1.1 D1）：运行时 Project 把配乐/字幕收口为 music{}/caption{} 值对象，
- * 保存/导出 DTO 按 PRD 示例平铺 musicId/volume/caption/styleId；本模块是唯一转换点。
+ * v2 口径：运行时 Project 与保存/导出 DTO 同构为三块数组（musicBlocks/
+ * audioBlocks/captionBlocks）；保存 DTO 含块 id 与 linkedClipId（恢复与 linked
+ * 联动），导出 DTO 剥除块 id 与 linkedClipId（内部字段不导出，PM 口径）。
+ * 反序列化：版本迁移（v1→v2）→ 未知枚举修复 → v2 形状守卫。
  */
 import {
   FALLBACK_FX_ID,
@@ -11,13 +14,24 @@ import {
 } from '@hrvs/constants';
 import type { MediaId, ProjectId } from '../model/ids';
 import type { MediaRef } from '../model/media';
-import type { Clip, MerchantInfo, Project } from '../model/project';
+import type {
+  AudioBlock,
+  CaptionBlock,
+  Clip,
+  MerchantInfo,
+  MusicBlock,
+  Project,
+} from '../model/project';
+import type { IdGenerator } from '../ports/seams';
 import type { WarningSink } from '../warnings';
 import { isProjectDTO, narrowFxId, narrowMusicId } from './guards';
+import { createDefaultDtoMigrationRegistry } from './migrate';
 import {
   PROJECT_SCHEMA_VERSION,
-  type ClipDTO,
+  type AudioBlockDTO,
+  type CaptionBlockDTO,
   type ExportProjectDTO,
+  type MusicBlockDTO,
   type ParseEnvelopeResult,
   type ProjectEnvelope,
   type SavedProjectMeta,
@@ -38,13 +52,8 @@ function epochToIso(epochMs: number): string {
   return new Date(epochMs).toISOString();
 }
 
-/** Project + 媒体描述符 → 平铺信封（epoch ms ↔ ISO 字符串在本函数转换）。 */
-export function toProjectEnvelope(input: ToEnvelopeInput): ProjectEnvelope {
-  const { doc } = input;
-  const createdAt = input.createdAt ?? epochToIso(input.now);
-  const updatedAt = epochToIso(input.now);
-
-  const clips: readonly ClipDTO[] = doc.clips.map((clip) => ({
+function toClipDTO(clip: Clip) {
+  return {
     id: clip.id,
     kind: clip.kind,
     name: clip.name,
@@ -54,7 +63,16 @@ export function toProjectEnvelope(input: ToEnvelopeInput): ProjectEnvelope {
     aiPrompt: clip.aiPrompt,
     trimState: clip.trimState,
     trimAdjustedByProbe: clip.trimAdjustedByProbe,
-  }));
+    clipVolume: clip.clipVolume,
+    clipMuted: clip.clipMuted,
+  };
+}
+
+/** Project + 媒体描述符 → 平铺信封（epoch ms ↔ ISO 字符串在本函数转换）。 */
+export function toProjectEnvelope(input: ToEnvelopeInput): ProjectEnvelope {
+  const { doc } = input;
+  const createdAt = input.createdAt ?? epochToIso(input.now);
+  const updatedAt = epochToIso(input.now);
 
   return {
     schemaVersion: PROJECT_SCHEMA_VERSION,
@@ -62,20 +80,36 @@ export function toProjectEnvelope(input: ToEnvelopeInput): ProjectEnvelope {
     id: input.id ?? doc.id,
     name: doc.name,
     merchant: input.merchant,
-    clips,
+    clips: doc.clips.map(toClipDTO),
     // MediaRef 本身即保存 DTO 的媒体清单元素（含 probeState）；只读共享，无 Blob。
     media: input.media,
-    musicId: doc.music.musicId,
-    volume: doc.music.volume,
-    caption: doc.caption.text,
-    styleId: doc.caption.styleId,
+    musicBlocks: doc.musicBlocks.map((block): MusicBlockDTO => ({ ...block })),
+    audioBlocks: doc.audioBlocks.map((block): AudioBlockDTO => ({ ...block })),
+    captionBlocks: doc.captionBlocks.map((block): CaptionBlockDTO => ({
+      ...block,
+    })),
     createdAt,
     updatedAt,
   };
 }
 
+function clipFromDTO(dto: ProjectEnvelope['clips'][number]): Clip {
+  return {
+    id: dto.id,
+    kind: dto.kind,
+    name: dto.name,
+    trim: { sourceStartMs: dto.startMs, sourceEndMs: dto.endMs },
+    mediaId: dto.mediaId,
+    aiPrompt: dto.aiPrompt,
+    trimState: dto.trimState,
+    trimAdjustedByProbe: dto.trimAdjustedByProbe,
+    clipVolume: dto.clipVolume,
+    clipMuted: dto.clipMuted,
+  };
+}
+
 /**
- * 信封 → 运行时 Project（toProjectEnvelope 的文档侧逆映射；契约 §1.1 D1 双 mapper）。
+ * 信封 → 运行时 Project（toProjectEnvelope 的文档侧逆映射）。
  * 仅还原文档字段：merchant/时间戳/media[] 是信封/对账元数据，不进入运行时 Project。
  * 调用方必须先经 parseProjectEnvelope 得到合法信封；本函数不再做守卫。
  */
@@ -83,33 +117,18 @@ export function toProjectFromEnvelope(envelope: ProjectEnvelope): Project {
   return {
     id: envelope.id,
     name: envelope.name,
-    clips: envelope.clips.map((clipDto): Clip => ({
-      id: clipDto.id,
-      kind: clipDto.kind,
-      name: clipDto.name,
-      trim: {
-        sourceStartMs: clipDto.startMs,
-        sourceEndMs: clipDto.endMs,
-      },
-      mediaId: clipDto.mediaId,
-      aiPrompt: clipDto.aiPrompt,
-      trimState: clipDto.trimState,
-      trimAdjustedByProbe: clipDto.trimAdjustedByProbe,
+    clips: envelope.clips.map(clipFromDTO),
+    musicBlocks: envelope.musicBlocks.map((dto): MusicBlock => ({ ...dto })),
+    audioBlocks: envelope.audioBlocks.map((dto): AudioBlock => ({ ...dto })),
+    captionBlocks: envelope.captionBlocks.map((dto): CaptionBlock => ({
+      ...dto,
     })),
-    music: {
-      musicId: envelope.musicId,
-      volume: envelope.volume,
-    },
-    caption: {
-      text: envelope.caption,
-      styleId: envelope.styleId,
-    },
   };
 }
 
 /**
- * 未知枚举 id 修复（契约 §6.3）：未知字符串替换首项并 emit 一条 warning；
- * null 合法保留；非字符串类型不动（随后守卫判 shape-invalid）。
+ * 未知枚举 id 修复（契约 §6.3；M1.5 扩展到块内 musicId/styleId，TC-PER-010 扩展）：
+ * 未知字符串替换首项并 emit 一条 warning；null 合法保留。
  */
 function repairEnumIds(
   raw: Record<string, unknown>,
@@ -117,42 +136,62 @@ function repairEnumIds(
 ): Record<string, unknown> {
   const repaired: Record<string, unknown> = { ...raw };
 
-  const rawMusicId = raw.musicId;
-  if (typeof rawMusicId === 'string' && narrowMusicId(rawMusicId) === null) {
-    repaired.musicId = FALLBACK_MUSIC_ID;
-    sink.emit({
-      type: 'unknown-enum-id',
-      domain: 'music',
-      badId: rawMusicId,
-      fallbackId: FALLBACK_MUSIC_ID,
-    });
-  }
+  const repairField = (
+    record: Record<string, unknown>,
+    field: 'musicId' | 'styleId',
+    domain: 'music' | 'fx',
+    fallback: string,
+  ): void => {
+    const value = record[field];
+    const narrow = field === 'musicId' ? narrowMusicId : narrowFxId;
+    if (typeof value === 'string' && narrow(value) === null) {
+      record[field] = fallback;
+      sink.emit({
+        type: 'unknown-enum-id',
+        domain,
+        badId: value,
+        fallbackId: fallback,
+      });
+    }
+  };
 
-  const rawStyleId = raw.styleId;
-  if (typeof rawStyleId === 'string' && narrowFxId(rawStyleId) === null) {
-    repaired.styleId = FALLBACK_FX_ID;
-    sink.emit({
-      type: 'unknown-enum-id',
-      domain: 'fx',
-      badId: rawStyleId,
-      fallbackId: FALLBACK_FX_ID,
+  const repairArray = (
+    key: 'musicBlocks' | 'captionBlocks',
+    field: 'musicId' | 'styleId',
+    domain: 'music' | 'fx',
+    fallback: string,
+  ): void => {
+    const array = repaired[key];
+    if (!Array.isArray(array)) return;
+    array.forEach((entry) => {
+      if (typeof entry === 'object' && entry !== null) {
+        repairField(entry as Record<string, unknown>, field, domain, fallback);
+      }
     });
-  }
+  };
 
+  // v2 块内枚举（v1 平铺字段已由迁移删除；musicId/styleId 修复器保留以防
+  // 未来不经迁移的调用路径）。
+  repairField(repaired, 'musicId', 'music', FALLBACK_MUSIC_ID);
+  repairField(repaired, 'styleId', 'fx', FALLBACK_FX_ID);
+  repairArray('musicBlocks', 'musicId', 'music', FALLBACK_MUSIC_ID);
+  repairArray('captionBlocks', 'styleId', 'fx', FALLBACK_FX_ID);
   return repaired;
 }
 
 /**
- * 反序列化唯一入口：v 校验 → 未知高版本拒绝 → 枚举收窄（未知回退首项+告警）
- * → 形状守卫（含整数毫秒/精确键集/id 形状）。任何失败都类型化返回，不抛穿到 UI。
- * 顶层 catch-all 防御怪异输入（如会抛错的 getter/Sink），保证恢复路径不白屏（TC-PER-009）。
+ * 反序列化唯一入口：v 校验/迁移 → 未知高版本拒绝 → 枚举收窄（未知回退首项+告警）
+ * → 形状守卫（含整数毫秒/块约束/精确键集/id 形状）。任何失败都类型化返回，
+ * 不抛穿到 UI。顶层 catch-all 防御怪异输入，保证恢复路径不白屏（TC-PER-009）。
+ * @param ids v1→v2 迁移的块 id 生成器（生产注入 crypto 生成器；测试注入顺序生成器）。
  */
 export function parseProjectEnvelope(
   raw: unknown,
   warnings: WarningSink,
+  ids?: IdGenerator,
 ): ParseEnvelopeResult {
   try {
-    return parseProjectEnvelopeInner(raw, warnings);
+    return parseProjectEnvelopeInner(raw, warnings, ids);
   } catch (error) {
     return {
       ok: false,
@@ -165,12 +204,13 @@ export function parseProjectEnvelope(
 function parseProjectEnvelopeInner(
   raw: unknown,
   warnings: WarningSink,
+  ids?: IdGenerator,
 ): ParseEnvelopeResult {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
     return {
       ok: false,
       reason: 'shape-invalid',
-      detail: '信封必须是平铺 JSON 对象（ProjectEnvelope v1）',
+      detail: '信封必须是平铺 JSON 对象（ProjectEnvelope v2）',
     };
   }
   const record = raw as Record<string, unknown>;
@@ -180,7 +220,7 @@ function parseProjectEnvelopeInner(
     return {
       ok: false,
       reason: 'shape-invalid',
-      detail: `schemaVersion 必须是整数 1，实际为 ${String(version)}`,
+      detail: `schemaVersion 必须是整数，实际为 ${String(version)}`,
     };
   }
   if (version > PROJECT_SCHEMA_VERSION) {
@@ -191,23 +231,25 @@ function parseProjectEnvelopeInner(
       detail: `检测到高于内核支持版本 v${String(PROJECT_SCHEMA_VERSION)} 的 schemaVersion=${String(version)}`,
     };
   }
-  if (version < PROJECT_SCHEMA_VERSION) {
-    // v1 是逻辑版本链起点（无 v0 DTO）；低版本迁移注册表机制见 ./migrate.ts，
-    // 未来出现 vN→vN+1 迁移时在此接入 createDtoMigrationRegistry。
+
+  // 未知低版本沿迁移注册表逐级迁移（v1→v2）；缺环/非记录 = shape-invalid。
+  const registry = createDefaultDtoMigrationRegistry(ids);
+  const migrated = registry.migrate(record);
+  if (!migrated.ok) {
     return {
       ok: false,
-      reason: 'shape-invalid',
-      detail: `不支持的低 schemaVersion=${String(version)}（v1 为最早版本，无迁移链）`,
+      reason: migrated.reason,
+      detail: `schema v${String(version)} 迁移失败（${migrated.reason}）`,
     };
   }
 
-  const repaired = repairEnumIds(record, warnings);
+  const repaired = repairEnumIds(migrated.value, warnings);
   if (!isProjectDTO(repaired)) {
     return {
       ok: false,
       reason: 'shape-invalid',
       detail:
-        '信封未通过 ProjectDTO v1 手写守卫（缺字段/错类型/额外字段/非法 id 或枚举）',
+        '信封未通过 ProjectDTO v2 手写守卫（缺字段/错类型/额外字段/非法 id/枚举或块约束）',
     };
   }
   return { ok: true, envelope: repaired };
@@ -221,6 +263,7 @@ function parseProjectEnvelopeInner(
 export function parseProjectEnvelopeText(
   text: string,
   warnings: WarningSink,
+  ids?: IdGenerator,
 ): ParseEnvelopeResult {
   let parsed: unknown;
   try {
@@ -232,7 +275,7 @@ export function parseProjectEnvelopeText(
       detail: `JSON 解析失败：${error instanceof Error ? error.message : String(error)}`,
     };
   }
-  return parseProjectEnvelope(parsed, warnings);
+  return parseProjectEnvelope(parsed, warnings, ids);
 }
 
 /**
@@ -263,8 +306,8 @@ function resolveExportDurationMs(
 }
 
 /**
- * Project → 导出 DTO（FR-14-2 逐字字段子集；不含 id/kind/merchant/时间戳/
- * mediaId/aiPrompt/trimState/probeState/media[] 等内部字段）。
+ * Project → 导出 DTO（FR-14-2 字段子集；不含块 id/linkedClipId/id/kind/merchant/
+ * 时间戳/mediaId(片段)/aiPrompt/trimState/probeState/media[] 等内部字段）。
  */
 export function toExportProjectDTO(
   doc: Project,
@@ -279,10 +322,29 @@ export function toExportProjectDTO(
       startMs: clip.trim.sourceStartMs,
       endMs: clip.trim.sourceEndMs,
     })),
-    musicId: doc.music.musicId,
-    volume: doc.music.volume,
-    caption: doc.caption.text,
-    styleId: doc.caption.styleId,
+    musicBlocks: doc.musicBlocks.map((block) => ({
+      musicId: block.musicId,
+      startMs: block.startMs,
+      durationMs: block.durationMs,
+      volume: block.volume,
+    })),
+    audioBlocks: doc.audioBlocks.map((block) => ({
+      mediaId: block.mediaId,
+      sourceStartMs: block.sourceStartMs,
+      sourceEndMs: block.sourceEndMs,
+      startMs: block.startMs,
+      durationMs: block.durationMs,
+      volume: block.volume,
+      muted: block.muted,
+    })),
+    captionBlocks: doc.captionBlocks.map((block) => ({
+      text: block.text,
+      styleId: block.styleId,
+      startMs: block.startMs,
+      durationMs: block.durationMs,
+      posX: block.posX,
+      posY: block.posY,
+    })),
   };
 }
 

@@ -1,120 +1,51 @@
 /**
- * DEV3-02 花字字幕叠加层（FR-06 / FR-11-5；Q1-03 PLY-07；TC-AUD-010/011/013；TSR-11）。
+ * DEV3-02 花字字幕叠加层（FR-06 / FR-11-3；Q1-03 v1.0 §2.7）。
  *
- * 边界（任务书 / WBS DEV3-02）：
- * - 仅 apps/web/src/features/overlay/**；不改 packages、bootstrap、panels/player；
- * - 只读订阅内核文档态 caption.{text,styleId}（setCaptionText/setCaptionStyle 的
- *   落库状态），组件零 kernel.dispatch、零命令构造、零 <video>/播放器直连；
- * - 15 组花字视觉全部在 Overlay.module.css（原型 L5 + L1818–1819）；
- * - 本组件不挂 bootstrap：DEV5-04 在 PlayerStage 的 .edframe 内、videoHost 之后
- *   挂载 <KernelCaptionOverlay kernel={kernel} fxStyles={FX_STYLES} />。
+ * M1.5 schema v2（A0 兼容投影）：
+ * - 数据源从 v1 全局单例改为 {@link activeCaptionBlocks}：取播放时刻命中的
+ *   第一个非空字幕块（多块渲染留 B1；z 序=数组序）；
+ * - 花字样式 id → CSS 类（fx0..fx14）映射经 @hrvs/constants FX_STYLES；
+ * - 空文本块不渲染（FR-11-3 移出 DOM 口径按块保持）；
+ * - 订阅 doc + session playhead（命中随播放头移动）；
+ * - CSS 定位在 A0 保持不动（bottom:22% 居中）；posX/posY 仅持久化，
+ *   left/top 定位改造留 B1（PRD §B3.2「A0 不引入 left/top 定位改造」）。
  *
- * 契约要点：
- * - text==='' 返回 null，节点整体移出 DOM（TC-AUD-011，非 visibility/opacity）；
- * - 非空挂 data-testid=studio-caption-overlay、data-style-id 与字面量类 fx0–fx14
- *   （类为 Q1-03/TC-AUD-010 被断言对象），CSS Module 哈希类同挂承载真实样式；
- * - 定位相对 .edframe（absolute bottom:22% left/right:5% 居中、pointer-events:none），
- *   不随原画 object-fit 内容区；字号/圆角/内边距按画框实测宽度相对原型 190px 缩放，
- *   ResizeObserver 覆盖窗口/全屏尺寸变化（FR-06-5）。
+ * 边界（Q1-03 PLY-005/TC-AUD-013）：overlay 保持 pointer-events:none
+ * 穿透到画面播放。组件零 kernel.dispatch、零 <video> 直连。
  */
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import type { CSSProperties, JSX, RefCallback } from 'react';
-
-import type { Caption, KernelInstance, Project } from '@hrvs/core';
-
-import { cx } from '../../lib/cx';
+import { forwardRef, useCallback, useSyncExternalStore } from 'react';
+import type { CSSProperties, JSX, Ref } from 'react';
+import { FX_STYLES } from '@hrvs/constants';
+import { activeCaptionBlocks } from '@hrvs/core';
+import type { CaptionBlock, KernelInstance } from '@hrvs/core';
 import styles from './Overlay.module.css';
 
-/** Q1-03 PLY-07 冻结 testid（非列表元素，全页唯一）。 */
+/** Q1-03 PLY-07 冻结 testid（非列表元素，全页唯一正式挂载于 PlayerStage 内）。 */
 export const CAPTION_OVERLAY_TESTID = 'studio-caption-overlay';
 
-/** 原型 .edframe 基准内容宽（原型 L5 .edframe width:190px；font-size:20px）。 */
+/** 原型 .edframe 基准内容宽（DEV3-02；字号 = 20px × width/190）。 */
 export const PROTOTYPE_FRAME_WIDTH_PX = 190;
 
-/** 面板/组合根注入的花字样式视图（结构子集，兼容 @hrvs/constants 的 FX_STYLES 行）。 */
-export interface FxStyleView {
-  /** 冻结枚举 id（fx-explosive-pop … fx-neon-trend）。 */
-  readonly id: string;
-  /** 样式中文名（枚举字段，叠加层不直接渲染，保留一一对应供接线/测试）。 */
-  readonly label: string;
-  /** 文字色（冻结小写 hex；以 inline color 落地，等价原型 caption28 的 colors 表）。 */
-  readonly color: string;
-  /** 原型 CSS 类名 fx0–fx14（Q1-03 类断言对象，同时映射 CSS Module 同名类）。 */
-  readonly fxClassName: string;
-}
-
-export interface CaptionOverlayProps {
-  /** 字幕文本；空串=无字幕，组件返回 null（FR-11-6）。 */
-  readonly text: string;
-  /** 当前样式；null=未选样式（不挂 data-style-id/fx 类，走 CSS 基础兜底外观）。 */
-  readonly style?: FxStyleView | null | undefined;
-  /**
-   * 画框缩放比（相对 190px 基准）。缺省时由 ResizeObserver 测量父节点（.edframe）
-   * 宽度自动得到；测试/故事态可显式传入。
-   */
-  readonly frameScale?: number | undefined;
-}
-
-export interface KernelCaptionOverlayProps {
-  readonly kernel: KernelInstance;
-  /** 15 组冻结花字样式（DEV5-04 以 @hrvs/constants FX_STYLES 注入，顺序/数量由常量包单测冻结）。 */
-  readonly fxStyles: readonly FxStyleView[];
-}
-
-/** 细粒度选择器：只取 caption 切片；无变更时 core 保持同一 caption 引用（Object.is 命中）。 */
-export function selectCaptionSnapshot(doc: Project): Caption {
-  return doc.caption;
-}
-
-/** 订阅文档态的 caption 切片（useSyncExternalStore；无关文档变更不触发重渲染）。 */
-export function useCaptionSnapshot(kernel: KernelInstance): Caption {
-  return useSyncExternalStore(
-    (listener) => kernel.subscribeDocument(listener),
-    () => selectCaptionSnapshot(kernel.getDocument()),
-  );
-}
-
-/** 画框宽度 → 相对原型 190px 的缩放比；非法/0 宽（happy-dom、隐藏）回退 1，避免缩成 0。 */
-export function computeFrameScale(frameWidthPx: number): number {
-  if (!Number.isFinite(frameWidthPx) || frameWidthPx <= 0) return 1;
+/** 画框宽度 → 缩放比（非法/0/隐藏回 1，happy-dom 无布局时不影响断言）。 */
+export function computeFrameScale(frameWidthPx: number | undefined): number {
+  if (
+    typeof frameWidthPx !== 'number' ||
+    !Number.isFinite(frameWidthPx) ||
+    frameWidthPx <= 0
+  ) {
+    return 1;
+  }
   return frameWidthPx / PROTOTYPE_FRAME_WIDTH_PX;
 }
 
-/**
- * 测量挂载父节点（DEV5-04 即 .edframe）宽度，返回缩放比；不支持 RO 时静默回退 1。
- * 用 callback-ref + node 状态：组件常以空文本首挂载（返回 null、ref 缺席），
- * 文本到达后 div 才挂载，node 变化触发 effect 订阅，避免漏接 ResizeObserver。
- */
-function useParentFrameScale(): {
-  readonly ref: RefCallback<HTMLDivElement>;
-  readonly scale: number;
-} {
-  const [node, setNode] = useState<HTMLDivElement | null>(null);
-  const [scale, setScale] = useState(1);
-  const ref = useCallback<RefCallback<HTMLDivElement>>((el) => {
-    setNode(el);
-  }, []);
-
-  useEffect(() => {
-    const frame = node?.parentElement ?? null;
-    if (frame === null || typeof ResizeObserver === 'undefined')
-      return undefined;
-    const update = (): void => {
-      const width = frame.clientWidth;
-      if (width <= 0) return; // 隐藏/测试布局为 0：保留当前缩放（初始 1）。
-      const next = Math.round(computeFrameScale(width) * 1000) / 1000;
-      setScale((prev) => (prev === next ? prev : next));
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(frame);
-    return () => observer.disconnect();
-  }, [node]);
-
-  return { ref, scale };
+export interface FxStyleView {
+  readonly id: string;
+  readonly label: string;
+  readonly color: string;
+  readonly fxClassName: string;
 }
 
-/** 未知枚举 id 安全降级到首项（FR-13-4）；styleId=null 透传 null（未选样式态）。 */
+/** 样式 id → 视图（fx0..fx14）；null 透传；未知 id 安全回退首项（FR-13-4）。 */
 export function resolveFxStyle(
   fxStyles: readonly FxStyleView[],
   styleId: string | null,
@@ -123,67 +54,156 @@ export function resolveFxStyle(
   return fxStyles.find((item) => item.id === styleId) ?? fxStyles[0] ?? null;
 }
 
-/**
- * 纯展示叠加层（可直接传 props 做组件测试/故事态）。
- * 结构与类名稳定，供 TSR-11 golden 与 QA computed-style 选择器锁版。
- */
-export function CaptionOverlay({
-  text,
-  style = null,
-  frameScale,
-}: CaptionOverlayProps): JSX.Element | null {
-  const { ref, scale: measuredScale } = useParentFrameScale();
-
-  // FR-06-4 / TC-AUD-011：空文本节点整体移除（必须在所有 Hook 之后）。
-  if (text === '') return null;
-
-  const scale = frameScale ?? measuredScale;
-  const fxClassName = style?.fxClassName;
-  const className = cx(
-    styles.overlay,
-    fxClassName !== undefined ? styles[fxClassName] : undefined,
-    // Q1-03 PLY-07/TC-AUD-010：字面量 fx0–fx14 类是被断言对象（样式由上面的哈希类承载）。
-    fxClassName,
+/** 细粒度选择器：只取当前播放时刻命中的首个非空字幕块（A0 行为）。 */
+export function selectCaptionSnapshot(
+  doc: ReturnType<KernelInstance['getDocument']>,
+  playheadMs: number,
+): Pick<CaptionBlock, 'text' | 'styleId'> | null {
+  const hit = activeCaptionBlocks(doc, playheadMs).find(
+    (block) => block.text.trim() !== '',
   );
-  const cssVars = {
-    '--caption-scale': String(scale),
-    ...(style?.color !== undefined ? { color: style.color } : {}),
-  } as CSSProperties;
-
-  return (
-    <div
-      ref={ref}
-      className={className}
-      data-testid={CAPTION_OVERLAY_TESTID}
-      {...(style !== null ? { 'data-style-id': style.id } : {})}
-      style={cssVars}
-    >
-      {text}
-    </div>
-  );
+  return hit ? { text: hit.text, styleId: hit.styleId } : null;
 }
 
-/**
- * 订阅内核文档态的花字叠加层（DEV5-04 挂载目标；EditSession provisional 写入
- * 与 setCaptionStyle 命令均经文档订阅实时刷新，FR-11-3）。
- */
-export function KernelCaptionOverlay({
-  kernel,
-  fxStyles,
-}: KernelCaptionOverlayProps): JSX.Element | null {
-  const caption = useCaptionSnapshot(kernel);
-  const style = resolveFxStyle(fxStyles, caption.styleId);
-  return <CaptionOverlay text={caption.text} style={style} />;
+const EMPTY_SNAPSHOT = { text: '', styleId: null } as const;
+
+/** 播放头命中块订阅 hook（测试/宿主组件共用）。 */
+export function useCaptionSnapshot(
+  kernel: KernelInstance,
+): Pick<CaptionBlock, 'text' | 'styleId'> {
+  const playheadMs = useSyncExternalStore(
+    (listener) => kernel.subscribeSession(listener),
+    () => kernel.getSession().playheadMs,
+  );
+  const doc = useSyncExternalStore(
+    (listener) => kernel.subscribeDocument(listener),
+    () => kernel.getDocument(),
+  );
+  return selectCaptionSnapshot(doc, playheadMs) ?? EMPTY_SNAPSHOT;
 }
 
-/**
- * 组合根元素工厂（「组件+工厂」交付的工厂面）：DEV5-04 在 .edframe 内一行挂载——
- * `{createCaptionOverlay(kernel, FX_STYLES)}`；需先在 apps/web/package.json 声明
- * @hrvs/constants 依赖（ADR-0001 允许边）并 pnpm install，本任务不改 package.json。
- */
+export interface CaptionOverlayProps {
+  /** 真实编辑器内核（DEV5-04 组合根创建；测试构造 createEditorKernel）。 */
+  kernel: KernelInstance;
+  /**
+   * 画框缩放比（相对 190px 基准内容宽；字号/内边距缩放）。
+   * 缺省时组件按父节点 .edframe 宽度 ResizeObserver 自测（190px=1）。
+   */
+  frameScale?: number;
+  /**
+   * 兼容 M1 挂载签名（PlayerKernelHost 传 FX_STYLES）；A0 已直接从
+   * @hrvs/constants 解析 fx 类名，本 prop 忽略，B1 多块渲染时再评估。
+   */
+  fxStyles?: readonly FxStyleView[];
+}
+
+/** 花字叠加层（forwardRef：ref 在空文本时挂隐藏节点，ResizeObserver 不断连）。 */
+export const CaptionOverlay = forwardRef<HTMLDivElement, CaptionOverlayProps>(
+  function CaptionOverlay(
+    { kernel, frameScale: frameScaleProp }: CaptionOverlayProps,
+    ref: Ref<HTMLDivElement>,
+  ): JSX.Element | null {
+    const playheadMs = useSyncExternalStore(
+      (listener) => kernel.subscribeSession(listener),
+      () => kernel.getSession().playheadMs,
+    );
+    const doc = useSyncExternalStore(
+      (listener) => kernel.subscribeDocument(listener),
+      () => kernel.getDocument(),
+    );
+    const caption = selectCaptionSnapshot(doc, playheadMs) ?? EMPTY_SNAPSHOT;
+    const measuredScale = useParentFrameScale(ref);
+    const scale = frameScaleProp ?? measuredScale;
+
+    // FR-11-3：空文本不渲染可见节点；隐藏占位挂 ref（TC-AUD-011 count=0）。
+    if (caption.text === '') {
+      return <div ref={ref} style={{ display: 'none' }} aria-hidden />;
+    }
+
+    const fxView = resolveFxStyle(
+      FX_STYLES.map((style) => ({
+        id: style.id,
+        label: style.label,
+        color: style.color,
+        fxClassName: style.fxClassName,
+      })),
+      caption.styleId,
+    );
+    // Q1-03 TC-AUD-010：同时挂字面量 fx0..fx14（被断言对象）与 CSS Module 哈希类。
+    const fxLiteral = fxView?.fxClassName ?? '';
+    const fxHashed = fxView
+      ? (styles[fxView.fxClassName as keyof typeof styles] ?? '')
+      : '';
+    const className = [styles.overlay, fxLiteral, fxHashed]
+      .filter(Boolean)
+      .join(' ');
+    const cssVars = {
+      '--caption-scale': String(scale),
+      // 枚举色以内联 color 承载（与 M1 同口径；组件测试/happy-dom 可直接断言）。
+      ...(fxView ? { color: fxView.color } : {}),
+    } as CSSProperties;
+
+    return (
+      <div
+        ref={ref}
+        className={className}
+        data-testid={CAPTION_OVERLAY_TESTID}
+        data-style-id={caption.styleId ?? undefined}
+        style={cssVars}
+      >
+        {caption.text}
+      </div>
+    );
+  },
+);
+
+/** 按父节点 .edframe 宽度测缩放比（隐藏/无父节点/SSR 回 1）。 */
+function useParentFrameScale(ref: Ref<HTMLDivElement>): number {
+  const subscribe = useCallback(
+    (notify: () => void): (() => void) => {
+      if (typeof window === 'undefined') return () => undefined;
+      const update = (): void => notify();
+      window.addEventListener('resize', update);
+      let observer: ResizeObserver | null = null;
+      const node =
+        ref && typeof ref === 'object' ? ref.current?.parentElement : null;
+      if (typeof ResizeObserver !== 'undefined' && node) {
+        observer = new ResizeObserver(update);
+        observer.observe(node);
+      }
+      return () => {
+        window.removeEventListener('resize', update);
+        observer?.disconnect();
+      };
+    },
+    [ref],
+  );
+  const getScale = useCallback((): number => {
+    const node =
+      ref && typeof ref === 'object' ? ref.current?.parentElement : null;
+    return computeFrameScale(node?.clientWidth);
+  }, [ref]);
+  return useSyncExternalStore(subscribe, getScale, () => 1);
+}
+
+export type KernelCaptionOverlayProps = CaptionOverlayProps;
+
+/** 组合根挂载入口（DEV5-04；保留 fxStyles 兼容挂载签名）。 */
+export function KernelCaptionOverlay(
+  props: KernelCaptionOverlayProps,
+): JSX.Element {
+  return <CaptionOverlay {...props} />;
+}
+
+/** 命令式挂载工厂（测试/宿主便捷入口；返回可 render 的元素）。 */
 export function createCaptionOverlay(
   kernel: KernelInstance,
-  fxStyles: readonly FxStyleView[],
+  fxStyles?: readonly FxStyleView[],
 ): JSX.Element {
-  return <KernelCaptionOverlay kernel={kernel} fxStyles={fxStyles} />;
+  return (
+    <KernelCaptionOverlay
+      kernel={kernel}
+      {...(fxStyles === undefined ? {} : { fxStyles })}
+    />
+  );
 }

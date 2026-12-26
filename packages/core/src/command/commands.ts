@@ -1,23 +1,57 @@
 /**
- * 十类文档命令 + composite 的载荷与接口（数据契约 §7.1/§7.2）。
+ * 文档命令 + composite 的载荷与接口（数据契约 §7.1/§7.2；M1.5 §C.3 多轨块命令）。
  * 全部字段为可 JSON 序列化纯数据（id、毫秒整数、枚举 id、短字符串）。
  */
 import type { FxId, MusicId } from '@hrvs/constants';
-import type { Clip, Project, Trim } from '../model/project';
-import type { ClipId } from '../model/ids';
+import type {
+  AudioBlock,
+  CaptionBlock,
+  Clip,
+  MusicBlock,
+  Project,
+  Trim,
+} from '../model/project';
+import type { BlockId, ClipId } from '../model/ids';
 
 export type CommandKind =
+  // 主轨结构命令（M1）
   | 'addClips'
   | 'deleteClips'
   | 'trimClip'
   | 'splitClip'
   | 'reorderClips'
+  // M1 兼容命令（@deprecated M1.5-A1 删除，内部改写为单例块操作）
   | 'setMusic'
   | 'setVolume'
   | 'setCaptionText'
   | 'setCaptionStyle'
+  // 工程
   | 'setProjectName'
+  // M1.5 片段原音
+  | 'setClipVolume'
+  | 'setClipMuted'
+  // M1.5 配乐块
+  | 'addMusicBlock'
+  | 'deleteMusicBlock'
+  | 'setMusicBlockTrack'
+  | 'setBlockVolume'
+  // M1.5 音频块
+  | 'addAudioBlock'
+  | 'deleteAudioBlock'
+  | 'setAudioBlockMuted'
+  // M1.5 字幕块
+  | 'addCaptionBlock'
+  | 'deleteCaptionBlock'
+  | 'setCaptionBlockText'
+  | 'setCaptionBlockStyle'
+  | 'moveCaptionPosition'
+  // M1.5 三类块通用
+  | 'moveBlock'
+  | 'resizeBlock'
   | 'composite';
+
+/** 三类块轨判别（move/resize/volume 共用）。 */
+export type BlockTrackKind = 'music' | 'audio' | 'caption';
 
 export interface DocumentCommand {
   readonly kind: CommandKind;
@@ -66,6 +100,11 @@ export interface ReorderClipsPayload {
 export interface SetMusicPayload {
   readonly next: MusicId | null;
   readonly prev: MusicId | null;
+  /**
+   * A0 兼容：无块新建时的音量（面板音量可先于选曲调节，TC-AUD-007）；
+   * 缺省 DEFAULT_VOLUME(35)。换曲（有块）时忽略，沿用块当前音量。
+   */
+  readonly volume?: number;
 }
 // ── 7 setVolume：coalesceKey=`volume:${gestureId}` ───────────────────────
 export interface SetVolumePayload {
@@ -87,6 +126,114 @@ export interface SetCaptionStylePayload {
 export interface SetProjectNamePayload {
   readonly next: string;
   readonly prev: string;
+}
+
+// ── M1.5 片段原音（PRD §B4.1/§C.3）────────────────────────────────────────
+export interface SetClipVolumePayload {
+  readonly clipId: ClipId;
+  readonly prev: number;
+  readonly next: number;
+  readonly gestureId: string;
+}
+export interface SetClipMutedPayload {
+  readonly clipId: ClipId;
+  readonly prev: boolean;
+  readonly next: boolean;
+}
+
+// ── M1.5 配乐块 ───────────────────────────────────────────────────────────
+export interface AddMusicBlockPayload {
+  readonly block: MusicBlock;
+}
+export interface DeleteMusicBlockPayload {
+  readonly blockId: BlockId;
+  readonly indexSnapshot: number;
+  readonly snapshot: MusicBlock;
+}
+export interface SetMusicBlockTrackPayload {
+  readonly blockId: BlockId;
+  readonly prev: MusicId;
+  readonly next: MusicId;
+}
+export interface SetBlockVolumePayload {
+  readonly kind: 'music' | 'audio';
+  readonly blockId: BlockId;
+  readonly prev: number;
+  readonly next: number;
+  readonly gestureId: string;
+}
+export interface SetAudioBlockMutedPayload {
+  readonly blockId: BlockId;
+  readonly prev: boolean;
+  readonly next: boolean;
+}
+
+// ── M1.5 音频块（分离产物）──────────────────────────────────────────────
+export interface AddAudioBlockPayload {
+  readonly block: AudioBlock;
+}
+export interface DeleteAudioBlockPayload {
+  readonly blockId: BlockId;
+  readonly indexSnapshot: number;
+  readonly snapshot: AudioBlock;
+}
+
+// ── M1.5 字幕块 ───────────────────────────────────────────────────────────
+export interface AddCaptionBlockPayload {
+  readonly block: CaptionBlock;
+}
+export interface DeleteCaptionBlockPayload {
+  readonly blockId: BlockId;
+  readonly indexSnapshot: number;
+  readonly snapshot: CaptionBlock;
+}
+export interface SetCaptionBlockTextPayload {
+  readonly blockId: BlockId;
+  readonly prev: string;
+  readonly next: string;
+}
+export interface SetCaptionBlockStylePayload {
+  readonly blockId: BlockId;
+  readonly prev: FxId | null;
+  readonly next: FxId | null;
+}
+export interface MoveCaptionPositionPayload {
+  readonly blockId: BlockId;
+  readonly prev: { readonly posX: number; readonly posY: number };
+  readonly next: { readonly posX: number; readonly posY: number };
+  readonly gestureId: string;
+}
+
+// ── M1.5 块通用 move/resize（PRD §B2.6）──────────────────────────────────
+export interface MoveBlockPayload {
+  readonly kind: BlockTrackKind;
+  readonly blockId: BlockId;
+  readonly prevStartMs: number;
+  readonly nextStartMs: number;
+  readonly gestureId: string;
+}
+export type BlockResizeEdge = 'start' | 'end';
+export interface BlockTimingSnapshot {
+  readonly startMs: number;
+  readonly durationMs: number;
+  /** 仅 audio 块：源区间随边缘联动。 */
+  readonly sourceStartMs?: number;
+  readonly sourceEndMs?: number;
+}
+export interface ResizeBlockPayload {
+  readonly kind: BlockTrackKind;
+  readonly blockId: BlockId;
+  readonly edge: BlockResizeEdge;
+  readonly prev: BlockTimingSnapshot;
+  readonly next: BlockTimingSnapshot;
+  readonly gestureId: string;
+}
+
+/** linked 音频块随主轨结构变化的单块投影（trim/reorder；split 走 composite）。 */
+export interface LinkedBlockProjection {
+  readonly blockId: BlockId;
+  readonly prev: BlockTimingSnapshot;
+  readonly next: BlockTimingSnapshot;
 }
 
 /** 命令工厂构造结果：非法输入返回 ok:false，不产生历史条目、文档不变。 */

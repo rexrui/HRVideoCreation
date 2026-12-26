@@ -10,22 +10,29 @@
  * - 内核零 DOM/零平台 API：id 由调用方在载荷中预分配，默认空工程使用固定
  *   合法占位 id（生产新建工程由 apps/web 经 IdGenerator 注入文档）。
  */
-import { DEFAULT_VOLUME } from '@hrvs/constants';
-import type { ClipId, ProjectId } from './model/ids';
+import {
+  CAPTION_DEFAULT_POS_X,
+  CAPTION_DEFAULT_POS_Y,
+  DEFAULT_CAPTION_DURATION_MS,
+} from '@hrvs/constants';
+import type { BlockId, ClipId, ProjectId } from './model/ids';
+import { createSequentialIdGenerator } from './model/ids';
 import type { MediaRef } from './model/media';
-import type { Project, SessionState } from './model/project';
+import type { CaptionBlock, Project, SessionState } from './model/project';
 import { clampMs } from './model/time';
+import type { IdGenerator } from './ports/seams';
 import type { ContractWarning, WarningSink } from './warnings';
 import type { DocumentCommand } from './command/commands';
 import { createHistoryEngine, type KernelHistory } from './command/history';
 import type { EditSession, EditSessionKind } from './command/editSession';
 import type { TransientAction } from './command/transient';
+import { createSetProjectNameCommand } from './command/settings';
 import {
-  createSetCaptionTextCommand,
-  createSetProjectNameCommand,
-} from './command/settings';
+  createAddCaptionBlockCommand,
+  createSetCaptionBlockTextCommand,
+} from './command/blocks';
 import { revalidateClipAfterProbe } from './probe/revalidate';
-import { clampPlayheadMs } from './selectors/index';
+import { clampPlayheadMs, totalMs } from './selectors/index';
 
 /** 零参 createEditorKernel 的兜底工程 id（合法 v4 形状；非运行时 uuid 生成）。 */
 const FALLBACK_EMPTY_PROJECT_ID =
@@ -35,6 +42,12 @@ export interface KernelOptions {
   /** 初始文档；缺省使用内置空工程（生产新建由 apps/web 注入带 uuid 的工程）。 */
   readonly doc?: Project;
   readonly session?: Partial<SessionState>;
+  /**
+   * id 生成 seam（契约 §9.7）：字幕 EditSession 在「无块→非空文本」时需静默
+   * 预建全宽字幕块，块 id 经此生成器分配。生产注入 crypto 生成器；
+   * 缺省为确定性顺序生成器（合法 v4 形状，仅测试/兜底路径使用）。
+   */
+  readonly ids?: IdGenerator;
 }
 
 export interface HistoryDepth {
@@ -84,8 +97,9 @@ function createEmptyDocument(): Project {
     id: FALLBACK_EMPTY_PROJECT_ID,
     name: '未命名作品',
     clips: [],
-    music: { musicId: null, volume: DEFAULT_VOLUME },
-    caption: { text: '', styleId: null },
+    musicBlocks: [],
+    audioBlocks: [],
+    captionBlocks: [],
   };
 }
 
@@ -99,6 +113,7 @@ export function createEditorKernel(
   options: KernelOptions = {},
 ): KernelInstance {
   const initialDoc = options.doc ?? createEmptyDocument();
+  const ids = options.ids ?? createSequentialIdGenerator();
 
   let session: SessionState = {
     selectedClipId:
@@ -127,6 +142,11 @@ export function createEditorKernel(
   const generationByClip = new Map<ClipId, number>();
 
   let activeEdit: ActiveEditSession | null = null;
+  /**
+   * 字幕 EditSession 在「无块→输入非空文本」时静默预建的全宽块。
+   * commit 时物化为 addCaptionBlock 历史；cancel/最终文本清空则静默移除。
+   */
+  let provisionalCaptionBlockId: BlockId | null = null;
 
   function patchSession(patch: Partial<SessionState>): void {
     let changed = false;
@@ -163,11 +183,40 @@ export function createEditorKernel(
 
   function writeProvisional(kind: EditSessionKind, value: string): void {
     const doc = history.getState();
-    const next: Project =
-      kind === 'setProjectName'
-        ? { ...doc, name: value }
-        : { ...doc, caption: { ...doc.caption, text: value } };
-    history.replaceDocument(next);
+    if (kind === 'setProjectName') {
+      history.replaceDocument({ ...doc, name: value });
+      return;
+    }
+    // 字幕：作用首个 captionBlock；无块且输入非空时静默预建全宽块（M1.5 v2）。
+    const first = doc.captionBlocks[0];
+    if (first !== undefined) {
+      history.replaceDocument({
+        ...doc,
+        captionBlocks: doc.captionBlocks.map((block, index) =>
+          index === 0 ? { ...block, text: value } : block,
+        ),
+      });
+      return;
+    }
+    if (value.trim() === '') {
+      // 无块且空文本：无文档可写（与 M1「空串无字幕」语义一致）。
+      return;
+    }
+    const block: CaptionBlock = {
+      id: `blk_${ids.next()}`,
+      kind: 'caption',
+      text: value,
+      styleId: null,
+      startMs: 0,
+      durationMs: Math.max(totalMs(doc), DEFAULT_CAPTION_DURATION_MS),
+      posX: CAPTION_DEFAULT_POS_X,
+      posY: CAPTION_DEFAULT_POS_Y,
+    };
+    provisionalCaptionBlockId = block.id;
+    history.replaceDocument({
+      ...doc,
+      captionBlocks: [...doc.captionBlocks, block],
+    });
   }
 
   /** 隐式 commit：未 commit 即派发其他命令时，先按序物化编辑会话（§7.4）。 */
@@ -175,13 +224,10 @@ export function createEditorKernel(
     const active = activeEdit;
     if (active === null) return;
     activeEdit = null;
-    const current =
-      active.kind === 'setProjectName'
-        ? history.getState().name
-        : history.getState().caption.text;
-    if (current === active.prev) return;
 
     if (active.kind === 'setProjectName') {
+      const current = history.getState().name;
+      if (current === active.prev) return;
       const result = createSetProjectNameCommand({
         next: current,
         prev: active.prev,
@@ -190,12 +236,43 @@ export function createEditorKernel(
       else writeProvisional(active.kind, active.prev); // 非法提交回退
       return;
     }
-    const result = createSetCaptionTextCommand({
-      next: current,
+
+    const doc = history.getState();
+    const createdId = provisionalCaptionBlockId;
+    provisionalCaptionBlockId = null;
+    const created =
+      createdId !== null
+        ? (doc.captionBlocks.find((b) => b.id === createdId) ?? null)
+        : null;
+    const first = doc.captionBlocks[0] ?? null;
+
+    if (created !== null) {
+      if (created.text.trim() === '') {
+        // 预建块最终仍是空文本：静默移除，不入历史。
+        history.replaceDocument({
+          ...doc,
+          captionBlocks: doc.captionBlocks.filter((b) => b.id !== created.id),
+        });
+        return;
+      }
+      // apply 时块已在文档中（命令去重幂等：本次 apply 为恒等，undo 移除、
+      // redo 以最终文本插回）；工厂按「无此块」文档构造以绕开重复 id 拒绝。
+      const result = createAddCaptionBlockCommand(
+        { ...doc, captionBlocks: [] },
+        created,
+      );
+      if (result.ok) history.dispatch(result.command);
+      return;
+    }
+
+    if (first === null) return;
+    if (first.text === active.prev) return;
+    const result = createSetCaptionBlockTextCommand(doc, {
+      blockId: first.id,
       prev: active.prev,
+      next: first.text,
     });
     if (result.ok) history.dispatch(result.command);
-    else writeProvisional(active.kind, active.prev);
   }
 
   const kernel: KernelInstance = {
@@ -269,10 +346,13 @@ export function createEditorKernel(
     },
 
     beginEdit(kind: EditSessionKind): EditSession {
+      // 开始新会话语义上提交/丢弃旧会话；字幕会话额外重置预建块追踪。
+      commitActiveEdit();
+      provisionalCaptionBlockId = null;
       const prev =
         kind === 'setProjectName'
           ? history.getState().name
-          : history.getState().caption.text;
+          : (history.getState().captionBlocks[0]?.text ?? '');
       activeEdit = { kind, prev, provisional: false };
       return { kind, prev, provisional: false };
     },
@@ -289,6 +369,20 @@ export function createEditorKernel(
       }
       active.provisional = true;
       writeProvisional(active.kind, next);
+      // 清空预建块文本后立即恢复为空态：移除预建块（commit 前的 Esc 等价语义）。
+      if (
+        active.kind === 'setCaptionText' &&
+        provisionalCaptionBlockId !== null &&
+        next.trim() === ''
+      ) {
+        const createdId = provisionalCaptionBlockId;
+        provisionalCaptionBlockId = null;
+        const doc = history.getState();
+        history.replaceDocument({
+          ...doc,
+          captionBlocks: doc.captionBlocks.filter((b) => b.id !== createdId),
+        });
+      }
       return { kind: active.kind, prev: active.prev, provisional: true };
     },
 
@@ -314,6 +408,21 @@ export function createEditorKernel(
         return;
       }
       activeEdit = null;
+      if (
+        active.kind === 'setCaptionText' &&
+        provisionalCaptionBlockId !== null
+      ) {
+        // 预建块取消：静默整块移除（Esc 不留痕）。
+        const createdId = provisionalCaptionBlockId;
+        provisionalCaptionBlockId = null;
+        const doc = history.getState();
+        history.replaceDocument({
+          ...doc,
+          captionBlocks: doc.captionBlocks.filter((b) => b.id !== createdId),
+        });
+        return;
+      }
+      provisionalCaptionBlockId = null;
       writeProvisional(active.kind, active.prev);
     },
 

@@ -15,6 +15,8 @@ export const MEDIA_1 = 'media_11111111-1111-4111-8111-111111111111' as const;
 export const MEDIA_2 = 'media_22222222-2222-4222-8222-222222222222' as const;
 export const MEDIA_3 = 'media_33333333-3333-4333-8333-333333333333' as const;
 export const CLIP_1 = 'clip_11111111-1111-4111-8111-111111111111' as const;
+export const BLOCK_1 = 'blk_11111111-1111-4111-8111-111111111111' as const;
+export const BLOCK_2 = 'blk_22222222-2222-4222-8222-222222222222' as const;
 export const PROJ_1 = 'proj_11111111-1111-4111-8111-111111111111' as const;
 
 /** 顺序 uuid 生成器（合法 v4 形状；第 n 个尾段补零）。 */
@@ -61,6 +63,39 @@ export function makeClip(
     aiPrompt: null,
     trimState: 'confirmed',
     trimAdjustedByProbe: false,
+    clipVolume: 100,
+    clipMuted: false,
+    ...over,
+  };
+}
+
+/** M1.5 v2 全宽配乐/字幕块（默认信封含一条 8200ms clip 时块合法）。 */
+export function makeMusicBlock(
+  over: Partial<ProjectEnvelope['musicBlocks'][number]> = {},
+): ProjectEnvelope['musicBlocks'][number] {
+  return {
+    id: BLOCK_1 as ProjectEnvelope['musicBlocks'][number]['id'],
+    kind: 'music',
+    musicId: 'music-upbeat-commerce' as never,
+    startMs: 0,
+    durationMs: 8200,
+    volume: 40,
+    ...over,
+  };
+}
+
+export function makeCaptionBlock(
+  over: Partial<ProjectEnvelope['captionBlocks'][number]> = {},
+): ProjectEnvelope['captionBlocks'][number] {
+  return {
+    id: BLOCK_2 as ProjectEnvelope['captionBlocks'][number]['id'],
+    kind: 'caption',
+    text: '夏季大促',
+    styleId: 'fx-neon-outline' as never,
+    startMs: 0,
+    durationMs: 8200,
+    posX: 0.5,
+    posY: 0.78,
     ...over,
   };
 }
@@ -71,13 +106,51 @@ export function makeEnvelope(
 ): ProjectEnvelope {
   const iso = new Date(now).toISOString();
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     kind: 'editor',
     id: PROJ_1 as ProjectEnvelope['id'],
     name: '演示作品A',
     merchant: { id: 'demo', name: '演示商家' },
     clips: [],
     media: [],
+    musicBlocks: [],
+    audioBlocks: [],
+    captionBlocks: [],
+    createdAt: iso,
+    updatedAt: iso,
+    ...over,
+  };
+}
+
+/**
+ * v1 历史信封（迁移输入；TC-PER 历史 v1 信封恢复测试）。
+ * 注意：v1 记录物理 id 可为 __current__，需经存储读边界归一化。
+ */
+export function makeV1Envelope(
+  over: Record<string, unknown> = {},
+  now: number = T0,
+): Record<string, unknown> {
+  const iso = new Date(now).toISOString();
+  return {
+    schemaVersion: 1,
+    kind: 'editor',
+    id: PROJ_1,
+    name: '演示作品A',
+    merchant: { id: 'demo', name: '演示商家' },
+    clips: [
+      {
+        id: CLIP_1,
+        kind: 'video',
+        name: 'opening.mp4',
+        startMs: 0,
+        endMs: 8200,
+        mediaId: MEDIA_1,
+        aiPrompt: null,
+        trimState: 'confirmed',
+        trimAdjustedByProbe: false,
+      },
+    ],
+    media: [makeMediaRef()],
     musicId: 'music-upbeat-commerce',
     volume: 40,
     caption: '夏季大促',

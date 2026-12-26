@@ -9,7 +9,12 @@
 import { useRef, useState } from 'react';
 import type { DragEvent, JSX } from 'react';
 
-import { pxPerMs, totalMs } from '@hrvs/core';
+import {
+  getLegacyCaption,
+  getLegacyMusicSelection,
+  pxPerMs,
+  totalMs,
+} from '@hrvs/core';
 import type { ClipId, MediaId, ProbeState, Project } from '@hrvs/core';
 
 import { ClipLayer } from './ClipLayer';
@@ -228,7 +233,9 @@ export function MusicTrack({
   labels = IDENTITY_TIMELINE_LABELS,
   onOpenTab,
 }: SideTrackProps): JSX.Element {
-  const musicId = doc.music.musicId;
+  // M1.5 A0 兼容投影：summary 取首个配乐块（数组序，迁移/单例命令落首块）。
+  const legacyMusic = getLegacyMusicSelection(doc);
+  const musicId = legacyMusic.musicId;
   const hasMusic = musicId !== null;
 
   return (
@@ -243,7 +250,7 @@ export function MusicTrack({
           widthMs={totalMs(doc)}
           zoom={zoom}
           musicId={musicId}
-          text={`♫ ${labels.musicLabel(musicId)} · ${doc.music.volume}%`}
+          text={`♫ ${labels.musicLabel(musicId)} · ${legacyMusic.volume}%`}
         />
       ) : (
         <button
@@ -266,14 +273,16 @@ export function CaptionTrack({
   labels = IDENTITY_TIMELINE_LABELS,
   onOpenTab,
 }: SideTrackProps): JSX.Element {
-  const text = doc.caption.text.trim();
-  const styleId = doc.caption.styleId;
+  // M1.5 A0 兼容投影：summary 取首个字幕块。
+  const legacyCaption = getLegacyCaption(doc);
+  const text = legacyCaption.text.trim();
+  const styleId = legacyCaption.styleId;
   const hasCaption = text !== '';
   const styleLabel = styleId !== null ? labels.fxLabel(styleId) : '';
   const summaryText =
     styleLabel !== ''
-      ? `${doc.caption.text} · ${styleLabel}`
-      : doc.caption.text;
+      ? `${legacyCaption.text} · ${styleLabel}`
+      : legacyCaption.text;
 
   return (
     <div className={styles.captionTrack} data-testid="studio-caption-track">

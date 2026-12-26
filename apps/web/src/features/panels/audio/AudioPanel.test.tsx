@@ -8,7 +8,7 @@
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { createEditorKernel } from '@hrvs/core';
+import { createEditorKernel, getLegacyMusicSelection } from '@hrvs/core';
 import type {
   AudioPreviewPort,
   AudioPreviewState,
@@ -156,7 +156,9 @@ describe('AudioPanel 选中曲目（AUD-02，TC-AUD-007/TC-UND-006）', () => {
     const fifthRow = rows()[4] as HTMLElement;
     fireEvent.click(fifthRow);
 
-    expect(kernel.getDocument().music.musicId).toBe('music-brand-prelude');
+    expect(getLegacyMusicSelection(kernel.getDocument()).musicId).toBe(
+      'music-brand-prelude',
+    );
     expect(fifthRow).toHaveAttribute('data-selected', 'true');
     expect(fifthRow.className.split(/\s+/)).toContain('on');
     expect(fifthRow).toHaveAttribute('aria-pressed', 'true');
@@ -175,7 +177,7 @@ describe('AudioPanel 选中曲目（AUD-02，TC-AUD-007/TC-UND-006）', () => {
     const { kernel } = setup({ audio: fake.port });
 
     fireEvent.click(previewButtonOf(rows()[2] as HTMLElement));
-    expect(kernel.getDocument().music.musicId).toBeNull();
+    expect(getLegacyMusicSelection(kernel.getDocument()).musicId).toBeNull();
     expect(fake.play).toHaveBeenCalledWith('music-soft-ambient', {
       volume: 35,
     });
@@ -184,14 +186,18 @@ describe('AudioPanel 选中曲目（AUD-02，TC-AUD-007/TC-UND-006）', () => {
   it('选中后 undo/redo：musicId 在 null ↔ 枚举 id 间往返（TC-UND-006）', () => {
     const { kernel } = setup();
     fireEvent.click(rows()[4] as HTMLElement);
-    expect(kernel.getDocument().music.musicId).toBe('music-brand-prelude');
+    expect(getLegacyMusicSelection(kernel.getDocument()).musicId).toBe(
+      'music-brand-prelude',
+    );
 
     act(() => kernel.undo());
-    expect(kernel.getDocument().music.musicId).toBeNull();
+    expect(getLegacyMusicSelection(kernel.getDocument()).musicId).toBeNull();
     expect(rows()[4]).toHaveAttribute('data-selected', 'false');
 
     act(() => kernel.redo());
-    expect(kernel.getDocument().music.musicId).toBe('music-brand-prelude');
+    expect(getLegacyMusicSelection(kernel.getDocument()).musicId).toBe(
+      'music-brand-prelude',
+    );
     expect(rows()[4]).toHaveAttribute('data-selected', 'true');
   });
 
@@ -258,6 +264,9 @@ describe('AudioPanel 音量（AUD-04/05，FR-10-5，TC-UND-007）', () => {
     const { kernel } = setup({ audio: fake.port });
     const slider = screen.getByTestId('studio-volume-slider');
 
+    // M1.5：选曲先建配乐块，音量作用首个块（现 AudioPanel 选曲必在音量前）。
+    fireEvent.click(rows()[0] as HTMLElement);
+
     fireEvent.pointerDown(slider, { pointerId: 1 });
     fireEvent.change(slider, { target: { value: '0' } });
     fireEvent.change(slider, { target: { value: '80' } });
@@ -269,36 +278,40 @@ describe('AudioPanel 音量（AUD-04/05，FR-10-5，TC-UND-007）', () => {
       '音量 80%',
     );
     expect((slider as HTMLInputElement).value).toBe('80');
-    expect(kernel.getHistoryDepth().past).toBe(1);
-    expect(kernel.getDocument().music.volume).toBe(80);
+    // 选曲 1 条 + 合并后音量 1 条。
+    expect(kernel.getHistoryDepth().past).toBe(2);
+    expect(getLegacyMusicSelection(kernel.getDocument()).volume).toBe(80);
 
     act(() => kernel.undo());
-    expect(kernel.getDocument().music.volume).toBe(35);
+    expect(getLegacyMusicSelection(kernel.getDocument()).volume).toBe(35);
     expect((slider as HTMLInputElement).value).toBe('35');
     act(() => kernel.redo());
-    expect(kernel.getDocument().music.volume).toBe(80);
+    expect(getLegacyMusicSelection(kernel.getDocument()).volume).toBe(80);
   });
 
   it('无 pointer 会话的键盘步进每次独立成历史（不与拖动手势合并）', () => {
     const { kernel } = setup();
     const slider = screen.getByTestId('studio-volume-slider');
 
+    fireEvent.click(rows()[0] as HTMLElement);
     fireEvent.change(slider, { target: { value: '40' } });
     fireEvent.change(slider, { target: { value: '45' } });
 
-    expect(kernel.getHistoryDepth().past).toBe(2);
+    // 选曲 1 条 + 两次键盘步进 2 条。
+    expect(kernel.getHistoryDepth().past).toBe(3);
     act(() => kernel.undo());
-    expect(kernel.getDocument().music.volume).toBe(40);
+    expect(getLegacyMusicSelection(kernel.getDocument()).volume).toBe(40);
   });
 
   it('音量越界/非整数被归一到 0–100 整数（工厂拒绝非法值不入栈）', () => {
     const { kernel } = setup();
     const slider = screen.getByTestId('studio-volume-slider');
 
+    fireEvent.click(rows()[0] as HTMLElement);
     fireEvent.pointerDown(slider, { pointerId: 2 });
     fireEvent.change(slider, { target: { value: '130' } });
     fireEvent.pointerUp(slider, { pointerId: 2 });
-    expect(kernel.getDocument().music.volume).toBe(100);
+    expect(getLegacyMusicSelection(kernel.getDocument()).volume).toBe(100);
   });
 });
 

@@ -80,14 +80,23 @@ export function normalizeCurrentRowForParse(raw: unknown): unknown {
   return raw;
 }
 
-/** 从一条工程信封提取 clips 引用的全部 mediaId（根 A/B 同源；AI 片段 mediaId=null 跳过）。 */
+/**
+ * 从一条工程信封提取引用的全部 mediaId（根 A/B 同源；AI 片段 mediaId=null 跳过）。
+ * M1.5 schema v2：除 clips 外，audioBlocks（分离音频块，同 mediaId 不复制 Blob）
+ * 同为持久化引用根——删除分离块后引用计数随现有 FR-13-5 规则下降。
+ */
 export function collectEnvelopeMediaIds(
-  envelope: Pick<ProjectEnvelope, 'clips'>,
+  envelope: Pick<ProjectEnvelope, 'clips' | 'audioBlocks'>,
 ): MediaId[] {
   const ids: MediaId[] = [];
   for (const clip of envelope.clips) {
     if (clip.mediaId !== null && clip.mediaId !== undefined) {
       ids.push(clip.mediaId);
+    }
+  }
+  for (const block of envelope.audioBlocks ?? []) {
+    if (block?.mediaId !== null && block?.mediaId !== undefined) {
+      ids.push(block.mediaId);
     }
   }
   return ids;
@@ -112,7 +121,7 @@ export function computePersistedRefCounts(
     if (!isEditorRow(row)) continue;
     if (!Array.isArray(row.clips)) continue;
     for (const mediaId of collectEnvelopeMediaIds(
-      row as unknown as Pick<ProjectEnvelope, 'clips'>,
+      row as unknown as Pick<ProjectEnvelope, 'clips' | 'audioBlocks'>,
     )) {
       counts.set(mediaId, (counts.get(mediaId) ?? 0) + 1);
     }

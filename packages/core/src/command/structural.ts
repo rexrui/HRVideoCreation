@@ -1,21 +1,35 @@
 /**
- * 结构类命令工厂（契约 §7.2 第 1–5 行）：
+ * 结构类命令工厂（契约 §7.2 第 1–5 行；M1.5 §C.3 linked 音频块投影修订）：
  * addClips / deleteClips / trimClip / splitClip / reorderClips。
  *
- * 工厂为纯函数：非法输入返回 { ok:false,reason }，不产生命令对象，
- * 调用方（历史引擎/kernel）因此不会写入历史条目（契约 §7.1）。
- * 所有逆数据在建命令时从当前文档捕获，命令 apply/undo 不读服务/DOM。
+ * M1.5 linked 投影规则（PRD §B6.3/§C.3）：
+ * - trimClip：linked 音频块 startMs/source 区间随片段投影（本片段修剪与后序片段
+ *   偏移变化统一由「投影后片段表」重算）；unlinked/配乐/字幕块锚绝对时间不动；
+ * - reorderClips：linked 块 startMs 随片段全局偏移派生更新；
+ * - splitClip：存在 linked 块时返回 composite——片段分割 + 原块切左 + 新块
+ *   （右块 linkedClipId=右新片段，源区间按切点分配）；
+ * - deleteClips：存在 linked 块时返回 composite，级联删 linked 块；
+ * - unlinked 块一律不动。
+ *
+ * 工厂为纯函数：非法输入返回 { ok:false,reason }，不产生命令对象。
  */
-import type { ClipId } from '../model/ids';
+import type { BlockId, ClipId } from '../model/ids';
 import type { MediaRef } from '../model/media';
-import type { Clip, Project } from '../model/project';
+import type { AudioBlock, Clip, Project } from '../model/project';
+import { clipDurationMs } from '../selectors/index';
 import { resolveSplitAtMs } from '../selectors/geometry';
 import { validateTrim } from '../validation/trim';
+import { composite } from './composite';
+import {
+  createAddAudioBlockCommand,
+  createDeleteAudioBlockCommand,
+} from './blocks';
 import type {
   AddClipsPayload,
   CommandFactoryResult,
   DeleteClipsPayload,
   DocumentCommand,
+  LinkedBlockProjection,
   ReorderClipsPayload,
   SplitClipPayload,
   TrimClipPayload,
@@ -72,7 +86,94 @@ export function createAddClipsCommand(
   return { ok: true, command };
 }
 
-// ── 2 deleteClips ──────────────────────────────────────────────────────────
+// ── linked 投影共享纯函数 ──────────────────────────────────────────────────
+/** 由片段表派生 clipId → 全局偏移。 */
+function offsetMap(clips: readonly Clip[]): ReadonlyMap<ClipId, number> {
+  const map = new Map<ClipId, number>();
+  let cursor = 0;
+  for (const clip of clips) {
+    map.set(clip.id, cursor);
+    cursor += clipDurationMs(clip);
+  }
+  return map;
+}
+
+interface TimingShape {
+  readonly startMs: number;
+  readonly durationMs: number;
+  readonly sourceStartMs: number;
+  readonly sourceEndMs: number;
+}
+
+function audioTiming(block: AudioBlock): TimingShape {
+  return {
+    startMs: block.startMs,
+    durationMs: block.durationMs,
+    sourceStartMs: block.sourceStartMs,
+    sourceEndMs: block.sourceEndMs,
+  };
+}
+
+/**
+ * 以「投影后片段表」为准，计算全部 linked 音频块的时间投影（仅含实际变化项）。
+ */
+function linkedProjections(
+  doc: Project,
+  projectedClips: readonly Clip[],
+): LinkedBlockProjection[] {
+  const newOffsets = offsetMap(projectedClips);
+  const byId = new Map(projectedClips.map((clip) => [clip.id, clip]));
+  const projections: LinkedBlockProjection[] = [];
+  for (const block of doc.audioBlocks) {
+    if (block.linkedClipId === null) continue;
+    const clip = byId.get(block.linkedClipId);
+    const newOffset = newOffsets.get(block.linkedClipId);
+    if (clip === undefined || newOffset === undefined) continue; // 片段被删：split/delete 另走 composite
+    const next: TimingShape = {
+      startMs: newOffset,
+      durationMs: clipDurationMs(clip),
+      sourceStartMs: clip.trim.sourceStartMs,
+      sourceEndMs: clip.trim.sourceEndMs,
+    };
+    const prev = audioTiming(block);
+    if (
+      prev.startMs !== next.startMs ||
+      prev.durationMs !== next.durationMs ||
+      prev.sourceStartMs !== next.sourceStartMs ||
+      prev.sourceEndMs !== next.sourceEndMs
+    ) {
+      projections.push({ blockId: block.id, prev, next });
+    }
+  }
+  return projections;
+}
+
+/** 把投影快照数组应用到 audioBlocks（只改命中块）。 */
+function applyAudioProjections(
+  doc: Project,
+  projections: readonly LinkedBlockProjection[],
+  direction: 'next' | 'prev',
+): Project {
+  if (projections.length === 0) return doc;
+  const byId = new Map(projections.map((p) => [p.blockId, p]));
+  return {
+    ...doc,
+    audioBlocks: doc.audioBlocks.map((block) => {
+      const projection = byId.get(block.id);
+      if (projection === undefined) return block;
+      const timing = direction === 'next' ? projection.next : projection.prev;
+      return {
+        ...block,
+        startMs: timing.startMs,
+        durationMs: timing.durationMs,
+        sourceStartMs: timing.sourceStartMs as number,
+        sourceEndMs: timing.sourceEndMs as number,
+      };
+    }),
+  };
+}
+
+// ── 2 deleteClips（linked 块级联删除 composite）────────────────────────────
 export interface DeleteClipsCommand extends DocumentCommand {
   readonly kind: 'deleteClips';
   readonly coalesceKey: null;
@@ -101,11 +202,7 @@ export function buildDeleteClipsPayload(
   return { ok: true, payload: { items } };
 }
 
-/**
- * 删除命令工厂。selectionAfter 按删除后的文档投影计算：
- * 取最小被删下标位置上的后邻；若删的是末段则夹到前邻；空工程为 null。
- */
-export function createDeleteClipsCommand(
+function createInnerDeleteClipsCommand(
   doc: Project,
   clipIds: readonly ClipId[],
 ): CommandFactoryResult<DeleteClipsCommand> {
@@ -152,12 +249,44 @@ export function createDeleteClipsCommand(
   return { ok: true, command };
 }
 
-// ── 3 trimClip ─────────────────────────────────────────────────────────────
+/**
+ * 删除命令工厂。存在 linked 音频块时返回 composite：先级联删 linked 块
+ * （unlinked 块保留），再删片段；selectionAfter 仍按片段删除夹紧口径。
+ */
+export function createDeleteClipsCommand(
+  doc: Project,
+  clipIds: readonly ClipId[],
+): CommandFactoryResult<DocumentCommand> {
+  const removed = new Set(clipIds);
+  const linkedBlocks = doc.audioBlocks.filter(
+    (block) => block.linkedClipId !== null && removed.has(block.linkedClipId),
+  );
+  const inner = createInnerDeleteClipsCommand(doc, clipIds);
+  if (!inner.ok) return inner;
+
+  if (linkedBlocks.length === 0) {
+    return { ok: true, command: inner.command };
+  }
+  const children: DocumentCommand[] = [];
+  for (const block of linkedBlocks) {
+    const deleted = createDeleteAudioBlockCommand(doc, block.id);
+    if (!deleted.ok) return deleted;
+    children.push(deleted.command);
+  }
+  children.push(inner.command);
+  return {
+    ok: true,
+    command: composite(children, inner.command.selectionAfter),
+  };
+}
+
+// ── 3 trimClip（linked 块随投影）──────────────────────────────────────────
 export interface TrimClipCommand extends DocumentCommand {
   readonly kind: 'trimClip';
   readonly coalesceKey: null;
   readonly payload: TrimClipPayload;
   readonly selectionAfter: ClipId;
+  readonly linkedProjections: readonly LinkedBlockProjection[];
 }
 
 /**
@@ -179,55 +308,66 @@ export function createTrimClipCommand(
     return { ok: false, reason: validation.error.code };
   }
   const nextTrim = validation.trim;
+  const projectedClips = doc.clips.map((clip) =>
+    clip.id === payload.clipId
+      ? {
+          ...clip,
+          trim: {
+            sourceStartMs: nextTrim.sourceStartMs,
+            sourceEndMs: nextTrim.sourceEndMs,
+          },
+          trimState: 'confirmed' as const,
+          trimAdjustedByProbe: false,
+        }
+      : clip,
+  );
+  const projections = linkedProjections(doc, projectedClips);
+
   const command: TrimClipCommand = {
     kind: 'trimClip',
     coalesceKey: null,
     payload: { ...payload, next: nextTrim },
     selectionAfter: payload.clipId,
+    linkedProjections: projections,
     apply(current: Project): Project {
-      return {
-        ...current,
-        clips: current.clips.map((clip) =>
-          clip.id === payload.clipId
-            ? {
-                ...clip,
-                trim: {
-                  sourceStartMs: nextTrim.sourceStartMs,
-                  sourceEndMs: nextTrim.sourceEndMs,
-                },
-                trimState: 'confirmed' as const,
-                trimAdjustedByProbe: false,
-              }
-            : clip,
-        ),
-      };
+      const clips = current.clips.map((clip) =>
+        clip.id === payload.clipId
+          ? {
+              ...clip,
+              trim: {
+                sourceStartMs: nextTrim.sourceStartMs,
+                sourceEndMs: nextTrim.sourceEndMs,
+              },
+              trimState: 'confirmed' as const,
+              trimAdjustedByProbe: false,
+            }
+          : clip,
+      );
+      return applyAudioProjections({ ...current, clips }, projections, 'next');
     },
     undo(current: Project): Project {
-      return {
-        ...current,
-        clips: current.clips.map((clip) =>
-          clip.id === payload.clipId
-            ? {
-                ...clip,
-                trim: {
-                  sourceStartMs: payload.prev.sourceStartMs,
-                  sourceEndMs: payload.prev.sourceEndMs,
-                },
-                // 撤销恢复裁剪前的状态/标记（逆数据的一部分）。
-                trimState: target.trimState,
-                trimAdjustedByProbe: target.trimAdjustedByProbe,
-              }
-            : clip,
-        ),
-      };
+      const clips = current.clips.map((clip) =>
+        clip.id === payload.clipId
+          ? {
+              ...clip,
+              trim: {
+                sourceStartMs: payload.prev.sourceStartMs,
+                sourceEndMs: payload.prev.sourceEndMs,
+              },
+              // 撤销恢复裁剪前的状态/标记（逆数据的一部分）。
+              trimState: target.trimState,
+              trimAdjustedByProbe: target.trimAdjustedByProbe,
+            }
+          : clip,
+      );
+      return applyAudioProjections({ ...current, clips }, projections, 'prev');
     },
   };
   return { ok: true, command };
 }
 
-// ── 4 splitClip ────────────────────────────────────────────────────────────
+// ── 4 splitClip（linked 块同步分割 composite）─────────────────────────────
 /**
- * 骨架 SplitClipPayload 只列了 {clipId,atMs,leftId,rightId}；
  * 契约 §7.2-4 的 undo 逆数据要求「原片段快照+下标」，且 apply 需要
  * 已解析的回退中点，故在命令数据中补齐这三个纯 JSON 字段（SA-04 走查项）。
  */
@@ -246,13 +386,19 @@ export interface SplitClipCommand extends DocumentCommand {
   readonly selectionAfter: ClipId;
 }
 
+export interface SplitClipOptions {
+  /** linked 音频块在场时，右新音频块的预分配 id（blk_ 前缀）。 */
+  readonly rightAudioBlockId?: BlockId;
+}
+
 export function createSplitClipCommand(
   doc: Project,
   clipId: ClipId,
   requestedAtMs: number,
   leftId: ClipId,
   rightId: ClipId,
-): CommandFactoryResult<SplitClipCommand> {
+  options?: SplitClipOptions,
+): CommandFactoryResult<DocumentCommand> {
   const index = doc.clips.findIndex((clip) => clip.id === clipId);
   const original = doc.clips[index];
   if (index < 0 || original === undefined) {
@@ -281,7 +427,7 @@ export function createSplitClipCommand(
     original,
   };
 
-  const command: SplitClipCommand = {
+  const split: SplitClipCommand = {
     kind: 'splitClip',
     coalesceKey: null,
     payload,
@@ -290,7 +436,7 @@ export function createSplitClipCommand(
       const at = current.clips.findIndex((clip) => clip.id === clipId);
       const source = current.clips[at];
       if (at < 0 || source === undefined) return current;
-      // 两段继承原片段全部字段（含共享 mediaId），仅 id 与 trim 不同。
+      // 两段继承原片段全部字段（含共享 mediaId/clipVolume/clipMuted），仅 id 与 trim 不同。
       const left: Clip = {
         ...source,
         id: leftId,
@@ -319,10 +465,99 @@ export function createSplitClipCommand(
       return { ...current, clips: rest };
     },
   };
-  return { ok: true, command };
+
+  // linked 音频块同步分割（PRD §B6.3）：原块切左 + 新右块 link 右新片段。
+  const linked = doc.audioBlocks.find((block) => block.linkedClipId === clipId);
+  if (linked === undefined) {
+    return { ok: true, command: split };
+  }
+  if (options?.rightAudioBlockId === undefined) {
+    return { ok: false, reason: 'splitClip-missing-right-block-id' };
+  }
+  if (doc.audioBlocks.some((block) => block.id === options.rightAudioBlockId)) {
+    return { ok: false, reason: 'splitClip-duplicate-right-block-id' };
+  }
+
+  const cut = resolvedAtMs;
+  const leftBlock: AudioBlock = {
+    ...linked,
+    linkedClipId: leftId,
+    sourceStartMs: linked.sourceStartMs,
+    sourceEndMs: cut,
+    startMs: linked.startMs,
+    durationMs: cut - linked.sourceStartMs,
+  };
+  const rightBlock: AudioBlock = {
+    ...linked,
+    id: options.rightAudioBlockId,
+    linkedClipId: rightId,
+    sourceStartMs: cut,
+    sourceEndMs: linked.sourceEndMs,
+    startMs: linked.startMs + (cut - linked.sourceStartMs),
+    durationMs: linked.sourceEndMs - cut,
+  };
+  const resizeLeft = createProjectedAudioReplace(linked.id, linked, leftBlock);
+  const addRight = createAddAudioBlockCommand(doc, rightBlock);
+  if (!addRight.ok) return addRight;
+  return {
+    ok: true,
+    command: composite([split, resizeLeft, addRight.command], leftId),
+  };
 }
 
-// ── 5 reorderClips ─────────────────────────────────────────────────────────
+/**
+ * 结构投影专用：用已校验的下一块快照整体替换 audioBlock（不经用户 resize
+ * 钳制——linked 投影允许短于 200ms，随片段长度）。逆数据在建命令时捕获。
+ */
+function createProjectedAudioReplace(
+  blockId: BlockId,
+  prev: AudioBlock,
+  next: AudioBlock,
+): DocumentCommand {
+  // 结构投影专用命令：复用 resizeBlock 种类名（历史可识别、GC 递归覆盖），
+  // 载荷结构与 ResizeBlockCommand 一致，coalesceKey=null（并入 composite 原子历史）。
+  const command = {
+    kind: 'resizeBlock' as const,
+    coalesceKey: null,
+    payload: {
+      kind: 'audio',
+      blockId,
+      edge: 'end',
+      prev: {
+        startMs: prev.startMs,
+        durationMs: prev.durationMs,
+        sourceStartMs: prev.sourceStartMs,
+        sourceEndMs: prev.sourceEndMs,
+      },
+      next: {
+        startMs: next.startMs,
+        durationMs: next.durationMs,
+        sourceStartMs: next.sourceStartMs,
+        sourceEndMs: next.sourceEndMs,
+      },
+      gestureId: 'structural-projection',
+    },
+    apply(doc: Project): Project {
+      return {
+        ...doc,
+        audioBlocks: doc.audioBlocks.map((block) =>
+          block.id === blockId ? next : block,
+        ),
+      };
+    },
+    undo(doc: Project): Project {
+      return {
+        ...doc,
+        audioBlocks: doc.audioBlocks.map((block) =>
+          block.id === blockId ? prev : block,
+        ),
+      };
+    },
+  };
+  return command;
+}
+
+// ── 5 reorderClips（linked 块 startMs 随全局偏移）──────────────────────────
 export interface ReorderClipsCommand extends DocumentCommand {
   readonly kind: 'reorderClips';
   readonly coalesceKey: null;
@@ -330,23 +565,24 @@ export interface ReorderClipsCommand extends DocumentCommand {
   /** 逆排列（构造时算出，契约 §7.2-5）。 */
   readonly inverseMoves: ReorderClipsPayload['moves'];
   readonly selectionAfter: ClipId;
+  readonly linkedProjections: readonly LinkedBlockProjection[];
 }
 
 /** 顺序执行若干基于稳定 id 的移动（同命令支持工具条单步与拖拽单次落点）。 */
 function applyMoves(
-  doc: Project,
+  clips: readonly Clip[],
   moves: ReorderClipsPayload['moves'],
-): Project {
-  const clips = doc.clips.slice();
+): readonly Clip[] {
+  const next = clips.slice();
   for (const move of moves) {
-    const from = clips.findIndex((clip) => clip.id === move.clipId);
+    const from = next.findIndex((clip) => clip.id === move.clipId);
     if (from < 0) continue;
-    const target = Math.max(0, Math.min(move.toIndex, clips.length - 1));
-    const [moved] = clips.splice(from, 1);
+    const target = Math.max(0, Math.min(move.toIndex, next.length - 1));
+    const [moved] = next.splice(from, 1);
     if (moved === undefined) continue;
-    clips.splice(target, 0, moved);
+    next.splice(target, 0, moved);
   }
-  return { ...doc, clips };
+  return next;
 }
 
 /**
@@ -381,17 +617,24 @@ export function createReorderClipsCommand(
     { clipId, fromIndex: toIndex, toIndex: fromIndex },
   ];
 
+  const projectedClips = applyMoves(doc.clips, payload.moves);
+  const projections = linkedProjections(doc, projectedClips);
+
   const command: ReorderClipsCommand = {
     kind: 'reorderClips',
     coalesceKey: null,
     payload,
     inverseMoves,
     selectionAfter: clipId,
+    linkedProjections: projections,
     apply(current: Project): Project {
-      return applyMoves(current, payload.moves);
+      const clips = applyMoves(current.clips, payload.moves);
+      return applyAudioProjections({ ...current, clips }, projections, 'next');
     },
     undo(current: Project): Project {
-      return applyMoves(current, inverseMoves);
+      const clips = applyMoves(current.clips, inverseMoves);
+      // 投影是绝对时间 prev/next 对：片段排列复原后，块按 prev 回旧偏移即可。
+      return applyAudioProjections({ ...current, clips }, projections, 'prev');
     },
   };
   return { ok: true, command };

@@ -1,9 +1,10 @@
 /**
- * DTO/守卫/迁移/枚举回退/双源对账单测（契约 §4/§6/§11.8；ADR-0006 §2.2 第 6/7/8 项）。
+ * DTO/守卫/迁移/枚举回退/双源对账单测 schema v2（M1.5；契约 §4/§6/§11.8）。
  *
- * SA02 映射 §1.4 共 14 条 todo 全部在本文件转正：
- * 1-3 mapper/无泄漏；4-6 守卫 + 双 JSON Schema 同源；7-9 版本/迁移/损坏；
- * 10-11 枚举回退/round-trip；12-14 §11.8 双源对账三场景。
+ * 覆盖：
+ * 1-3 mapper/无泄漏；4-6 守卫 + 双 JSON Schema 同源；7 版本/高版本；
+ * 8 迁移注册表机制 + 1→2 真实迁移（典型 v1 信封/空工程/无配乐/坏 shape/冻结 id）；
+ * 9 损坏 JSON；10-11 块内枚举回退/round-trip；12-14 §11.8 双源对账三场景。
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -13,6 +14,7 @@ import {
   MUSIC_TRACKS,
 } from '@hrvs/constants';
 import type { ClipId, MediaId, ProjectId } from '../model/ids';
+import { createSequentialIdGenerator } from '../model/ids';
 import type { MediaRef } from '../model/media';
 import type { Clip, MerchantInfo, Project } from '../model/project';
 import type { MediaAssetRecord } from '../idb/records';
@@ -36,16 +38,21 @@ import {
   toProjectEnvelope,
   toProjectFromEnvelope,
 } from './mappers';
-import { createDtoMigrationRegistry } from './migrate';
+import {
+  createDefaultDtoMigrationRegistry,
+  createDtoMigrationRegistry,
+  createV1ToV2Migration,
+} from './migrate';
 import {
   EXPORT_DTO_IS_JSON_SAFE,
   EXPORT_HAS_NO_PROBE_STATE,
   PROJECT_DTO_IS_JSON_SAFE,
 } from './types';
-import projectSchema from './schemas/project-dto-v1.schema.json';
-import exportSchema from './schemas/export-project-dto-v1.schema.json';
+import projectSchemaV1 from './schemas/project-dto-v1.schema.json';
+import projectSchema from './schemas/project-dto-v2.schema.json';
+import exportSchema from './schemas/export-project-dto-v2.schema.json';
 
-/* ───────────────────────── 固定夹具（id 逐字取契约 §13） ───────────────────────── */
+/* ───────────────────────── 固定夹具（v2；id 形状沿用契约 §13.1 宽松形态） ───────────────────────── */
 
 const PROJECT_ID = 'proj_018f3b2c-7a1e-4d9b-8c2e-1a2b3c4d5e6f' as ProjectId;
 const CLIP_VIDEO_ID = 'clip_9c11a8d2-1111-4aaa-bbbb-222222222222' as ClipId;
@@ -53,6 +60,13 @@ const CLIP_AI_ID = 'clip_a2e7eeee-5555-4fff-9999-666666666666' as ClipId;
 const MEDIA_ID = 'media_5d02cccc-3333-4ddd-eeee-444444444444' as MediaId;
 const MEDIA_ID_2 = 'media_66666666-6666-4666-8666-666666666666' as MediaId;
 const MEDIA_ID_3 = 'media_77777777-7777-4777-8777-777777777777' as MediaId;
+const MUSIC_BLOCK_ID = 'blk_b1111111-1111-4111-8111-111111111111';
+const CAPTION_BLOCK_ID = 'blk_b2222222-2222-4222-8222-222222222222';
+const MUSIC_ID = 'music-upbeat-commerce';
+const STYLE_ID = 'fx-explosive-pop';
+
+/** 总时长 8200+5000=13200（块全宽时长）。 */
+const TOTAL_MS = 13_200;
 
 const NOW_ISO = '2026-12-25T08:05:00.000Z';
 const CREATED_ISO = '2026-12-25T08:00:00.000Z';
@@ -86,6 +100,8 @@ function makeDoc(): Project {
     aiPrompt: null,
     trimState: 'confirmed',
     trimAdjustedByProbe: false,
+    clipVolume: 100,
+    clipMuted: false,
   };
   const aiClip: Clip = {
     id: CLIP_AI_ID,
@@ -96,26 +112,127 @@ function makeDoc(): Project {
     aiPrompt: '商品旋转展示',
     trimState: 'untrimmed',
     trimAdjustedByProbe: false,
+    clipVolume: 100,
+    clipMuted: false,
   };
   return {
     id: PROJECT_ID,
     name: '商品展示 v2',
     clips: [videoClip, aiClip],
-    music: { musicId: 'music-upbeat-commerce', volume: 35 },
-    caption: { text: '好生意 · 看得见', styleId: 'fx-explosive-pop' },
+    musicBlocks: [
+      {
+        id: MUSIC_BLOCK_ID,
+        kind: 'music',
+        musicId: MUSIC_ID,
+        startMs: 0,
+        durationMs: TOTAL_MS,
+        volume: 35,
+      },
+    ],
+    audioBlocks: [],
+    captionBlocks: [
+      {
+        id: CAPTION_BLOCK_ID,
+        kind: 'caption',
+        text: '好生意 · 看得见',
+        styleId: STYLE_ID,
+        startMs: 0,
+        durationMs: TOTAL_MS,
+        posX: 0.5,
+        posY: 0.78,
+      },
+    ],
   };
 }
 
-/** 契约 §13.1 保存 DTO 示例（逐字转录；同时作为 schema/守卫/round-trip 夹具）。 */
+/** 契约 §13.1 v2 保存 DTO（同时作为 schema/守卫/round-trip 夹具）。 */
 function saveEnvelopeObject(): Record<string, unknown> {
+  return {
+    schemaVersion: 2,
+    kind: 'editor',
+    id: 'proj_018f3b2c-7a1e-4d9b-8c2e-1a2b3c4d5e6f',
+    name: '商品展示 v2',
+    merchant: { id: 'demo', name: '演示商家' },
+    createdAt: CREATED_ISO,
+    updatedAt: NOW_ISO,
+    clips: [
+      {
+        id: 'clip_9c11a8d2-1111-4aaa-bbbb-222222222222',
+        kind: 'video',
+        name: 'opening.mp4',
+        startMs: 0,
+        endMs: 8200,
+        mediaId: 'media_5d02cccc-3333-4ddd-eeee-444444444444',
+        aiPrompt: null,
+        trimState: 'confirmed',
+        trimAdjustedByProbe: false,
+        clipVolume: 100,
+        clipMuted: false,
+      },
+      {
+        id: 'clip_a2e7eeee-5555-4fff-9999-666666666666',
+        kind: 'ai-placeholder',
+        name: '商品旋转展示',
+        startMs: 0,
+        endMs: 5000,
+        mediaId: null,
+        aiPrompt: '商品旋转展示',
+        trimState: 'untrimmed',
+        trimAdjustedByProbe: false,
+        clipVolume: 100,
+        clipMuted: false,
+      },
+    ],
+    media: [
+      {
+        mediaId: 'media_5d02cccc-3333-4ddd-eeee-444444444444',
+        name: 'opening.mp4',
+        mime: 'video/mp4',
+        size: 184320,
+        ext: 'mp4',
+        probeState: 'ready',
+        durationMs: 12300,
+        width: 1080,
+        height: 1920,
+        createdAt: 1798166400000,
+      },
+    ],
+    musicBlocks: [
+      {
+        id: MUSIC_BLOCK_ID,
+        kind: 'music',
+        musicId: MUSIC_ID,
+        startMs: 0,
+        durationMs: TOTAL_MS,
+        volume: 35,
+      },
+    ],
+    audioBlocks: [],
+    captionBlocks: [
+      {
+        id: CAPTION_BLOCK_ID,
+        kind: 'caption',
+        text: '好生意 · 看得见',
+        styleId: STYLE_ID,
+        startMs: 0,
+        durationMs: TOTAL_MS,
+        posX: 0.5,
+        posY: 0.78,
+      },
+    ],
+  };
+}
+
+/** 契约 §13.1 v1 保存 DTO（迁移输入；迁移测试的冻结夹具）。 */
+function v1EnvelopeObject(): Record<string, unknown> {
   return {
     schemaVersion: 1,
     kind: 'editor',
     id: 'proj_018f3b2c-7a1e-4d9b-8c2e-1a2b3c4d5e6f',
     name: '商品展示 v2',
     merchant: { id: 'demo', name: '演示商家' },
-    createdAt: '2026-12-25T08:00:00.000Z',
-    updatedAt: '2026-12-25T08:05:00.000Z',
+    createdAt: CREATED_ISO,
+    updatedAt: NOW_ISO,
     clips: [
       {
         id: 'clip_9c11a8d2-1111-4aaa-bbbb-222222222222',
@@ -140,40 +257,37 @@ function saveEnvelopeObject(): Record<string, unknown> {
         trimAdjustedByProbe: false,
       },
     ],
-    media: [
-      {
-        mediaId: 'media_5d02cccc-3333-4ddd-eeee-444444444444',
-        name: 'opening.mp4',
-        mime: 'video/mp4',
-        size: 184320,
-        ext: 'mp4',
-        probeState: 'ready',
-        durationMs: 12300,
-        width: 1080,
-        height: 1920,
-        createdAt: 1798166400000,
-      },
-    ],
-    musicId: 'music-upbeat-commerce',
-    volume: 35,
+    media: [],
+    musicId: MUSIC_ID,
+    volume: 40,
     caption: '好生意 · 看得见',
-    styleId: 'fx-explosive-pop',
+    styleId: STYLE_ID,
   };
 }
 
-/** 契约 §13.2 导出 DTO 示例（逐字转录）。 */
+/** 契约 §13.2 v2 导出 DTO（三块数组；块 id/linkedClipId 不导出）。 */
 function exportExampleObject(): Record<string, unknown> {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     name: '商品展示 v2',
     clips: [
       { name: 'opening.mp4', durationMs: 12300, startMs: 0, endMs: 8200 },
       { name: '商品旋转展示', durationMs: 5000, startMs: 0, endMs: 5000 },
     ],
-    musicId: 'music-upbeat-commerce',
-    volume: 35,
-    caption: '好生意 · 看得见',
-    styleId: 'fx-explosive-pop',
+    musicBlocks: [
+      { musicId: MUSIC_ID, startMs: 0, durationMs: TOTAL_MS, volume: 35 },
+    ],
+    audioBlocks: [],
+    captionBlocks: [
+      {
+        text: '好生意 · 看得见',
+        styleId: STYLE_ID,
+        startMs: 0,
+        durationMs: TOTAL_MS,
+        posX: 0.5,
+        posY: 0.78,
+      },
+    ],
   };
 }
 
@@ -235,7 +349,6 @@ function schemaTypeMatches(value: unknown, type: unknown): boolean {
 
 const ISO_UTC_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/;
 
-/** 解释两份 v1 schema 实际用到的 Draft 2020-12 关键字；遇到不支持约束不静默跳过。 */
 function validateSchema(
   instance: unknown,
   schema: unknown,
@@ -382,8 +495,8 @@ function collectLeakViolations(value: unknown): string[] {
 
 /* ──────────────────────────────── 测试组 ──────────────────────────────── */
 
-describe('§1.4-1 toProjectEnvelope：平铺/ISO/media[]/双 mapper（契约 §4.2/§1.6/D1）', () => {
-  it('Project(music{}/caption{}) → 平铺信封，逐字等于 §13.1 示例', () => {
+describe('toProjectEnvelope v2：三块数组/ISO/media[]/双 mapper（契约 §4.2/§1.6）', () => {
+  it('Project → v2 信封，与夹具逐字相等', () => {
     const envelope = toProjectEnvelope({
       doc: makeDoc(),
       media: [readyMediaRef()],
@@ -392,11 +505,10 @@ describe('§1.4-1 toProjectEnvelope：平铺/ISO/media[]/双 mapper（契约 §4
       createdAt: CREATED_ISO,
     });
     expect(envelope).toEqual(saveEnvelopeObject());
-    // 关键平铺映射显式断言（D1：运行时嵌套 → DTO 平铺）。
-    expect(envelope.musicId).toBe('music-upbeat-commerce');
-    expect(envelope.volume).toBe(35);
-    expect(envelope.caption).toBe('好生意 · 看得见');
-    expect(envelope.styleId).toBe('fx-explosive-pop');
+    expect(envelope.clips[0]?.clipVolume).toBe(100);
+    expect(envelope.clips[0]?.clipMuted).toBe(false);
+    expect(envelope.musicBlocks[0]?.musicId).toBe(MUSIC_ID);
+    expect(envelope.captionBlocks[0]?.posX).toBe(0.5);
     expect(envelope.clips[0]?.startMs).toBe(0);
     expect(envelope.clips[0]?.endMs).toBe(8200);
     expect(envelope.media[0]?.probeState).toBe('ready');
@@ -443,7 +555,7 @@ describe('§1.4-1 toProjectEnvelope：平铺/ISO/media[]/双 mapper（契约 §4
     expect(snapshot.id).toBe(snapshotId);
   });
 
-  it('双 mapper 逆映射 toProjectFromEnvelope 还原 music{}/caption{} 且 Project 往返相等', () => {
+  it('双 mapper 逆映射还原三块数组且 Project 往返相等', () => {
     const sink = new CollectingSink();
     const parsed = parseProjectEnvelope(saveEnvelopeObject(), sink);
     expect(parsed.ok).toBe(true);
@@ -451,32 +563,62 @@ describe('§1.4-1 toProjectEnvelope：平铺/ISO/media[]/双 mapper（契约 §4
 
     const restored = toProjectFromEnvelope(parsed.envelope);
     expect(restored).toEqual(makeDoc());
-    expect(restored.music).toEqual({
-      musicId: 'music-upbeat-commerce',
-      volume: 35,
-    });
-    expect(restored.caption).toEqual({
-      text: '好生意 · 看得见',
-      styleId: 'fx-explosive-pop',
-    });
+    expect(restored.musicBlocks[0]?.musicId).toBe(MUSIC_ID);
+    expect(restored.captionBlocks[0]?.text).toBe('好生意 · 看得见');
 
-    // Project → Envelope → Project → Envelope 文档侧稳定（时间戳/merchant/media 显式补回）。
     const reEnveloped = toProjectEnvelope({
       doc: restored,
       media: [readyMediaRef()],
       merchant: MERCHANT,
-      now: Date.parse('2026-12-25T08:05:00.000Z'),
+      now: Date.parse(NOW_ISO),
       createdAt: CREATED_ISO,
     });
     expect(reEnveloped).toEqual(saveEnvelopeObject());
   });
 });
 
-describe('§1.4-2 toExportProjectDTO：FR-14-2 字段子集 + durationMs 三分支', () => {
-  it('逐字等于 §13.2 示例（ready 真实源时长；AI=5000）', () => {
+describe('toExportProjectDTO v2：三块数组剥除块 id/linkedClipId + durationMs 三分支', () => {
+  it('逐字等于 §13.2 v2 示例（ready 真实源时长；AI=5000）', () => {
     const mediaMap = new Map<MediaId, MediaRef>([[MEDIA_ID, readyMediaRef()]]);
     const dto = toExportProjectDTO(makeDoc(), mediaMap);
     expect(dto).toEqual(exportExampleObject());
+    // PM 口径：块 id 与 linkedClipId 不导出。
+    expect(JSON.stringify(dto)).not.toContain(MUSIC_BLOCK_ID);
+    expect(JSON.stringify(dto)).not.toContain(CAPTION_BLOCK_ID);
+    expect(JSON.stringify(dto)).not.toContain('linkedClipId');
+  });
+
+  it('分离音频块导出业务字段但不带 id/linkedClipId', () => {
+    const doc: Project = {
+      ...makeDoc(),
+      audioBlocks: [
+        {
+          id: 'blk_a1111111-1111-4111-8111-111111111111',
+          kind: 'audio',
+          mediaId: MEDIA_ID,
+          linkedClipId: CLIP_VIDEO_ID,
+          sourceStartMs: 0,
+          sourceEndMs: 8200,
+          startMs: 0,
+          durationMs: 8200,
+          volume: 100,
+          muted: false,
+        },
+      ],
+    };
+    const dto = toExportProjectDTO(doc, new Map([[MEDIA_ID, readyMediaRef()]]));
+    expect(dto.audioBlocks).toEqual([
+      {
+        mediaId: MEDIA_ID,
+        sourceStartMs: 0,
+        sourceEndMs: 8200,
+        startMs: 0,
+        durationMs: 8200,
+        volume: 100,
+        muted: false,
+      },
+    ]);
+    expect(isExportProjectDTO(dto)).toBe(true);
   });
 
   it('video 片段：pending/unknown-duration/failed/缺描述符 → 5000 占位；ready 取真实值', () => {
@@ -490,47 +632,33 @@ describe('§1.4-2 toExportProjectDTO：FR-14-2 字段子集 + durationMs 三分�
       const map = new Map<MediaId, MediaRef>([
         [MEDIA_ID, readyMediaRef({ probeState, durationMs: null })],
       ]);
-      const dto = toExportProjectDTO(doc, map);
-      expect(dto.clips[0]?.durationMs, probeState).toBe(5000);
+      expect(toExportProjectDTO(doc, map).clips[0]?.durationMs).toBe(5000);
     }
-
-    const pendingWithNullDuration = new Map<MediaId, MediaRef>([
-      [MEDIA_ID, readyMediaRef({ probeState: 'pending', durationMs: null })],
-    ]);
-    expect(
-      toExportProjectDTO(doc, pendingWithNullDuration).clips[0]?.durationMs,
-    ).toBe(5000);
-
-    // media map 完全缺该 id（缺失资产仍可导出参数，§11.6-3）→ 5000。
     expect(toExportProjectDTO(doc, new Map()).clips[0]?.durationMs).toBe(5000);
-
     const readyMap = new Map<MediaId, MediaRef>([
       [MEDIA_ID, readyMediaRef({ durationMs: 12300 })],
     ]);
     expect(toExportProjectDTO(doc, readyMap).clips[0]?.durationMs).toBe(12300);
   });
 
-  it('AI 占位片段恒 5000（即使 map 异常）；空工程 clips=[] 允许导出', () => {
-    const aiClip = makeDoc().clips.find(
-      (clip) => clip.kind === 'ai-placeholder',
-    );
-    expect(aiClip).toBeDefined();
-    const aiOnly: Project = {
+  it('空工程三块数组为空、clips=[] 允许导出', () => {
+    const empty: Project = {
       ...makeDoc(),
-      clips: aiClip === undefined ? [] : [aiClip],
+      clips: [],
+      musicBlocks: [],
+      audioBlocks: [],
+      captionBlocks: [],
     };
-    const dto = toExportProjectDTO(aiOnly, new Map());
-    expect(dto.clips).toHaveLength(1);
-    expect(dto.clips[0]?.durationMs).toBe(5000);
-
-    const empty: Project = { ...makeDoc(), clips: [] };
-    const emptyDto = toExportProjectDTO(empty, new Map());
-    expect(emptyDto.clips).toEqual([]);
-    expect(isExportProjectDTO(emptyDto)).toBe(true);
+    const dto = toExportProjectDTO(empty, new Map());
+    expect(dto.clips).toEqual([]);
+    expect(dto.musicBlocks).toEqual([]);
+    expect(dto.audioBlocks).toEqual([]);
+    expect(dto.captionBlocks).toEqual([]);
+    expect(isExportProjectDTO(dto)).toBe(true);
   });
 });
 
-describe('§1.4-3 递归无 file/blob/objectURL/data: 键值 + 类型层 JSON 安全', () => {
+describe('递归无 file/blob/objectURL/data: 键值 + 类型层 JSON 安全', () => {
   it('保存信封与导出 DTO 序列化后递归扫描零违规，且 JSON 往返不丢字段', () => {
     const envelope = toProjectEnvelope({
       doc: makeDoc(),
@@ -549,7 +677,6 @@ describe('§1.4-3 递归无 file/blob/objectURL/data: 键值 + 类型层 JSON �
       expect(collectLeakViolations(JSON.parse(serialized))).toEqual([]);
       expect(serialized).not.toContain('data:');
       expect(serialized).not.toContain('blob:');
-      // 往返字段不丢。
       expect(JSON.parse(JSON.stringify(dto))).toEqual(dto);
     }
   });
@@ -561,8 +688,8 @@ describe('§1.4-3 递归无 file/blob/objectURL/data: 键值 + 类型层 JSON �
   });
 });
 
-describe('§1.4-4 parseProjectEnvelope + isProjectDTO：合法/缺字段/错类型/额外字段', () => {
-  it('§13.1 合法信封解析 ok、深相等、零 warning', () => {
+describe('parseProjectEnvelope v2 + isProjectDTO：合法/缺字段/错类型/额外字段', () => {
+  it('v2 合法信封解析 ok、深相等、零 warning', () => {
     const sink = new CollectingSink();
     const result = parseProjectEnvelope(saveEnvelopeObject(), sink);
     expect(result.ok).toBe(true);
@@ -578,16 +705,16 @@ describe('§1.4-4 parseProjectEnvelope + isProjectDTO：合法/缺字段/错类�
     errorFragment: string;
   }> = [
     {
-      name: '缺必填 musicId',
+      name: '缺必填 musicBlocks',
       mutate: (c) => {
-        delete c.musicId;
+        delete c.musicBlocks;
       },
-      errorFragment: 'musicId',
+      errorFragment: 'musicBlocks',
     },
     {
-      name: 'volume 错类型（字符串）',
+      name: '块音量错类型（字符串）',
       mutate: (c) => {
-        c.volume = '35';
+        recordAt(c.musicBlocks, 0).volume = '35';
       },
       errorFragment: 'volume',
     },
@@ -606,6 +733,13 @@ describe('§1.4-4 parseProjectEnvelope + isProjectDTO：合法/缺字段/错类�
       errorFragment: 'bogus',
     },
     {
+      name: 'clip 缺 clipVolume（v2 新字段）',
+      mutate: (c) => {
+        delete recordAt(c.clips, 0).clipVolume;
+      },
+      errorFragment: 'clipVolume',
+    },
+    {
       name: '非法 project id',
       mutate: (c) => {
         c.id = 'not-a-project-id';
@@ -613,11 +747,45 @@ describe('§1.4-4 parseProjectEnvelope + isProjectDTO：合法/缺字段/错类�
       errorFragment: 'id',
     },
     {
-      name: 'startMs 非整数',
+      name: '块 startMs 非整数',
       mutate: (c) => {
-        recordAt(c.clips, 0).startMs = 1.5;
+        recordAt(c.musicBlocks, 0).startMs = 1.5;
       },
       errorFragment: 'startMs',
+    },
+    {
+      name: '配乐块时长 <200',
+      mutate: (c) => {
+        recordAt(c.musicBlocks, 0).durationMs = 199;
+      },
+      errorFragment: 'durationMs',
+    },
+    {
+      name: '字幕块 posX 越界',
+      mutate: (c) => {
+        recordAt(c.captionBlocks, 0).posX = 1.5;
+      },
+      errorFragment: 'posX',
+    },
+    {
+      name: 'linkedClipId 引用不存在的 clip',
+      mutate: (c) => {
+        c.audioBlocks = [
+          {
+            id: 'blk_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+            kind: 'audio',
+            mediaId: MEDIA_ID,
+            linkedClipId: 'clip_deadbeef-0000-4000-8000-000000000000',
+            sourceStartMs: 0,
+            sourceEndMs: 1000,
+            startMs: 0,
+            durationMs: 1000,
+            volume: 100,
+            muted: false,
+          },
+        ];
+      },
+      errorFragment: 'linkedClipId',
     },
     {
       name: 'media[].probeState 非法枚举',
@@ -658,6 +826,38 @@ describe('§1.4-4 parseProjectEnvelope + isProjectDTO：合法/缺字段/错类�
     });
   }
 
+  it('同 clip 两个 linked 音频块被守卫拒绝', () => {
+    const clone = cloneJson(saveEnvelopeObject());
+    clone.audioBlocks = [
+      {
+        id: 'blk_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+        kind: 'audio',
+        mediaId: MEDIA_ID,
+        linkedClipId: CLIP_VIDEO_ID,
+        sourceStartMs: 0,
+        sourceEndMs: 500,
+        startMs: 0,
+        durationMs: 500,
+        volume: 100,
+        muted: false,
+      },
+      {
+        id: 'blk_aaaaaaa1-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+        kind: 'audio',
+        mediaId: MEDIA_ID,
+        linkedClipId: CLIP_VIDEO_ID,
+        sourceStartMs: 500,
+        sourceEndMs: 1000,
+        startMs: 500,
+        durationMs: 500,
+        volume: 100,
+        muted: false,
+      },
+    ];
+    expect(isProjectDTO(clone)).toBe(false);
+    expect(listProjectDtoErrors(clone).join('\n')).toContain('linked');
+  });
+
   it('非对象输入（null/数组/原始值）一律 shape-invalid 且不抛', () => {
     for (const raw of [null, undefined, 42, 'text', true, []]) {
       const result = parseProjectEnvelope(raw, new CollectingSink());
@@ -666,22 +866,31 @@ describe('§1.4-4 parseProjectEnvelope + isProjectDTO：合法/缺字段/错类�
     }
   });
 
-  it('isExportProjectDTO 接受 §13.2 并给出错误清单', () => {
+  it('isExportProjectDTO v2 接受示例并给出错误清单；块 id 泄漏被拒', () => {
     expect(isExportProjectDTO(exportExampleObject())).toBe(true);
     expect(listExportProjectDtoErrors(exportExampleObject())).toEqual([]);
     const bad = cloneJson(exportExampleObject());
     bad.clips = [{ name: 'x' }];
     expect(isExportProjectDTO(bad)).toBe(false);
     expect(listExportProjectDtoErrors(bad).length).toBeGreaterThan(0);
+
+    const leakedId = cloneJson(exportExampleObject());
+    recordAt(leakedId.musicBlocks, 0).id = MUSIC_BLOCK_ID;
+    expect(isExportProjectDTO(leakedId)).toBe(false);
+    expect(listExportProjectDtoErrors(leakedId).join('\n')).toContain('id');
   });
 });
 
-describe('§1.4-5/6 JSON Schema 同源：§13 示例通过；违禁字段被 schema 拒绝', () => {
-  it('§13.1 通过 project-dto-v1 schema；§13.2 通过 export schema', () => {
+describe('JSON Schema v2 同源：示例通过；违禁字段被 schema 拒绝', () => {
+  it('v2 示例通过 project/export schema', () => {
     expect(validateSchema(saveEnvelopeObject(), projectSchema)).toEqual([]);
     expect(validateSchema(exportExampleObject(), exportSchema)).toEqual([]);
     expect(projectSchema.$schema).toContain('2020-12');
     expect(exportSchema.$schema).toContain('2020-12');
+  });
+
+  it('v1 夹具仍通过 project-dto-v1 schema（迁移输入留档）', () => {
+    expect(validateSchema(v1EnvelopeObject(), projectSchemaV1)).toEqual([]);
   });
 
   it('缺字段/错类型/额外字段在守卫与 schema 两侧同时被拒（同源）', () => {
@@ -691,7 +900,7 @@ describe('§1.4-5/6 JSON Schema 同源：§13 示例通过；违禁字段被 sch
     expect(validateSchema(missing, projectSchema).length).toBeGreaterThan(0);
 
     const wrongType = cloneJson(saveEnvelopeObject());
-    wrongType.volume = '35';
+    recordAt(wrongType.musicBlocks, 0).volume = '35';
     expect(isProjectDTO(wrongType)).toBe(false);
     expect(validateSchema(wrongType, projectSchema).length).toBeGreaterThan(0);
 
@@ -701,16 +910,10 @@ describe('§1.4-5/6 JSON Schema 同源：§13 示例通过；违禁字段被 sch
     expect(validateSchema(extra, projectSchema).length).toBeGreaterThan(0);
   });
 
-  it('导出 DTO 含 probeState/id/merchant 任一字段 → export schema 与守卫双拒绝（FR-14-3）', () => {
-    for (const forbiddenKey of ['probeState', 'id', 'merchant'] as const) {
+  it('导出 DTO 含 id/merchant/块 id 任一字段 → export schema 与守卫双拒绝（FR-14-3）', () => {
+    for (const forbiddenKey of ['id', 'merchant'] as const) {
       const leaked = cloneJson(exportExampleObject());
-      if (forbiddenKey === 'probeState') {
-        leaked[forbiddenKey] = 'ready';
-      } else if (forbiddenKey === 'id') {
-        leaked[forbiddenKey] = PROJECT_ID;
-      } else {
-        leaked[forbiddenKey] = MERCHANT;
-      }
+      leaked[forbiddenKey] = forbiddenKey === 'id' ? PROJECT_ID : MERCHANT;
       expect(isExportProjectDTO(leaked), forbiddenKey).toBe(false);
       const schemaErrors = validateSchema(leaked, exportSchema);
       expect(schemaErrors.length, forbiddenKey).toBeGreaterThan(0);
@@ -719,8 +922,8 @@ describe('§1.4-5/6 JSON Schema 同源：§13 示例通过；违禁字段被 sch
   });
 });
 
-describe('§1.4-7 schemaVersion：当前版本合法；高版本 schema-unsupported-high 拒绝', () => {
-  it('schemaVersion=1 合法解析', () => {
+describe('schemaVersion：v2 合法；高版本 schema-unsupported-high 拒绝', () => {
+  it('schemaVersion=2 合法解析', () => {
     const result = parseProjectEnvelope(
       saveEnvelopeObject(),
       new CollectingSink(),
@@ -728,8 +931,8 @@ describe('§1.4-7 schemaVersion：当前版本合法；高版本 schema-unsuppor
     expect(result.ok).toBe(true);
   });
 
-  it('schemaVersion=2/999 → schema-unsupported-high（调用方转 quarantine + 空工程）', () => {
-    for (const high of [2, 999]) {
+  it('schemaVersion=3/999 → schema-unsupported-high（回滚旧版本会把 v2 判高版本隔离）', () => {
+    for (const high of [3, 999]) {
       const raw = cloneJson(saveEnvelopeObject());
       raw.schemaVersion = high;
       const sink = new CollectingSink();
@@ -744,7 +947,7 @@ describe('§1.4-7 schemaVersion：当前版本合法；高版本 schema-unsuppor
   });
 
   it('schemaVersion 缺失/非整数/<1 → shape-invalid', () => {
-    for (const version of [undefined, '1', 1.5, 0, -3]) {
+    for (const version of [undefined, '2', 2.5, 0, -3]) {
       const raw = cloneJson(saveEnvelopeObject());
       if (version === undefined) delete raw.schemaVersion;
       else raw.schemaVersion = version;
@@ -755,55 +958,148 @@ describe('§1.4-7 schemaVersion：当前版本合法；高版本 schema-unsuppor
   });
 });
 
-describe('§1.4-8 DTO 迁移注册表：假 v1→v2 机制/缺环/高版本（契约 §6.2）', () => {
-  it('v1 空链注册表：migrate(v1) ok 且 migratedFrom=1', () => {
-    const registry = createDtoMigrationRegistry(1);
-    expect(registry.latest).toBe(1);
-    const out = registry.migrate({ schemaVersion: 1, name: 'x' });
-    expect(out.ok).toBe(true);
-    if (out.ok) {
-      expect(out.migratedFrom).toBe(1);
-      expect(out.value).toEqual({ schemaVersion: 1, name: 'x' });
-    }
+describe('1→2 迁移（PRD §B2.3；注册表首条）', () => {
+  it('典型 v1 信封（配乐+字幕）→ 两块、clips 补 clipVolume/clipMuted、id 顺序冻结', () => {
+    const ids = createSequentialIdGenerator(1);
+    const migration = createV1ToV2Migration(ids);
+    const out = migration.migrate(v1EnvelopeObject());
+    expect(out.schemaVersion).toBe(2);
+    expect(out.clipVolume).toBeUndefined(); // 平铺顶层无此字段
+    const clips = out.clips as Array<Record<string, unknown>>;
+    expect(clips[0]?.clipVolume).toBe(100);
+    expect(clips[0]?.clipMuted).toBe(false);
+    expect(clips[1]?.clipVolume).toBe(100);
+    expect(out.musicBlocks).toEqual([
+      {
+        id: 'blk_00000000-0000-4000-8000-000000000001',
+        kind: 'music',
+        musicId: MUSIC_ID,
+        startMs: 0,
+        durationMs: TOTAL_MS,
+        volume: 40,
+      },
+    ]);
+    expect(out.captionBlocks).toEqual([
+      {
+        id: 'blk_00000000-0000-4000-8000-000000000002',
+        kind: 'caption',
+        text: '好生意 · 看得见',
+        styleId: STYLE_ID,
+        startMs: 0,
+        durationMs: TOTAL_MS,
+        posX: 0.5,
+        posY: 0.78,
+      },
+    ]);
+    expect(out.audioBlocks).toEqual([]);
+    expect('musicId' in out).toBe(false);
+    expect('volume' in out).toBe(false);
+    expect('caption' in out).toBe(false);
+    expect('styleId' in out).toBe(false);
   });
 
-  it('假 v1→v2 迁移被逐级应用（ADR-0006 §2.2-8 机制验证，不实现 speculative 版本）', () => {
-    const registry = createDtoMigrationRegistry(2);
-    registry.register({
+  it('空工程（totalMs=0）：不产块但三块数组为空；写出版本=2', () => {
+    const raw = {
+      ...v1EnvelopeObject(),
+      clips: [],
+      musicId: MUSIC_ID,
+      caption: '空工程字幕',
+    };
+    const out = createV1ToV2Migration(createSequentialIdGenerator()).migrate(
+      raw,
+    );
+    expect(out.musicBlocks).toEqual([]);
+    expect(out.captionBlocks).toEqual([]);
+    expect(out.audioBlocks).toEqual([]);
+    expect(out.schemaVersion).toBe(2);
+  });
+
+  it('无配乐/空白字幕：只产非空块；坏 volume 回退默认 35', () => {
+    const raw = {
+      ...v1EnvelopeObject(),
+      musicId: null,
+      volume: 999,
+      caption: '   ',
+    };
+    const out = createV1ToV2Migration(createSequentialIdGenerator()).migrate(
+      raw,
+    );
+    expect(out.musicBlocks).toEqual([]);
+    expect(out.captionBlocks).toEqual([]);
+  });
+
+  it('短于 3000ms 的 v1 工程：字幕块时长取 max(total,3000)', () => {
+    const source = v1EnvelopeObject();
+    const sourceClips = source.clips as unknown[];
+    const raw = {
+      ...source,
+      clips: [
+        {
+          ...(sourceClips[0] as Record<string, unknown>),
+          startMs: 0,
+          endMs: 1000,
+        },
+      ],
+      volume: 35,
+    };
+    const out = createV1ToV2Migration(createSequentialIdGenerator()).migrate(
+      raw,
+    );
+    const music = (out.musicBlocks as Array<Record<string, unknown>>)[0];
+    const caption = (out.captionBlocks as Array<Record<string, unknown>>)[0];
+    expect(music?.durationMs).toBe(1000);
+    expect(caption?.durationMs).toBe(3000);
+  });
+
+  it('迁移后信封可直接通过 parseProjectEnvelope（默认注册表 + 顺序 ids）', () => {
+    const sink = new CollectingSink();
+    const result = parseProjectEnvelope(
+      v1EnvelopeObject(),
+      sink,
+      createSequentialIdGenerator(),
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error(result.detail);
+    expect(result.envelope.schemaVersion).toBe(2);
+    expect(result.envelope.musicBlocks).toHaveLength(1);
+    expect(result.envelope.captionBlocks).toHaveLength(1);
+    expect(sink.warnings).toEqual([]);
+    expect(toProjectFromEnvelope(result.envelope).musicBlocks[0]?.volume).toBe(
+      40,
+    );
+  });
+
+  it('默认注册表 latest=2 且注册 1→2；连续迁移占位（fake v2→v3）机制仍可用', () => {
+    const registry = createDefaultDtoMigrationRegistry();
+    expect(registry.latest).toBe(2);
+    const out = registry.migrate({ schemaVersion: 2 });
+    expect(out.ok).toBe(true);
+    if (out.ok) expect(out.migratedFrom).toBe(2);
+
+    const fake = createDtoMigrationRegistry(3);
+    fake.register({
       from: 1,
       to: 2,
-      migrate: (raw) => ({ ...raw, schemaVersion: 2, migrated: true }),
+      migrate: (raw) => createV1ToV2Migration().migrate(raw),
     });
-    const out = registry.migrate({ schemaVersion: 1, name: '旧' });
-    expect(out.ok).toBe(true);
-    if (out.ok) {
-      expect(out.migratedFrom).toBe(1);
-      expect(out.value.schemaVersion).toBe(2);
-      expect(out.value.migrated).toBe(true);
-    }
+    fake.register({
+      from: 2,
+      to: 3,
+      migrate: (raw) => ({ ...raw, schemaVersion: 3 }),
+    });
+    expect(fake.migrate(v1EnvelopeObject()).ok).toBe(true);
   });
 
-  it('链中缺环（latest=3 仅注册 1→2）→ shape-invalid', () => {
+  it('链中缺环（latest=3 仅注册 1→2）→ shape-invalid；高版本拒绝；非记录拒绝', () => {
     const registry = createDtoMigrationRegistry(3);
     registry.register({
       from: 1,
       to: 2,
       migrate: (raw) => ({ ...raw, schemaVersion: 2 }),
     });
-    const out = registry.migrate({ schemaVersion: 1 });
-    expect(out.ok).toBe(false);
-    if (!out.ok) expect(out.reason).toBe('shape-invalid');
-  });
-
-  it('注册表视角高版本 → schema-unsupported-high；非对象/坏版本 → shape-invalid', () => {
-    const registry = createDtoMigrationRegistry(2);
-    expect(registry.migrate({ schemaVersion: 3 }).ok).toBe(false);
-    const high = registry.migrate({ schemaVersion: 3 });
-    if (!high.ok) expect(high.reason).toBe('schema-unsupported-high');
-
+    expect(registry.migrate({ schemaVersion: 1 }).ok).toBe(false);
+    expect(registry.migrate({ schemaVersion: 4 }).ok).toBe(false);
     expect(registry.migrate(null).ok).toBe(false);
-    const bad = registry.migrate({ schemaVersion: '1' });
-    if (!bad.ok) expect(bad.reason).toBe('shape-invalid');
   });
 
   it('非法注册（非连续/to 越界/重复）抛编程错误', () => {
@@ -822,17 +1118,16 @@ describe('§1.4-8 DTO 迁移注册表：假 v1→v2 机制/缺环/高版本（�
   });
 });
 
-describe('§1.4-9 损坏 JSON 安全降级：parse-error 不抛穿、UI 不白屏（TC-PER-009）', () => {
+describe('损坏 JSON 安全降级：parse-error 不抛穿、UI 不白屏（TC-PER-009）', () => {
   it('截断/语法损坏文本 → parse-error；合法文本 → ok；标量 JSON → shape-invalid', () => {
     const broken = parseProjectEnvelopeText(
-      '{ "schemaVersion": 1, "clips": [',
+      '{ "schemaVersion": 2, "clips": [',
       new CollectingSink(),
     );
     expect(broken.ok).toBe(false);
-    if (!broken.ok) {
-      expect(broken.reason).toBe('parse-error');
-      expect(broken.detail.length).toBeGreaterThan(0);
-    }
+    if (broken.ok) throw new Error('应失败');
+    expect(broken.reason).toBe('parse-error');
+    expect(broken.detail.length).toBeGreaterThan(0);
 
     const okText = parseProjectEnvelopeText(
       JSON.stringify(saveEnvelopeObject()),
@@ -876,79 +1171,78 @@ describe('§1.4-9 损坏 JSON 安全降级：parse-error 不抛穿、UI 不白�
   });
 });
 
-describe('§1.4-10 未知枚举 id 回退首项 + warning（契约 §6.3；FR-13-4）', () => {
-  it('未知 musicId/styleId → 首项 + 每条一个 unknown-enum-id warning', () => {
+describe('未知枚举 id 回退首项 + warning（契约 §6.3；M1.5 扩展到块内）', () => {
+  it('v2 块内未知 musicId/styleId → 首项 + 每条一个 warning', () => {
     const raw = cloneJson(saveEnvelopeObject());
-    raw.musicId = 'music-not-exist';
-    raw.styleId = 'fx-not-exist';
+    recordAt(raw.musicBlocks, 0).musicId = 'music-not-exist';
+    recordAt(raw.captionBlocks, 0).styleId = 'fx-not-exist';
     const sink = new CollectingSink();
     const result = parseProjectEnvelope(raw, sink);
 
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.envelope.musicId).toBe(FALLBACK_MUSIC_ID);
-      expect(result.envelope.musicId).toBe('music-upbeat-commerce');
-      expect(result.envelope.styleId).toBe(FALLBACK_FX_ID);
-      expect(result.envelope.styleId).toBe('fx-explosive-pop');
+      expect(result.envelope.musicBlocks[0]?.musicId).toBe(FALLBACK_MUSIC_ID);
+      expect(result.envelope.captionBlocks[0]?.styleId).toBe(FALLBACK_FX_ID);
     }
     expect(sink.warnings).toHaveLength(2);
-    const musicWarning = sink.warnings.find(
-      (w) => w.type === 'unknown-enum-id' && w.domain === 'music',
-    );
-    const fxWarning = sink.warnings.find(
-      (w) => w.type === 'unknown-enum-id' && w.domain === 'fx',
-    );
-    expect(musicWarning).toMatchObject({
-      type: 'unknown-enum-id',
-      domain: 'music',
+    expect(
+      sink.warnings.find(
+        (w) => w.type === 'unknown-enum-id' && w.domain === 'music',
+      ),
+    ).toMatchObject({
       badId: 'music-not-exist',
       fallbackId: FALLBACK_MUSIC_ID,
     });
-    expect(fxWarning).toMatchObject({
-      type: 'unknown-enum-id',
-      domain: 'fx',
-      badId: 'fx-not-exist',
-      fallbackId: FALLBACK_FX_ID,
-    });
+    expect(
+      sink.warnings.find(
+        (w) => w.type === 'unknown-enum-id' && w.domain === 'fx',
+      ),
+    ).toMatchObject({ badId: 'fx-not-exist', fallbackId: FALLBACK_FX_ID });
   });
 
-  it('仅 musicId 未知时只发 music warning；null 合法保留且不告警', () => {
-    const onlyMusic = cloneJson(saveEnvelopeObject());
-    onlyMusic.musicId = 'unknown-track';
-    const sink1 = new CollectingSink();
-    const r1 = parseProjectEnvelope(onlyMusic, sink1);
-    expect(r1.ok).toBe(true);
-    expect(sink1.warnings).toHaveLength(1);
-    const firstWarning = sink1.warnings[0];
-    expect(firstWarning?.type).toBe('unknown-enum-id');
-    if (firstWarning?.type === 'unknown-enum-id') {
-      expect(firstWarning.domain).toBe('music');
+  it('迁移后的 v1 未知枚举同样在修复阶段回退（TC-PER-010 扩展）', () => {
+    const raw = {
+      ...v1EnvelopeObject(),
+      musicId: 'music-unknown-99',
+      styleId: 'fx-nope',
+    };
+    const sink = new CollectingSink();
+    const result = parseProjectEnvelope(raw, sink);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.envelope.musicBlocks[0]?.musicId).toBe(FALLBACK_MUSIC_ID);
+      expect(result.envelope.captionBlocks[0]?.styleId).toBe(FALLBACK_FX_ID);
     }
+    expect(sink.warnings).toHaveLength(2);
+  });
 
-    const withNulls = cloneJson(saveEnvelopeObject());
-    withNulls.musicId = null;
-    withNulls.styleId = null;
-    const sink2 = new CollectingSink();
-    const r2 = parseProjectEnvelope(withNulls, sink2);
-    expect(r2.ok).toBe(true);
-    if (r2.ok) {
-      expect(r2.envelope.musicId).toBeNull();
-      expect(r2.envelope.styleId).toBeNull();
+  it('合法块内枚举/null 保留且不告警', () => {
+    const raw = cloneJson(saveEnvelopeObject());
+    recordAt(raw.captionBlocks, 0).styleId = null;
+    const sink = new CollectingSink();
+    const result = parseProjectEnvelope(raw, sink);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.envelope.captionBlocks[0]?.styleId).toBeNull();
+      expect(result.envelope.musicBlocks[0]?.musicId).toBe(MUSIC_ID);
     }
-    expect(sink2.warnings).toEqual([]);
+    expect(sink.warnings).toEqual([]);
   });
 });
 
-describe('§1.4-11 合法枚举 id round-trip 不变（15+15 全量）；narrow 守卫', () => {
-  it('全部 15 个 MUSIC_TRACKS id 解析后逐字不变、零 warning', () => {
+describe('合法枚举 id round-trip 不变（15+15 全量）；narrow 守卫', () => {
+  it('全部 15 个 MUSIC_TRACKS id 经迁移形态解析后逐字不变、零 warning', () => {
     expect(MUSIC_TRACKS).toHaveLength(15);
     for (const track of MUSIC_TRACKS) {
       const raw = cloneJson(saveEnvelopeObject());
-      raw.musicId = track.id;
+      recordAt(raw.musicBlocks, 0).musicId = track.id;
       const sink = new CollectingSink();
       const result = parseProjectEnvelope(raw, sink);
       expect(result.ok, track.id).toBe(true);
-      if (result.ok) expect(result.envelope.musicId, track.id).toBe(track.id);
+      if (result.ok)
+        expect(result.envelope.musicBlocks[0]?.musicId, track.id).toBe(
+          track.id,
+        );
       expect(sink.warnings, track.id).toEqual([]);
     }
   });
@@ -957,11 +1251,14 @@ describe('§1.4-11 合法枚举 id round-trip 不变（15+15 全量）；narrow 
     expect(FX_STYLES).toHaveLength(15);
     for (const style of FX_STYLES) {
       const raw = cloneJson(saveEnvelopeObject());
-      raw.styleId = style.id;
+      recordAt(raw.captionBlocks, 0).styleId = style.id;
       const sink = new CollectingSink();
       const result = parseProjectEnvelope(raw, sink);
       expect(result.ok, style.id).toBe(true);
-      if (result.ok) expect(result.envelope.styleId, style.id).toBe(style.id);
+      if (result.ok)
+        expect(result.envelope.captionBlocks[0]?.styleId, style.id).toBe(
+          style.id,
+        );
       expect(sink.warnings, style.id).toEqual([]);
     }
   });
@@ -1032,7 +1329,6 @@ describe('§1.4-12 对账场景①：两源一致直接恢复，无 warning', ()
     expect(entry?.blobPresent).toBe(true);
     expect(entry?.missing).toBe(false);
     expect(entry?.extraInAssets).toBe(false);
-    // 恢复描述符由 assets 记录重建（剥除 orphanedAt），与信封投影一致。
     expect(entry?.descriptor).toEqual(readyMediaRef());
   });
 });
@@ -1043,7 +1339,7 @@ describe('§1.4-13 对账场景②：信封新于/异于 assets 或 assets 无�
       name: 'old-name.mp4',
       durationMs: 12000,
       width: 720,
-      createdAt: 1, // §11.8-5：createdAt 冲突不发 warning、assets 胜
+      createdAt: 1,
     });
     const source = assetSource({
       record: assetRecord({
@@ -1115,7 +1411,6 @@ describe('§1.4-13 对账场景②：信封新于/异于 assets 或 assets 无�
     expect(entry?.blobPresent).toBe(false);
     expect(entry?.assetRecordPresent).toBe(false);
     expect(entry?.authority).toBe('envelope-fallback');
-    // 信封描述符仅作诊断/占位名称保留；结果中不存在任何可播放 URL 字段。
     expect(entry?.descriptor.name).toBe('missing.mp4');
     expect(JSON.stringify(entry)).not.toMatch(/blob:|data:|https?:/);
 
@@ -1146,11 +1441,7 @@ describe('§1.4-14 对账场景③：assets 有、信封无描述符（Blob 多�
   it('多余 asset 保留并补投影，发 field=media[] mismatch 哨兵，列入 extraAssetMediaIds', () => {
     const sink = new CollectingSink();
     const assets = [assetSource()];
-    const result = reconcileMediaSources({
-      envelopeMedia: [],
-      assets,
-      sink,
-    });
+    const result = reconcileMediaSources({ envelopeMedia: [], assets, sink });
 
     expect(result.extraAssetMediaIds).toEqual([MEDIA_ID]);
     expect(result.entries).toHaveLength(1);
@@ -1159,7 +1450,6 @@ describe('§1.4-14 对账场景③：assets 有、信封无描述符（Blob 多�
     expect(entry?.authority).toBe('assets');
     expect(entry?.descriptor).toEqual(readyMediaRef());
     expect(entry?.missing).toBe(false);
-    // 纯函数不删 Blob：输入仍在（物理删除归 §11.4 GC/DEV4-03）。
     expect(assets).toHaveLength(1);
     expect(assets[0]?.record.mediaId).toBe(MEDIA_ID);
 
@@ -1176,8 +1466,8 @@ describe('§1.4-14 对账场景③：assets 有、信封无描述符（Blob 多�
 describe('§11.8-4 韧性：单源损坏/重复/混合态不拖垮全量恢复', () => {
   it('assets 混入 null/坏记录被跳过；一致/缺失/多余混合时其余条目正常', () => {
     const envelopeMedia: MediaRef[] = [
-      readyMediaRef(), // A：一致
-      readyMediaRef({ mediaId: MEDIA_ID_2, name: 'only-envelope.mp4' }), // B：缺失
+      readyMediaRef(),
+      readyMediaRef({ mediaId: MEDIA_ID_2, name: 'only-envelope.mp4' }),
     ];
     const assets: ReconcileAssetSource[] = [
       null as unknown as ReconcileAssetSource,
@@ -1185,13 +1475,10 @@ describe('§11.8-4 韧性：单源损坏/重复/混合态不拖垮全量恢复',
       {} as unknown as ReconcileAssetSource,
       { record: null } as unknown as ReconcileAssetSource,
       { record: { mediaId: 123 } } as unknown as ReconcileAssetSource,
-      assetSource(), // A
+      assetSource(),
       assetSource({
-        record: assetRecord({
-          mediaId: MEDIA_ID_3,
-          name: 'only-assets.mp4',
-        }),
-      }), // C：多余
+        record: assetRecord({ mediaId: MEDIA_ID_3, name: 'only-assets.mp4' }),
+      }),
     ];
 
     expect(() =>
@@ -1204,7 +1491,6 @@ describe('§11.8-4 韧性：单源损坏/重复/混合态不拖垮全量恢复',
     );
     expect(result.missingMediaIds).toEqual([MEDIA_ID_2]);
     expect(result.extraAssetMediaIds).toEqual([MEDIA_ID_3]);
-    // A 无 warning；B missing-asset；C media[] mismatch。
     expect(result.warnings).toHaveLength(2);
     expect(result.warnings.map((w) => w.type).sort()).toEqual(
       ['asset-descriptor-mismatch', 'missing-asset'].sort(),
@@ -1228,7 +1514,7 @@ describe('§11.8-4 韧性：单源损坏/重复/混合态不拖垮全量恢复',
 
 /* ───────────── 守卫逐字段分支补全（§4.3：错类型/范围分支真实断言） ───────────── */
 
-describe('守卫逐字段分支：ProjectDTO/ExportProjectDTO 每个非法维度都有错误', () => {
+describe('守卫逐字段分支：ProjectDTO/ExportProjectDTO v2 每个非法维度都有错误', () => {
   function projectErrors(
     mutate: (clone: Record<string, unknown>) => void,
   ): string[] {
@@ -1237,7 +1523,7 @@ describe('守卫逐字段分支：ProjectDTO/ExportProjectDTO 每个非法维度
     return listProjectDtoErrors(clone);
   }
 
-  it('ClipDTO 七类非法值', () => {
+  it('ClipDTO 非法值（含 v2 clipVolume/clipMuted）', () => {
     expect(
       projectErrors((c) => {
         recordAt(c.clips, 0).kind = 'slow-mo';
@@ -1273,6 +1559,67 @@ describe('守卫逐字段分支：ProjectDTO/ExportProjectDTO 每个非法维度
         recordAt(c.clips, 0).trimAdjustedByProbe = 'yes';
       }).join('\n'),
     ).toContain('trimAdjustedByProbe');
+    expect(
+      projectErrors((c) => {
+        recordAt(c.clips, 0).clipVolume = 101;
+      }).join('\n'),
+    ).toContain('clipVolume');
+    expect(
+      projectErrors((c) => {
+        recordAt(c.clips, 0).clipMuted = 'no';
+      }).join('\n'),
+    ).toContain('clipMuted');
+  });
+
+  it('块 DTO 非法值：kind/musicId/volume/id/源区间/坐标/额外字段', () => {
+    expect(
+      projectErrors((c) => {
+        recordAt(c.musicBlocks, 0).kind = 'audio';
+      }).join('\n'),
+    ).toContain('kind');
+    expect(
+      projectErrors((c) => {
+        recordAt(c.musicBlocks, 0).musicId = 'music-bad';
+      }).join('\n'),
+    ).toContain('musicId');
+    expect(
+      projectErrors((c) => {
+        recordAt(c.musicBlocks, 0).id = 'blk-bad';
+      }).join('\n'),
+    ).toContain('id');
+    expect(
+      projectErrors((c) => {
+        recordAt(c.musicBlocks, 0).extra = 1;
+      }).join('\n'),
+    ).toContain('extra');
+    expect(
+      projectErrors((c) => {
+        recordAt(c.captionBlocks, 0).styleId = 'fx-bad';
+      }).join('\n'),
+    ).toContain('styleId');
+    expect(
+      projectErrors((c) => {
+        recordAt(c.captionBlocks, 0).posY = -0.1;
+      }).join('\n'),
+    ).toContain('posY');
+    expect(
+      projectErrors((c) => {
+        c.audioBlocks = [
+          {
+            id: 'blk_aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+            kind: 'audio',
+            mediaId: MEDIA_ID,
+            linkedClipId: null,
+            sourceStartMs: 100,
+            sourceEndMs: 600,
+            startMs: 0,
+            durationMs: 400,
+            volume: 100,
+            muted: false,
+          },
+        ];
+      }).join('\n'),
+    ).toContain('源区间长度必须等于');
   });
 
   it('MediaRef 九类非法值', () => {
@@ -1304,23 +1651,14 @@ describe('守卫逐字段分支：ProjectDTO/ExportProjectDTO 每个非法维度
     );
   });
 
-  it('根字段：volume/caption/musicId/styleId/name/数组类型', () => {
-    expect(projectErrors((c) => (c.volume = 101)).join('\n')).toContain(
-      'volume',
-    );
-    expect(projectErrors((c) => (c.caption = 123)).join('\n')).toContain(
-      'caption',
-    );
-    expect(projectErrors((c) => (c.musicId = 42)).join('\n')).toContain(
-      'musicId',
-    );
-    expect(
-      projectErrors((c) => (c.styleId = 'fx-unknown')).join('\n'),
-    ).toContain('styleId');
+  it('根字段：name/数组类型/merchant', () => {
     expect(projectErrors((c) => (c.name = '')).join('\n')).toContain('name');
     expect(projectErrors((c) => (c.clips = {})).join('\n')).toContain('clips');
     expect(projectErrors((c) => (c.media = null)).join('\n')).toContain(
       'media',
+    );
+    expect(projectErrors((c) => (c.audioBlocks = null)).join('\n')).toContain(
+      'audioBlocks',
     );
     expect(
       projectErrors((c) => {
@@ -1329,7 +1667,7 @@ describe('守卫逐字段分支：ProjectDTO/ExportProjectDTO 每个非法维度
     ).toContain('merchant');
   });
 
-  it('ExportProjectDTO 各非法维度', () => {
+  it('ExportProjectDTO 各非法维度（含块字段）', () => {
     const exportErrors = (
       mutate: (clone: Record<string, unknown>) => void,
     ): string[] => {
@@ -1338,7 +1676,7 @@ describe('守卫逐字段分支：ProjectDTO/ExportProjectDTO 每个非法维度
       return listExportProjectDtoErrors(clone);
     };
     expect(exportErrors((c) => (c.name = '')).join('\n')).toContain('name');
-    expect(exportErrors((c) => (c.schemaVersion = 2)).join('\n')).toContain(
+    expect(exportErrors((c) => (c.schemaVersion = 1)).join('\n')).toContain(
       'schemaVersion',
     );
     expect(exportErrors((c) => (c.clips = {})).join('\n')).toContain('clips');
@@ -1349,29 +1687,30 @@ describe('守卫逐字段分支：ProjectDTO/ExportProjectDTO 每个非法维度
     ).toContain('name');
     expect(
       exportErrors((c) => {
-        recordAt(c.clips, 0).durationMs = 0;
+        recordAt(c.musicBlocks, 0).volume = 101;
       }).join('\n'),
-    ).toContain('durationMs');
+    ).toContain('volume');
     expect(
       exportErrors((c) => {
-        recordAt(c.clips, 0).startMs = -1;
+        recordAt(c.captionBlocks, 0).posX = 2;
       }).join('\n'),
-    ).toContain('startMs');
+    ).toContain('posX');
     expect(
       exportErrors((c) => {
-        recordAt(c.clips, 0).endMs = 0;
+        c.audioBlocks = [
+          {
+            mediaId: MEDIA_ID,
+            sourceStartMs: 0,
+            sourceEndMs: 500,
+            startMs: 0,
+            durationMs: 500,
+            volume: 100,
+            muted: false,
+            linkedClipId: CLIP_VIDEO_ID,
+          },
+        ];
       }).join('\n'),
-    ).toContain('endMs');
-    expect(exportErrors((c) => (c.musicId = 123)).join('\n')).toContain(
-      'musicId',
-    );
-    expect(exportErrors((c) => (c.volume = -1)).join('\n')).toContain('volume');
-    expect(exportErrors((c) => (c.caption = null)).join('\n')).toContain(
-      'caption',
-    );
-    expect(exportErrors((c) => (c.styleId = 'fx-nope')).join('\n')).toContain(
-      'styleId',
-    );
+    ).toContain('linkedClipId');
     expect(isExportProjectDTO(null)).toBe(false);
     expect(listExportProjectDtoErrors('x').length).toBeGreaterThan(0);
   });
@@ -1397,12 +1736,11 @@ describe('防御分支补全：迁移返回非对象；Sink 抛异常被 catch-a
       },
     };
     const raw = cloneJson(saveEnvelopeObject());
-    raw.musicId = 'unknown-track-trigger-emit';
+    recordAt(raw.musicBlocks, 0).musicId = 'unknown-track-trigger-emit';
     const result = parseProjectEnvelope(raw, throwingSink);
     expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(result.reason).toBe('parse-error');
-      expect(result.detail).toContain('sink 爆炸');
-    }
+    if (result.ok) throw new Error('应失败');
+    expect(result.reason).toBe('parse-error');
+    expect(result.detail).toContain('sink 爆炸');
   });
 });

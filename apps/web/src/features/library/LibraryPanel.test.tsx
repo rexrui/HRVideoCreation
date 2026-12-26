@@ -125,8 +125,9 @@ function makeDoc(clips: readonly Clip[]): Project {
     id: 'proj_aaaaaaaa-0000-4000-8000-000000000001',
     name: 'Library 测试工程',
     clips,
-    music: { musicId: null, volume: 35 },
-    caption: { text: '', styleId: null },
+    musicBlocks: [],
+    audioBlocks: [],
+    captionBlocks: [],
   };
 }
 
@@ -140,6 +141,8 @@ function makeClip(mediaId: MediaId, index: number): Clip {
     aiPrompt: null,
     trimState: 'untrimmed',
     trimAdjustedByProbe: false,
+    clipVolume: 100,
+    clipMuted: false,
   };
 }
 

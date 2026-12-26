@@ -29,6 +29,8 @@ function makeClip(
     aiPrompt: null,
     trimState: 'confirmed',
     trimAdjustedByProbe: false,
+    clipVolume: 100,
+    clipMuted: false,
     ...overrides,
   };
 }
@@ -38,8 +40,9 @@ function makeProject(clips: readonly Clip[]): Project {
     id: PID,
     name: '测试工程',
     clips,
-    music: { musicId: null, volume: 35 },
-    caption: { text: '', styleId: null },
+    musicBlocks: [],
+    audioBlocks: [],
+    captionBlocks: [],
   };
 }
 

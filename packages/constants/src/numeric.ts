@@ -34,3 +34,19 @@ export const TICK_HARD_LIMIT = 3000;
 export const DEFAULT_CAPTION_TEXT = '好生意 · 看得见';
 /** 空 AI prompt 时的占位片段名（FR-12-2）。 */
 export const DEFAULT_AI_CLIP_NAME = 'AI生成示例';
+
+// ── M1.5 多轨块模型（PRD M1.5 §B2.2；schema v2）─────────────────────────
+/** 块最小时长（毫秒）：移动/resize 提交钳制下沿（配乐/音频/字幕三轨通用）。 */
+export const MIN_BLOCK_DURATION_MS = 200;
+/** 磁吸距离阈值（像素；经 pxPerMs 折算为毫秒，PRD §B2.6）。 */
+export const SNAP_DISTANCE_PX = 8;
+/** 新建字幕块默认时长（毫秒）。 */
+export const DEFAULT_CAPTION_DURATION_MS = 3_000;
+/** 字幕块默认归一化中心 X（块中心锚点，0..1；PRD §B3.2）。 */
+export const CAPTION_DEFAULT_POS_X = 0.5;
+/** 字幕块默认归一化中心 Y（对齐 v1 bottom:22% 观感，PRD §B3.2）。 */
+export const CAPTION_DEFAULT_POS_Y = 0.78;
+/** 字幕画布拖动安全边（归一化，外接矩形不出画最少留边，PRD §B3.3）。 */
+export const CAPTION_EDGE_MARGIN = 0.04;
+/** 片段原音/分离音频块默认音量（0..100；配乐默认仍用 DEFAULT_VOLUME=35，PRD §B4）。 */
+export const DEFAULT_CLIP_VOLUME = 100;

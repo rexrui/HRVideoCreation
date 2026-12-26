@@ -10,6 +10,7 @@
  *   是端口占位返回值，片段名以面板契约为准）；
  * - id 由注入的 IdGenerator 或浏览器 crypto.randomUUID 生成（前缀 clip_）。
  */
+import { DEFAULT_CLIP_VOLUME } from '@hrvs/constants';
 import { ID_PREFIXES } from '@hrvs/core';
 import type { Clip, ClipId } from '@hrvs/core';
 
@@ -51,5 +52,7 @@ export function createAiPlaceholderClip(
     aiPrompt: prompt,
     trimState: 'untrimmed',
     trimAdjustedByProbe: false,
+    clipVolume: DEFAULT_CLIP_VOLUME,
+    clipMuted: false,
   };
 }

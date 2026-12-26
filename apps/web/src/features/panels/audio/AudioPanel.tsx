@@ -24,15 +24,19 @@ import type {
   KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
 
-import { createSetMusicCommand, createSetVolumeCommand } from '@hrvs/core';
+import {
+  createSetMusicCommand,
+  createSetVolumeCommand,
+  getLegacyMusicSelection,
+} from '@hrvs/core';
 import type {
   AudioPreviewPort,
   AudioPreviewState,
   KernelInstance,
-  Project,
 } from '@hrvs/core';
 
 import { useToast } from '../../../components/ui';
+import { useServices } from '../../../servicesContext';
 import { useKernelDocument } from '../../../bootstrap/kernelBinding';
 import { cx } from '../../../lib/cx';
 import styles from './AudioPanel.module.css';
@@ -67,7 +71,9 @@ export interface AudioPanelProps {
   readonly active?: boolean | undefined;
 }
 
-type MusicIdValue = NonNullable<Project['music']['musicId']>;
+type MusicIdValue = NonNullable<
+  ReturnType<typeof getLegacyMusicSelection>['musicId']
+>;
 
 interface VolumeGesture {
   readonly id: string;
@@ -108,6 +114,7 @@ export function AudioPanel({
   active = true,
 }: AudioPanelProps): JSX.Element {
   const doc = useKernelDocument(kernel);
+  const { ids } = useServices();
   const toast = useToast();
   const preview = useAudioPreviewState(audio);
   const sliderId = useId();
@@ -115,8 +122,14 @@ export function AudioPanel({
   const gestureRef = useRef<VolumeGesture | null>(null);
   const gestureSeq = useRef(0);
 
-  const selectedMusicId = doc.music.musicId;
-  const volume = doc.music.volume;
+  // M1.5 A0 兼容：选曲前拖动音量时，块尚未创建——本地暂存音量，
+  // 选曲建块时带入（M1 全局音量口径，TC-AUD-007 音量先于选曲调节）。
+  const [pendingVolume, setPendingVolume] = useState(35);
+
+  // M1.5 A0 单例投影：面板读写首个配乐块（选曲无块时由兼容命令建块）。
+  const legacyMusic = getLegacyMusicSelection(doc);
+  const selectedMusicId = legacyMusic.musicId;
+  const volume = selectedMusicId === null ? pendingVolume : legacyMusic.volume;
 
   // TC-AUD-006①：保活场景切走 Tab（active=false）立即停。
   useEffect(() => {
@@ -131,12 +144,14 @@ export function AudioPanel({
   }, [audio]);
 
   const handleSelectTrack = (track: AudioTrackView): void => {
-    const prev = kernel.getDocument().music.musicId;
+    const prev = getLegacyMusicSelection(kernel.getDocument()).musicId;
     // 再点已选行：no-op，不产生空历史条目（原型仅 refreshEditor 高亮）。
     if (prev === track.id) return;
-    const result = createSetMusicCommand({
+    const result = createSetMusicCommand(kernel.getDocument(), ids, {
       next: track.id as MusicIdValue,
       prev,
+      // 选曲前已拖动音量时，新建块继承面板音量（TC-AUD-007）。
+      volume,
     });
     if (result.ok) kernel.dispatch(result.command);
   };
@@ -167,9 +182,7 @@ export function AudioPanel({
       return;
     }
     // 未播→播放；他曲→端口内部先拆旧图再启新曲（TC-AUD-002①③）。
-    void audio.play(track.id as MusicIdValue, {
-      volume: kernel.getDocument().music.volume,
-    });
+    void audio.play(track.id as MusicIdValue, { volume });
   };
 
   const dispatchVolume = (
@@ -177,7 +190,11 @@ export function AudioPanel({
     prev: number,
     gestureId: string,
   ): void => {
-    const result = createSetVolumeCommand({ next, prev, gestureId });
+    const result = createSetVolumeCommand(kernel.getDocument(), {
+      next,
+      prev,
+      gestureId,
+    });
     if (result.ok) kernel.dispatch(result.command);
   };
 
@@ -186,6 +203,8 @@ export function AudioPanel({
     if (next === null) return;
     // 拖动过程实时改变合成试听增益（FR-10-5；端口内部换算 /100×0.12）。
     audio?.setVolume(next);
+    // 选曲前无块：暂存面板音量，选曲建块时带入（A0 兼容，TC-AUD-007）。
+    if (selectedMusicId === null) setPendingVolume(next);
 
     const gesture = gestureRef.current;
     if (gesture !== null) {
@@ -196,7 +215,7 @@ export function AudioPanel({
     // 无指针会话（键盘 ←/→/Home/End 步进）：每次独立 gestureId，逐条可撤销。
     dispatchVolume(
       next,
-      kernel.getDocument().music.volume,
+      getLegacyMusicSelection(kernel.getDocument()).volume,
       `volume-key-${String(++gestureSeq.current)}`,
     );
   };
@@ -204,7 +223,7 @@ export function AudioPanel({
   const handleSliderPointerDown = (): void => {
     gestureRef.current = {
       id: `volume-drag-${String(++gestureSeq.current)}`,
-      start: kernel.getDocument().music.volume,
+      start: getLegacyMusicSelection(kernel.getDocument()).volume,
     };
   };
 

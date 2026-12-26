@@ -50,13 +50,16 @@ function buildProject(count: number): Project {
     aiPrompt: null,
     trimState: 'confirmed' as const,
     trimAdjustedByProbe: false,
+    clipVolume: 100,
+    clipMuted: false,
   }));
   return {
     id: 'proj_00000000-0000-4000-8000-000000000001' as Project['id'],
     name: 'DEV2-02 拖拽验证工程',
     clips,
-    music: { musicId: null, volume: 35 },
-    caption: { text: '', styleId: null },
+    musicBlocks: [],
+    audioBlocks: [],
+    captionBlocks: [],
   };
 }
 

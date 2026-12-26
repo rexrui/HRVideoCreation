@@ -59,6 +59,10 @@ export function createMediaAssetSync(deps: MediaAssetSyncDeps): MediaAssetSync {
     for (const clip of kernel.getDocument().clips) {
       if (clip.mediaId !== null) referenced.add(clip.mediaId);
     }
+    // M1.5：分离音频块引用同一资产，恢复后必须落 assets store。
+    for (const block of kernel.getDocument().audioBlocks) {
+      referenced.add(block.mediaId);
+    }
 
     for (const mediaId of referenced) {
       const ref = kernel.getMediaDescriptor(mediaId);

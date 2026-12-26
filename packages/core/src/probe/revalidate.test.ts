@@ -20,6 +20,8 @@ function makeClip(overrides: Partial<Clip> = {}): Clip {
     aiPrompt: null,
     trimState: 'untrimmed',
     trimAdjustedByProbe: false,
+    clipVolume: 100,
+    clipMuted: false,
     ...overrides,
   };
 }
@@ -29,8 +31,9 @@ function makeDoc(clips: readonly Clip[]): Project {
     id: PROJECT_ID,
     name: '探测再校验',
     clips,
-    music: { musicId: null, volume: 35 },
-    caption: { text: '', styleId: null },
+    musicBlocks: [],
+    audioBlocks: [],
+    captionBlocks: [],
   };
 }
 

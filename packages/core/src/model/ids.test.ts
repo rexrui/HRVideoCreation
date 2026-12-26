@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  createSequentialIdGenerator,
   CURRENT_PROJECT_KEY,
   isBatchProjectId,
+  isBlockId,
   isClipId,
   isCurrentProjectKey,
   isMediaId,
@@ -50,5 +52,23 @@ describe('id 前缀与键空间（契约 §0.2）', () => {
 
   it('后缀 -batch- 含非十六进制字符 t/h，不可能与裸 uuid 段冲突', () => {
     expect(/^[0-9a-f-]+$/.test('-batch-1')).toBe(false);
+  });
+});
+
+describe('M1.5 块 id 键空间（blk_）', () => {
+  it('块 id 前缀判定', () => {
+    expect(isBlockId(`blk_${UUID}`)).toBe(true);
+    expect(isBlockId(`clip_${UUID}`)).toBe(false);
+    expect(isBlockId('blk_bad')).toBe(false);
+  });
+
+  it('顺序 IdGenerator 产出合法 v4 形状裸 uuid（确定性、可冻结）', () => {
+    const ids = createSequentialIdGenerator();
+    const first = ids.next();
+    const second = ids.next();
+    expect(first).toBe('00000000-0000-4000-8000-000000000001');
+    expect(second).toBe('00000000-0000-4000-8000-000000000002');
+    expect(isUuid(first)).toBe(true);
+    expect(isBlockId(`blk_${first}`)).toBe(true);
   });
 });

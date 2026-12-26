@@ -37,6 +37,8 @@ function videoClip(
     aiPrompt: null,
     trimState: 'confirmed',
     trimAdjustedByProbe: false,
+    clipVolume: 100,
+    clipMuted: false,
   };
 }
 
@@ -45,8 +47,9 @@ function doc(clips: readonly Clip[]): Project {
     id: PROJECT_ID,
     name: 'FSM',
     clips,
-    music: { musicId: null, volume: 35 },
-    caption: { text: '', styleId: null },
+    musicBlocks: [],
+    audioBlocks: [],
+    captionBlocks: [],
   };
 }
 

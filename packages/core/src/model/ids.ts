@@ -7,6 +7,7 @@ export const ID_PREFIXES = {
   project: 'proj_',
   clip: 'clip_',
   media: 'media_',
+  block: 'blk_',
 } as const;
 
 /** 当前工程自动恢复单例键（独立槽位，不计数、不淘汰）。 */
@@ -19,6 +20,8 @@ const UUID_RE =
 export type ProjectId = `proj_${string}`;
 export type ClipId = `clip_${string}`;
 export type MediaId = `media_${string}`;
+/** M1.5 多轨块（music/audio/caption 三类共用，kind 判别）。 */
+export type BlockId = `blk_${string}`;
 /** 批量结果 id：proj_<uuid>-batch-<i>（i 从 1 起的数字串）。 */
 export type BatchProjectId = `proj_${string}-batch-${string}`;
 export type QuarantineKey = `quarantine::${string}`;
@@ -50,6 +53,30 @@ export function isMediaId(value: string): value is MediaId {
     value.startsWith(ID_PREFIXES.media) &&
     isUuid(value.slice(ID_PREFIXES.media.length))
   );
+}
+
+export function isBlockId(value: string): value is BlockId {
+  return (
+    value.startsWith(ID_PREFIXES.block) &&
+    isUuid(value.slice(ID_PREFIXES.block.length))
+  );
+}
+
+/**
+ * 顺序 IdGenerator（契约 §9.7 seam 结构形状 { next(): string }；单测/迁移确定性 id 用）。
+ * 产出裸 uuid（无前缀），调用方按 ids.ts 前缀拼；计数器格式为合法 v4 形状
+ * （版本位 4、变体位 8），可通过 isUuid/isBlockId 形状校验。
+ */
+export function createSequentialIdGenerator(start = 1): { next(): string } {
+  let sequence = start;
+  return {
+    next(): string {
+      const n = sequence;
+      sequence += 1;
+      const hex = n.toString(16).padStart(12, '0').slice(-12);
+      return `00000000-0000-4000-8000-${hex}`;
+    },
+  };
 }
 
 /** 批量后缀：-batch- 含 t/h（非十六进制字符），不可能与裸 uuid 段冲突。 */

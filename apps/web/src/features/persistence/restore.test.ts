@@ -53,6 +53,8 @@ describe('restoreOnBoot', () => {
           aiPrompt: null,
           trimState: 'untrimmed',
           trimAdjustedByProbe: false,
+          clipVolume: 100,
+          clipMuted: false,
         },
       ],
       media: [makeMediaRefShim()],

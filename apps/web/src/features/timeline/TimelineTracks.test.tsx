@@ -28,6 +28,8 @@ function makeClip(id: ClipId, overrides: Partial<Clip> = {}): Clip {
     aiPrompt: null,
     trimState: 'confirmed',
     trimAdjustedByProbe: false,
+    clipVolume: 100,
+    clipMuted: false,
     ...overrides,
   };
 }
@@ -40,8 +42,9 @@ function makeDoc(
     id: PID,
     name: '测试工程',
     clips,
-    music: { musicId: null, volume: 35 },
-    caption: { text: '', styleId: null },
+    musicBlocks: [],
+    audioBlocks: [],
+    captionBlocks: [],
     ...patch,
   };
 }
@@ -236,8 +239,28 @@ describe('TimelineView PR-B：片段块/三轨/播放头（DEV2-01）', () => {
         makeClip(C2, { trim: { sourceStartMs: 0, sourceEndMs: 8000 } }),
       ],
       {
-        music: { musicId: 'music-brand-prelude', volume: 35 },
-        caption: { text: '夏季大促', styleId: 'fx-neon-trend' },
+        musicBlocks: [
+          {
+            id: 'blk_aaaaaaaa-0001-4000-8000-000000000001',
+            kind: 'music',
+            musicId: 'music-brand-prelude' as never,
+            startMs: 0,
+            durationMs: 12_000,
+            volume: 35,
+          },
+        ],
+        captionBlocks: [
+          {
+            id: 'blk_aaaaaaaa-0002-4000-8000-000000000002',
+            kind: 'caption',
+            text: '夏季大促',
+            styleId: 'fx-neon-trend' as never,
+            startMs: 0,
+            durationMs: 12_000,
+            posX: 0.5,
+            posY: 0.78,
+          },
+        ],
       },
     );
     render(<TimelineView doc={doc} zoom={1} labels={LABELS} />);
@@ -261,12 +284,29 @@ describe('TimelineView PR-B：片段块/三轨/播放头（DEV2-01）', () => {
   });
 
   it('TL-17：无 labels 注入时恒等显示 id，不崩；空字幕即使有 styleId 仍显空按钮', () => {
-    const doc = makeDoc([], {
-      music: {
-        musicId: 'music-unknown-x' as Project['music']['musicId'],
-        volume: 35,
-      },
-      caption: { text: '   ', styleId: 'fx-neon-trend' },
+    const doc = makeDoc([makeClip(C1)], {
+      musicBlocks: [
+        {
+          id: 'blk_aaaaaaaa-0001-4000-8000-000000000001',
+          kind: 'music',
+          musicId: 'music-unknown-x' as never,
+          startMs: 0,
+          durationMs: 4000,
+          volume: 35,
+        },
+      ],
+      captionBlocks: [
+        {
+          id: 'blk_aaaaaaaa-0002-4000-8000-000000000002',
+          kind: 'caption',
+          text: '   ',
+          styleId: 'fx-neon-trend' as never,
+          startMs: 0,
+          durationMs: 4000,
+          posX: 0.5,
+          posY: 0.78,
+        },
+      ],
     });
     render(<TimelineView doc={doc} zoom={1} />);
     expect(screen.getByTestId('studio-track-summary')).toHaveTextContent(
