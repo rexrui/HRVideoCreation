@@ -78,20 +78,42 @@ export function readExportBootstrapOverrides(
   };
 }
 
-// ── window.__hrvsDebug.renderJobs 占位（C3 填真实作业注册表）─────────────────
+// ── window.__hrvsDebug.renderJobs（C3 真实作业注册表）────────────────────────
 /**
- * 导出作业快照（C3 定稿字段；C0 占位形状为空）。
- * 未来含 id/阶段/进度/能力路由/取消态等，供 TC-M15 E2E 读取。
+ * 导出作业快照（M1.5-C3 定稿；TC-M15-007/008/009 与取消清理断言读取）。
+ * 字段全部为原始值，禁止把 Project/AbortController 等运行时对象挂进调试面。
  */
-export type RenderJobSnapshot = Record<string, never>;
+export interface RenderJobSnapshot {
+  /** 作业实例 id（每次打开对话框生成）。 */
+  readonly id: string;
+  /** running=true 表示作业活跃（含取消停止中）；终态为 false。 */
+  readonly active: boolean;
+  /**
+   * 作业阶段：preparing/rendering-video/rendering-audio/muxing/finalizing/
+   * done/cancelled/error；设置态为 idle。
+   */
+  readonly phase: string;
+  /** 0–100 单调整数。 */
+  readonly progressPercent: number;
+  readonly renderedMs: number;
+  readonly totalMs: number;
+  /** 细粒度能力路由（B-1）：webcodecs-mp4/mediarecorder-mp4/mediarecorder-webm/unsupported；未探测为 null。 */
+  readonly route: string | null;
+  /** 分辨率档 480/720/1080；未选择为 null。 */
+  readonly resolution: string | null;
+  /** 失败分类（ExportError.kind）；无错误为 null。 */
+  readonly errorCode: string | null;
+  /** 最近一次状态更新 epoch ms。 */
+  readonly updatedAt: number;
+}
 
 export interface ExportDebugBindings {
-  /** 当前会话导出任务列表；C0 占位恒返回 []（C3 接渲染器注册表）。 */
+  /** 当前会话导出任务列表（C3 单槽：活跃/最近一次作业，无作业为 []）。 */
   renderJobs(): readonly RenderJobSnapshot[];
 }
 
 export interface ExportDebugBindingDeps {
-  /** C3 注入真实作业列表；缺省返回空列表。 */
+  /** 注入真实作业列表；缺省返回空列表（C0 占位行为，单测保留）。 */
   readonly listJobs?: () => readonly RenderJobSnapshot[];
 }
 
@@ -104,3 +126,26 @@ export function createExportDebugBindings(
 }
 
 const EMPTY_JOBS: readonly RenderJobSnapshot[] = [];
+
+/**
+ * C3 单槽作业调试注册表（模块单例；studioRuntime 装配 window.__hrvsDebug
+ * 与 ExportVideoDialog 共用同一实例）。只保存最近一个作业的不可变快照，
+ * 不持有控制器/AbortSignal/Blob，避免调试面延长资源生命周期。
+ */
+class ExportJobDebugRegistry {
+  private current: RenderJobSnapshot | null = null;
+
+  sync(snapshot: RenderJobSnapshot | null): void {
+    this.current = snapshot;
+  }
+
+  clear(): void {
+    this.current = null;
+  }
+
+  list(): readonly RenderJobSnapshot[] {
+    return this.current ? [this.current] : EMPTY_JOBS;
+  }
+}
+
+export const exportJobDebugRegistry = new ExportJobDebugRegistry();

@@ -68,6 +68,38 @@ describe('ObjectUrlRegistry 引用计数（红线 #5；导入即 +1/释放/幂�
     expect(reg.liveUrlCount()).toBe(1);
   });
 
+  it('leaseRefCounts 返回逐 mediaId 租约计数副本（B-2 调试口径），不包含临时 URL', () => {
+    const reg = new ObjectUrlRegistry({
+      urls: new CountingUrlFactory(),
+      unloadTarget: null,
+    });
+    expect(reg.leaseRefCounts()).toEqual({});
+
+    reg.retain(MEDIA_A, new Blob(['A']));
+    reg.retain(MEDIA_A); // 同 id 计数 2，Map key 仍一个
+    reg.retain(MEDIA_B, new Blob(['B']));
+    expect(reg.leaseRefCounts()).toEqual({
+      [MEDIA_A]: 2,
+      [MEDIA_B]: 1,
+    });
+
+    // 返回快照副本：外部修改不影响注册表。
+    const snapshot = reg.leaseRefCounts();
+    snapshot[MEDIA_A] = 999;
+    expect(reg.refCount(MEDIA_A)).toBe(2);
+
+    // withTempUrl 短租约不进 leases 表。
+    void reg.withTempUrl(new Blob(['T']), () => undefined);
+    expect(reg.leaseRefCounts()).toEqual({
+      [MEDIA_A]: 2,
+      [MEDIA_B]: 1,
+    });
+
+    reg.release(MEDIA_A);
+    reg.release(MEDIA_A);
+    expect(reg.leaseRefCounts()).toEqual({ [MEDIA_B]: 1 });
+  });
+
   it('release 递减；归零才 revoke 并移除租约；重复 release 幂等不多 revoke', () => {
     const urls = new CountingUrlFactory();
     const reg = new ObjectUrlRegistry({ urls, unloadTarget: null });

@@ -103,6 +103,7 @@ export {
   createExportDebugBindings,
   EXPORT_CAPABILITIES_OVERRIDES,
   EXPORT_FAILURE_OVERRIDES,
+  exportJobDebugRegistry,
   isExportCapabilitiesOverride,
   isExportFailureOverride,
   readExportBootstrapOverrides,
@@ -115,6 +116,67 @@ export type {
   ExportFailureOverride,
   RenderJobSnapshot,
 } from './debugOverrides';
+
+// ── C3：作业状态机/快照租约/编排/出口/兼容录制/对话框 ──
+export {
+  buildErrorView,
+  clampPercent,
+  createInitialExportState,
+  deriveFrameProgress,
+  exportJobReducer,
+  formatDurationClock,
+  isJobActive,
+  isStartAllowed,
+  resolveExportRouteKind,
+} from './exportJobState';
+export type {
+  ExportDialogStage,
+  ExportJobAction,
+  ExportJobState,
+  ExportOutputInfo,
+  ExportRenderPhase,
+  ExportRouteKind,
+  ExportRunMode,
+} from './exportJobState';
+
+export {
+  collectExportMediaIds,
+  createExportProjectSnapshot,
+} from './exportSnapshot';
+
+export { detectCompatRecorderMime, runExportJob } from './exportJobRunner';
+export type {
+  ExportDestination,
+  ExportJobDeps,
+  RunExportJobParams,
+  RunExportJobResult,
+} from './exportJobRunner';
+
+export {
+  chooseSaveFileTarget,
+  classifyWriteError,
+  closeExportWritable,
+  downloadBlobWithRegistry,
+  fileStreamMuxerFactory,
+  guardingWritable,
+  isLargeBlob,
+  isSaveFilePickerSupported,
+  LARGE_BLOB_WARNING_BYTES,
+  WRITE_QUOTA_MESSAGE,
+} from './exportOutput';
+export type {
+  ExportWritableFileStream,
+  SaveTargetChoice,
+} from './exportOutput';
+
+export { runMediaRecorderExport } from './mediaRecorderExport';
+export type {
+  CompatExportOptions,
+  CompatExportResult,
+  CompatRecorderMime,
+} from './mediaRecorderExport';
+
+export { createResilientExportAudioContext } from './exportAudioContext';
 
 // ── C1：WebCodecs 离线视频合成内核（video-only MP4；C2 接音频、C3 接 UI/租约）──
 export { ExportError, isAbortError, toExportError } from './exportError';

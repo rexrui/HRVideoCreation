@@ -34,8 +34,13 @@ export function isEditableKeyboardTarget(target: EventTarget | null): boolean {
  * 只响应 z/y 组合：Space（播放按钮焦点/dnd 键盘排序）、方向键等不拦截；
  * 编辑控件聚焦时直接返回；preventDefault 仅在命中并派发 undo/redo 的分支内调用。
  */
-export function useGlobalUndoRedo(kernel: GlobalUndoRedoKernel): void {
+export function useGlobalUndoRedo(
+  kernel: GlobalUndoRedoKernel,
+  options: { readonly enabled?: boolean } = {},
+): void {
+  const { enabled = true } = options;
   useEffect(() => {
+    if (!enabled) return undefined;
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.defaultPrevented || event.altKey) return;
       if (isEditableKeyboardTarget(event.target)) return;
@@ -56,5 +61,5 @@ export function useGlobalUndoRedo(kernel: GlobalUndoRedoKernel): void {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [kernel]);
+  }, [kernel, enabled]);
 }

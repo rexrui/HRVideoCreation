@@ -122,11 +122,18 @@ export function resolveEditorShortcut(
 }
 
 /** B7 全局快捷键托管；handlers 经 ref 读最新闭包，监听只挂一次。 */
-export function useEditorShortcuts(handlers: EditorShortcutsHandlers): void {
+export function useEditorShortcuts(
+  handlers: EditorShortcutsHandlers,
+  options: { readonly enabled?: boolean } = {},
+): void {
   const handlersRef = useLatestHandlers(handlers);
+  // M1.5-C3：导出模态锁定期间整体让位（historyDepth 不变，TC-M15-010）。
+  const enabledRef = useRef(options.enabled ?? true);
+  enabledRef.current = options.enabled ?? true;
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent): void => {
+      if (!enabledRef.current) return;
       const action = resolveEditorShortcut(event);
       if (action === 'yield') return;
       event.preventDefault();

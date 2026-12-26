@@ -13,6 +13,8 @@ export interface TopBarProps {
   onBatch: () => void;
   onSave: () => void;
   onExport: () => void;
+  /** M1.5-C3：打开「导出视频」对话框（主操作）。 */
+  onExportVideo: () => void;
   /** 保存状态指示槽（SaveStatusPill 四态；DEV5-04 持久化接线）。 */
   statusSlot?: ReactNode;
 }
@@ -29,6 +31,7 @@ export function TopBar({
   onBatch,
   onSave,
   onExport,
+  onExportVideo,
   statusSlot = null,
 }: TopBarProps): JSX.Element {
   return (
@@ -72,11 +75,19 @@ export function TopBar({
           保存作品
         </Button>
         <Button
-          variant="primary"
+          variant="ghost"
           data-testid="studio-export-button"
+          title="导出编辑方案（JSON 参数文件，非视频）"
           onClick={onExport}
         >
-          ⇧ 导出编辑方案
+          导出 JSON
+        </Button>
+        <Button
+          variant="primary"
+          data-testid="studio-export-video-button"
+          onClick={onExportVideo}
+        >
+          ⬇ 导出视频
         </Button>
       </div>
     </header>

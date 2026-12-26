@@ -12,6 +12,7 @@ export type ExportErrorCode =
   | 'mux'
   | 'memory'
   | 'capability-changed'
+  | 'write-quota'
   | 'cancelled'
   | 'unknown';
 

@@ -113,12 +113,18 @@ export interface ResolvedVideoEncoderConfig {
   readonly bitrate: number;
   readonly framerate: number;
   readonly avc: { readonly format: 'avc' };
-  /** R8：显式 limited range BT.709，ffprobe 必须 pix_fmt=yuv420p（非 yuvj420p）。 */
+  /**
+   * R8：显式 limited range BT.709，ffprobe 必须 pix_fmt=yuv420p（非 yuvj420p）。
+   * `range:'limited'` 为 C1 评审锁定的语义化字段（单测断言）；同时给 WebCodecs
+   * 真实 IDL 键 `fullRange:false`（VideoColorSpaceInit 只认 boolean fullRange，
+   * 不认 range 字符串——缺省会按 canvas 全范围输入产出 yuvj420p/full-range）。
+   */
   readonly colorSpace: {
     readonly primaries: 'bt709';
     readonly transfer: 'bt709';
     readonly matrix: 'bt709';
     readonly range: 'limited';
+    readonly fullRange: false;
   };
 }
 
@@ -156,6 +162,7 @@ export function resolveVideoEncoderConfig(
       transfer: 'bt709',
       matrix: 'bt709',
       range: 'limited',
+      fullRange: false,
     },
   };
 }
