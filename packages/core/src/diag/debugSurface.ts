@@ -33,8 +33,27 @@ export interface HrvsDebugSurface {
 export type ProbeDriverOverride =
   'normal' | 'infinity' | 'error' | 'slow' | 'never';
 
+/**
+ * 导出能力门覆盖（M1.5-C0；ADR-0012 §4/§5.4，契约 §12.3）：
+ * auto=真实探测；force-webm=摘空 WebCodecs/MP4 强制走 WebM 兜底；
+ * force-unsupported=强制全不可用（验 P10/失败态）。消费与守卫在
+ * apps/web/src/features/export/debugOverrides.ts（app 层，不激活 RenderPort）。
+ */
+export type ExportCapabilitiesOverride =
+  'auto' | 'force-webm' | 'force-unsupported';
+
+/**
+ * 导出渲染失败注入（M1.5-C0 仅注册键/类型；C1/C3 渲染器消费）：
+ * encoder=编码中途 error；seek-timeout=seek 8s 超时（ADR-0012 §5.3 失败矩阵）。
+ */
+export type ExportFailureOverride = 'encoder' | 'seek-timeout';
+
 export interface HrvsBootstrapOverrides {
   readonly probeDriver?: ProbeDriverOverride;
+  /** M1.5-C0 导出能力门覆盖（白名单字符串；缺省 'auto'）。 */
+  readonly exportCapabilities?: ExportCapabilitiesOverride;
+  /** M1.5-C0 导出失败注入（白名单字符串；缺省不注入）。 */
+  readonly exportFailure?: ExportFailureOverride;
 }
 
 /** 测试场景查询参数名（仅测试构建识别）。 */
