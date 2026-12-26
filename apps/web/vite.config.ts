@@ -2,9 +2,15 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // ADR-0010 §3：manualChunks 固定 vendor 分组，保证 check-bundle 统计稳定。
+// ADR-0012 §5.4：mp4-muxer 固定独立分组 vendor-export——该库只允许在
+// apps/web/src/features/export/** 内被动态 import()，故产物恒为异步 chunk，
+// 不进入口闭包；check-bundle.mjs 对该分组有"不在入口闭包"硬断言。
 function manualChunks(id: string): string | undefined {
   if (!id.includes('node_modules')) {
     return undefined;
+  }
+  if (id.includes('mp4-muxer')) {
+    return 'vendor-export';
   }
   if (id.includes('@dnd-kit')) {
     return 'vendor-dnd';

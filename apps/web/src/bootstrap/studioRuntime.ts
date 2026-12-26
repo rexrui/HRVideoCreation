@@ -46,6 +46,8 @@ import { IdbProjectStorage } from '@hrvs/storage';
 
 import { createLibraryImportController } from '../features/library';
 import type { LibraryImportController } from '../features/library';
+import { createExportDebugBindings } from '../features/export';
+import type { RenderJobSnapshot } from '../features/export';
 import type { StorageDebugExtensions } from '../features/persistence/debugBindings';
 import { PROJECT_NAME_DEFAULT } from '../features/shell/projectName';
 import { createMediaAssetSync } from './mediaAssetSync';
@@ -132,6 +134,12 @@ interface DebugSurfaceBag {
   probeTimeoutMs?: ReturnType<
     typeof createProbeDebugBindings
   >['probeTimeoutMs'];
+  /**
+   * M1.5-C0 占位（ADR-0012 §C.7/契约 §12）：会话态导出任务列表；
+   * C3 接渲染器注册表，当前恒返回 []。类型为 app 层扩展，待下次契约
+   * 小改并入 core HrvsDebugSurface（同 persistence deleteProject 口径）。
+   */
+  renderJobs?(): readonly RenderJobSnapshot[];
 }
 
 function shouldAttachDebugSurface(testHooks: boolean): boolean {
@@ -155,6 +163,8 @@ function attachDebugSurface(runtime: {
   const bag: DebugSurfaceBag = {
     liveUrlCount: () => runtime.registry.liveUrlCount(),
     historyDepth: () => runtime.kernel.getHistoryDepth(),
+    // ADR-0012 §C.7：导出任务面 C0 占位（恒 []），C3 接真实作业注册表。
+    renderJobs: () => createExportDebugBindings().renderJobs(),
   };
   if (runtime.driver instanceof ProbeMediaDriver) {
     Object.assign(bag, createProbeDebugBindings(runtime.driver));

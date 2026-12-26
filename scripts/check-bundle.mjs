@@ -5,6 +5,9 @@
  * - Node zlib 实算每个产物的 gzip 大小并按 manualChunks 分组求和；
  * - JS 初包：≤310KB 工程目标（信息）；>640KB CI 预警 annotation；≥800KB 硬失败；
  * - 分 chunk 硬上限：vendor-react 70 / vendor-dnd 50 / vendor-misc 10 / app 380；
+ * - ADR-0012 §5.4：vendor-export*（mp4-muxer）必须**只**是异步 chunk——硬断言
+ *   不得出现在沿 manifest imports 的入口静态闭包内（dynamicImporters 不计入），
+ *   初包对该依赖零增长；异步 chunk 另出报告段，软上限 30KB（超仅警告、exit 0）；
  * - CSS 全部 gzip 硬上限 60KB；public/ 静态资产总计 <100KB；
  * - brotli 仅报告不门禁；产物 apps/web/dist/bundle-stats.json。
  *
@@ -41,6 +44,14 @@ const CHUNK_CAPS_KB = {
   css: 60,
 };
 
+/**
+ * ADR-0012 §5.4：mp4-muxer 固定分组（vite.config manualChunks）。
+ * 该 chunk 只允许经动态 import() 到达，绝不允许进入入口静态闭包（硬失败）；
+ * 异步块体积软上限 30KB（实测 muxer 14KB，留编码胶水余量；超仅警告）。
+ */
+const EXPORT_CHUNK_PREFIX = 'vendor-export';
+const ASYNC_CHUNK_WARN_KB = Number(process.env.ASYNC_CHUNK_WARN_KB ?? 30);
+
 function fail(message) {
   console.error(`✕ ${message}`);
   process.exitCode = 1;
@@ -51,6 +62,9 @@ function classify(file) {
   if (base.startsWith('vendor-react')) return 'vendor-react';
   if (base.startsWith('vendor-dnd')) return 'vendor-dnd';
   if (base.startsWith('vendor-misc')) return 'vendor-misc';
+  // vendor-export（mp4-muxer）不应走到这里：它必须只作异步 chunk 存在，
+  // 入口闭包断言（见下方）会先失败。保留分类仅为报告防御。
+  if (base.startsWith(EXPORT_CHUNK_PREFIX)) return EXPORT_CHUNK_PREFIX;
   if (file.endsWith('.css')) return 'css';
   return 'app';
 }
@@ -105,6 +119,26 @@ while (stack.length > 0) {
   }
 }
 
+// ── ADR-0012 §5.4：vendor-export 不得在入口静态闭包（硬断言防回归）──────
+// 闭包遍历只沿 manifest imports（静态），dynamicImporters 不入栈，
+// 因此任何 vendor-export* 出现在 initialFiles 都意味着有人静态 import 了它
+// （或 ESLint 豁免被滥用），初包对 mp4-muxer 必须零增长。
+const exportChunksInClosure = [...initialFiles]
+  .filter((file) =>
+    (file.split('/').pop() ?? file).startsWith(EXPORT_CHUNK_PREFIX),
+  )
+  .sort();
+for (const file of exportChunksInClosure) {
+  fail(
+    `${EXPORT_CHUNK_PREFIX} 不得出现在入口静态闭包（mp4-muxer 仅允许 features/export 动态 import，ADR-0012 §5.4）：${file}`,
+  );
+}
+
+// 清单中全部 vendor-export* chunk（用于异步报告，即使当前没有也显式列出）。
+const exportChunkEntries = Object.values(manifest).filter((chunk) =>
+  (chunk.file.split('/').pop() ?? chunk.file).startsWith(EXPORT_CHUNK_PREFIX),
+);
+
 const perFile = [];
 const groups = Object.fromEntries(
   Object.keys(CHUNK_CAPS_KB).map((key) => [
@@ -122,10 +156,14 @@ for (const file of [...initialFiles].sort()) {
   const brotli = brotliCompressSync(buffer).length;
   const group = classify(file);
   perFile.push({ file, raw: buffer.length, gzip, brotli, group });
-  groups[group].gzip += gzip;
-  groups[group].brotli += brotli;
-  groups[group].raw += buffer.length;
-  groups[group].files.push(file);
+  // vendor-export 进闭包时上方硬断言已记失败；无对应预算桶，不并入初包合计。
+  const bucket = groups[group];
+  if (bucket) {
+    bucket.gzip += gzip;
+    bucket.brotli += brotli;
+    bucket.raw += buffer.length;
+    bucket.files.push(file);
+  }
 }
 
 const jsGzipTotal =
@@ -134,6 +172,27 @@ const jsGzipTotal =
   groups['vendor-misc'].gzip +
   groups.app.gzip;
 const cssGzipTotal = groups.css.gzip;
+
+// ── 异步 chunk 报告（ADR-0012 §5.4；软上限警告、不阻断）──────────────────
+// 清单中所有未被入口静态闭包到达的 JS 产物（dynamicImporters 非空的动态块，
+// 如批量对话框与 vendor-export），逐个实算 gzip 并列出来源。
+const asyncChunks = [];
+for (const chunk of Object.values(manifest)) {
+  const file = chunk.file;
+  if (!file || !file.endsWith('.js') || initialFiles.has(file)) continue;
+  const absolute = join(distDir, file);
+  if (!existsSync(absolute)) continue;
+  const buffer = readFileSync(absolute);
+  asyncChunks.push({
+    file,
+    raw: buffer.length,
+    gzip: gzipSync(buffer, { level: 9 }).length,
+    brotli: brotliCompressSync(buffer).length,
+    dynamicImporters: chunk.dynamicImporters ?? [],
+    isDynamicEntry: chunk.isDynamicEntry === true,
+  });
+}
+asyncChunks.sort((a, b) => a.file.localeCompare(b.file));
 
 // public/ 静态资产
 const publicAssets = walkPublic(join(webDir, 'public'));
@@ -189,9 +248,55 @@ if (jsGzipTotal >= TOTAL_FAIL_KB * KB) {
   console.log(`  ✓ 处于 ≤${TOTAL_TARGET_KB}KB 工程目标区间`);
 }
 
+// ── 异步 chunk 报告段（不占初包；超软上限仅警告 exit 0）────────────────────
+console.log(
+  '\n异步 chunk（dynamicImporters，不计入 800KB 初包预算，ADR-0012 §5.4）',
+);
+if (asyncChunks.length === 0) {
+  console.log('  （无）');
+}
+for (const chunk of asyncChunks) {
+  const valueKb = chunk.gzip / KB;
+  const overSoft = valueKb > ASYNC_CHUNK_WARN_KB;
+  const importers = chunk.dynamicImporters.length;
+  const who =
+    importers > 0
+      ? `dynamicImporters=${importers}`
+      : chunk.isDynamicEntry
+        ? 'dynamic-entry'
+        : 'unreferenced';
+  console.log(
+    `  ${valueKb.toFixed(2).padStart(8)} KB  ${chunk.file}  [${who}]${
+      overSoft
+        ? `  ⚠ 超软上限 ${ASYNC_CHUNK_WARN_KB}KB（仅警告，ADR-0010 §3）`
+        : ''
+    }`,
+  );
+  if (overSoft) {
+    console.log(
+      `::warning::异步 chunk ${chunk.file} gzip ${valueKb.toFixed(2)}KB 超过软上限 ${ASYNC_CHUNK_WARN_KB}KB（报告性，不阻断；ADR-0010 §3/ADR-0012 §5.4）`,
+    );
+  }
+}
+if (exportChunkEntries.length === 0) {
+  console.log(
+    `  ℹ 当前构建未产出 ${EXPORT_CHUNK_PREFIX}*（mp4-muxer 尚无产品代码动态引用；C3 接线后自动出现于本段）`,
+  );
+} else if (exportChunksInClosure.length === 0) {
+  console.log(
+    `  ✓ ${EXPORT_CHUNK_PREFIX}* 仅作为异步 chunk 存在，不在入口静态闭包（初包零增长）`,
+  );
+}
+
 const stats = {
   generatedAt: new Date().toISOString(),
   initialFiles: perFile,
+  asyncChunks,
+  exportChunkAssertion: {
+    prefix: EXPORT_CHUNK_PREFIX,
+    chunks: exportChunkEntries.map((chunk) => chunk.file),
+    inEntryClosure: exportChunksInClosure,
+  },
   groups,
   totals: {
     jsInitialGzipBytes: jsGzipTotal,
@@ -203,6 +308,7 @@ const stats = {
     warnKb: TOTAL_WARN_KB,
     failKb: TOTAL_FAIL_KB,
     chunkCapsKb: CHUNK_CAPS_KB,
+    asyncChunkWarnKb: ASYNC_CHUNK_WARN_KB,
   },
 };
 writeFileSync(

@@ -2,9 +2,16 @@
 /**
  * deps-guard（零依赖）—— 运行时依赖白名单 + 包间依赖边校验。
  *
- * 依据：ADR-0010 §2（运行时依赖恰为 7 包白名单）、ADR-0001 §2.3/§2.4（包间边表）、
+ * 依据：ADR-0010 §2（运行时依赖白名单）、ADR-0001 §2.3/§2.4（包间边表）、
  * SA-03 §2.4 deps-guard job / §7 门禁表。新增运行时依赖只能先走 ADR-0010 变更评审。
  * 只检查 dependencies（devDependencies 不进生产包，另见 scripts/check-licenses.mjs）。
+ *
+ * 扫描域说明（ADR-0012 甲SA G1 M6）：本脚本只枚举 apps/* 与 packages/* 两层
+ * workspace 包（见 discoverWorkspacePackages），**不扫描 scripts/**。
+ * scripts/spike/** 是 ADR-0012 独立证据工程（自带 npm/package-lock，不属
+ * pnpm workspace，CI 不安装），其隔离安装的 @ffmpeg/* GPL 包不被本脚本看到，
+ * 这是经甲SA G1 评审确认的例外。未来若扩大扫描域（如纳入 scripts/ 下工程），
+ * 必须先处理 Spike GPL 证据目录（豁免登记或移出），不得让禁列静默失效。
  */
 import { createRequire } from 'node:module';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
@@ -17,6 +24,8 @@ const rootPkg = JSON.parse(
 );
 
 // ADR-0010 §2：包名 → 最低主版本（实际锁版以 pnpm-lock.yaml 为准）
+// mp4-muxer 精确锁 5.2.2（不带 ^；ADR-0012 G1 M1：deprecated 但可永久锁版，
+// 仅 apps/web features/export 动态 chunk 使用，Mediabunny 为 MPL-2.0 非等价替代）。
 const EXTERNAL_WHITELIST = {
   react: 19,
   'react-dom': 19,
@@ -25,6 +34,7 @@ const EXTERNAL_WHITELIST = {
   '@dnd-kit/utilities': 3,
   idb: 8,
   clsx: 2,
+  'mp4-muxer': 5,
 };
 
 // ADR-0001 §2.3/§2.4：包名 → 允许依赖的内部包（外部白名单按“所属包”另行约束）
@@ -96,9 +106,29 @@ function majorVersion(versionString) {
 
 function resolveInstalledVersion(pkgDir, depName) {
   const requireFromPkg = createRequire(join(pkgDir, 'package.json'));
-  const manifestPath = requireFromPkg.resolve(`${depName}/package.json`);
-  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-  return manifest.version;
+  let probePath;
+  try {
+    probePath = requireFromPkg.resolve(`${depName}/package.json`);
+  } catch {
+    // 部分包 exports 映射不导出 ./package.json（mp4-muxer@5.2.2 即如此，
+    // ERR_PACKAGE_PATH_NOT_EXPORTED）：回退解析入口文件，再向上找同名清单。
+    probePath = requireFromPkg.resolve(depName);
+  }
+  let dir = dirname(probePath);
+  for (;;) {
+    const manifestPath = join(dir, 'package.json');
+    if (existsSync(manifestPath)) {
+      const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+      if (manifest.name === depName) return manifest.version;
+    }
+    const parent = dirname(dir);
+    if (parent === dir) {
+      throw new Error(
+        `无法定位 ${depName} 的安装版本（从 ${probePath} 向上未找到同名 package.json）`,
+      );
+    }
+    dir = parent;
+  }
 }
 
 function discoverWorkspacePackages() {
@@ -160,7 +190,7 @@ for (const { dir, pkg } of discoverWorkspacePackages()) {
     if (!EXTERNAL_WHITELIST[depName]) {
       const hint = BANNED_HINTS.find(({ pattern }) => pattern.test(depName));
       errors.push(
-        `${name} → ${depName}@${depRange}：不在 ADR-0010 §2 七包白名单内` +
+        `${name} → ${depName}@${depRange}：不在 ADR-0010 §2 运行时依赖白名单内` +
           (hint ? `（${hint.reason}）` : '；新增依赖必须先改 ADR-0010 过审'),
       );
       continue;
