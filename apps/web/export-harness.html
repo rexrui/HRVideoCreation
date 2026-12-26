@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>M1.5-C1 导出合成 Harness（WebCodecs MP4）</title>
+    <style>
+      body {
+        margin: 16px;
+        font:
+          13px/1.5 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        background: #111;
+        color: #d7e0ff;
+      }
+      h1 {
+        font-size: 15px;
+      }
+      #stage {
+        width: 180px;
+        height: 320px;
+        background: #000;
+        border: 1px solid #334;
+      }
+      #log {
+        white-space: pre-wrap;
+        word-break: break-all;
+        background: #0b0b12;
+        border: 1px solid #2a2a40;
+        padding: 10px;
+        min-height: 200px;
+      }
+      #download {
+        margin: 8px 0;
+        padding: 6px 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>
+      M1.5-C1 WebCodecs 离线合成 harness（产物由 scripts/export-verify
+      自动化校验）
+    </h1>
+    <button id="download" type="button" disabled>渲染中…</button>
+    <pre id="log"></pre>
+    <script type="module" src="/src/harness/exportHarness.ts"></script>
+  </body>
+</html>

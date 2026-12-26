@@ -115,3 +115,66 @@ export type {
   ExportFailureOverride,
   RenderJobSnapshot,
 } from './debugOverrides';
+
+// ── C1：WebCodecs 离线视频合成内核（video-only MP4；C2 接音频、C3 接 UI/租约）──
+export { ExportError, isAbortError, toExportError } from './exportError';
+export type { ExportErrorCode, ExportErrorDetails } from './exportError';
+
+export {
+  buildCaptionFont,
+  CAPTION_BASE_FONT_PX,
+  CAPTION_BASE_PADDING_PX,
+  CAPTION_BASE_RADIUS_PX,
+  CAPTION_LINE_HEIGHT_RATIO,
+  CAPTION_PROTOTYPE_FRAME_WIDTH_PX,
+  captionScaleForWidth,
+  resolveCaptionStyle,
+  wrapCaptionText,
+} from './captionStyle';
+export type { CaptionShadowLayer, ResolvedCaptionStyle } from './captionStyle';
+
+export {
+  buildFrameEncodeCommands,
+  DEFAULT_KEYFRAME_INTERVAL,
+  isKeyFrame,
+  planClipSwitches,
+  probeLevelForResolution,
+  resolveVideoEncoderConfig,
+} from './framePlan';
+export type {
+  ClipSwitch,
+  FrameEncodeCommand,
+  ResolvedVideoEncoderConfig,
+} from './framePlan';
+
+export { measureCaption, paintExportFrame } from './framePainter';
+export type { PaintFrameInput, PaintableVideo } from './framePainter';
+
+export { arrayBufferMuxerFactory } from './mp4MuxerAdapter';
+export type {
+  EncodedChunkMetadataShape,
+  EncodedChunkShape,
+  ExportMuxer,
+  MuxerCreateOptions,
+  MuxerFactory,
+  MuxerHandle,
+} from './mp4MuxerAdapter';
+
+export {
+  DEFAULT_SEEK_TIMEOUT_MS,
+  defaultSeekClock,
+  PingPongSourcePool,
+} from './videoSource';
+export type { ExportVideoElement, SeekClock, SeekLabel } from './videoSource';
+
+export { detectRenderCapabilities, renderVideo } from './videoRenderer';
+export type {
+  RenderCanvas,
+  RendererDeps,
+  RenderPhase,
+  RenderProgress,
+  RenderVideoOptions,
+  RenderVideoResult,
+  VideoEncoderLike,
+  VideoFrameLike,
+} from './videoRenderer';

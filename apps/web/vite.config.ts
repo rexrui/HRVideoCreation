@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -34,6 +36,14 @@ export default defineConfig({
     manifest: true,
     sourcemap: false,
     rollupOptions: {
+      // C1：export-harness.html 是 R1/R9 真实编码/ffprobe 证据的手跑/自动化
+      // 入口（scripts/export-verify）；与 index.html 同为 MPA 入口。
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        exportHarness: fileURLToPath(
+          new URL('./export-harness.html', import.meta.url),
+        ),
+      },
       output: {
         manualChunks,
       },

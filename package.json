@@ -22,6 +22,7 @@
     "e2e": "playwright test --project=chromium",
     "ci:check": "pnpm typecheck && pnpm lint && pnpm madge && pnpm check:deps && pnpm check:large-files && pnpm test:unit && pnpm build && pnpm check:bundle",
     "fetch-fixtures": "node scripts/fetch-fixtures.mjs",
+    "verify:export": "node scripts/export-verify/verify.mjs",
     "check:deps": "node scripts/check-deps.mjs",
     "check:large-files": "node scripts/check-large-files.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
