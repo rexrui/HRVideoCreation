@@ -70,10 +70,18 @@ export const S = {
   dropHint: 'studio-drop-hint',
   dropIndicator: 'studio-drop-indicator',
   musicTrack: 'studio-music-track',
+  audioTrack: 'studio-audio-track',
   openMusic: 'studio-open-music',
   captionTrack: 'studio-caption-track',
   openCaption: 'studio-open-caption',
   trackSummary: 'studio-track-summary',
+  block: 'studio-block',
+  blockSummary: 'studio-block-summary',
+  blockDeleteButton: 'studio-block-delete-button',
+  blockMuteButton: 'studio-block-mute-button',
+  blockResize: 'studio-block-resize',
+  snapIndicator: 'studio-snap-indicator',
+  clipEdge: 'studio-clip-edge',
   addButton: 'studio-add-button',
   splitButton: 'studio-split-button',
   deleteButton: 'studio-delete-button',
@@ -123,8 +131,12 @@ export const S = {
   volumeSlider: 'studio-volume-slider',
   volumeValue: 'studio-volume-value',
   audioDisclaimer: 'studio-audio-disclaimer',
+  musicAddButton: 'studio-music-add-button',
+  musicSelectHint: 'studio-music-select-hint',
   captionPanel: 'studio-caption-panel',
   captionInput: 'studio-caption-input',
+  captionAddButton: 'studio-caption-add-button',
+  captionSelectHint: 'studio-caption-select-hint',
   fxGrid: 'studio-fx-grid',
   fxButton: 'studio-fx-button',
   aiPanel: 'studio-ai-panel',
@@ -219,6 +231,7 @@ export const COPY = {
     '支持片段裁剪、拼接、音乐试听及字幕效果预览；导出为编辑方案 JSON，非渲染成片。',
   playerEmptyCta: '点击导入素材，开启剪辑',
   audioDisclaimer: '合成试听示例，非正式商用曲库',
+  emptyProjectToast: '请先导入视频',
   defaultCaption: '好生意 · 看得见',
   exportFilename: 'AI视频创作工具_编辑方案.json',
 } as const;
@@ -253,6 +266,24 @@ export const fxButton = (page: Page, styleId: FxId): Locator =>
 
 export const trackSummary = (page: Page, kind: 'music' | 'caption'): Locator =>
   page.locator(`[data-testid="${S.trackSummary}"][data-track-kind="${kind}"]`);
+
+/* M1.5-A1 四轨块（PRD §B2.5/§B2.6 testid 表） */
+export const blockByKind = (page: Page, kind: string): Locator =>
+  page.locator(`[data-testid="${S.block}"][data-block-kind="${kind}"]`);
+
+export const blockById = (page: Page, blockId: string): Locator =>
+  page.locator(`[data-testid="${S.block}"][data-block-id="${blockId}"]`);
+
+export const musicBlockByTrack = (page: Page, musicId: string): Locator =>
+  page.locator(
+    `[data-testid="${S.block}"][data-block-kind="music"][data-music-id="${musicId}"]`,
+  );
+
+export const captionAddButton = (page: Page): Locator =>
+  page.getByTestId(S.captionAddButton);
+
+export const musicAddButton = (page: Page, musicId: string): Locator =>
+  musicRow(page, musicId as MusicId).getByTestId(S.musicAddButton);
 
 export const toastByMessage = (page: Page, message: string | RegExp): Locator =>
   page.getByTestId(S.toastItem).filter({

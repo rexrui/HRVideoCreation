@@ -1,21 +1,14 @@
 /**
- * DEV3-04(1/2) 音频面板（FR-10；Q1-03 v1.0 §2.7.2 AUD-01～07）。
+ * M1.5-A1 广告配乐面板（FR-10；PRD §B2.5「添加块」语义）。
  *
- * 边界与接线（任务书 / WBS DEV3-04 / 乙SA TSR-5 会签）：
- * - 仅 apps/web/src/features/panels/audio/**；不改 bootstrap 与 package.json：
- *   15 首枚举表与 AudioPreviewPort 实现均由 DEV5-04 组合根注入
- *   （MUSIC_TRACKS 在 @hrvs/constants；WebAudioPreview + BrowserAudioContextFactory
- *   在 @hrvs/audio，AudioContext 唯一收口于该 factory seam，本组件零 AudioContext）。
- * - 面板不直接操作 <video> / 播放 FSM；选中曲目唯一写路径是
- *   createSetMusicCommand → kernel.dispatch（FR-10-4，可撤销）。
- * - 试听/停止/切歌唯一音频出口是 AudioPreviewPort；同曲再点按 toggle 停止
- *   （#17 G1 挂账 P2：引擎 play 为启动/重启语义，toggle 由本组件按 onState 实现）。
- * - 音量拖动会话以同一 `volume:<gestureId>` 连续派发，core 合并为栈顶一条
- *   （TC-UND-007）；键盘步进每次独立 gestureId，不合并。
- * - 切走面板（active=false）/卸载（切 Tab 宿主卸载、离开编辑器、切工程重挂载）
- *   均调 audio.stop()（TC-AUD-006 三路径中的 UI 侧两路径；切工程由 DEV5-04
- *   以 key=projectId 重挂载覆盖）。
- * - 禁建：#duck 人声闪避勾选与任何降噪控件（FR-10-7，TC-AUD-009 负向契约）。
+ * - ▶ 试听 16 拍自停（AudioPreviewPort）；试听增益=当前选中配乐块音量，
+ *   未选块为默认 35（「试听即所得」曲目×滑杆现值）；
+ * - 点行主体/行尾 ＋：当前选中配乐块=换曲（createSetMusicBlockTrack），
+ *   未选块=在播放头位置 addMusicBlock（start 钳 [0,total]，duration 铺到片尾，
+ *   volume=35），并选中新块；空工程 Toast「请先导入视频」不插入；
+ * - 音量滑杆只编辑选中配乐块（createSetBlockVolume，手势合并 blkvol:music:），
+ *   未选块 disabled + 提示；不再有选曲前暂存音量（M1 pendingVolume 已删除）。
+ * 组件零 AudioContext、零 <video>；切走/卸载停止试听（TC-AUD-006）。
  */
 import { useEffect, useId, useRef, useState } from 'react';
 import type {
@@ -25,24 +18,40 @@ import type {
 } from 'react';
 
 import {
-  createSetMusicCommand,
-  createSetVolumeCommand,
-  getLegacyMusicSelection,
+  clampPlayheadMs,
+  createAddMusicBlockCommand,
+  createSetBlockVolumeCommand,
+  createSetMusicBlockTrackCommand,
+  totalMs,
 } from '@hrvs/core';
 import type {
   AudioPreviewPort,
   AudioPreviewState,
+  BlockId,
   KernelInstance,
+  Project,
 } from '@hrvs/core';
+import { MIN_BLOCK_DURATION_MS } from '@hrvs/constants';
+import type { MusicId } from '@hrvs/constants';
 
 import { useToast } from '../../../components/ui';
 import { useServices } from '../../../servicesContext';
 import { useKernelDocument } from '../../../bootstrap/kernelBinding';
+import {
+  useBlockSelection,
+  useBlockSelectionStore,
+} from '../../timeline/BlockSelectionContext';
 import { cx } from '../../../lib/cx';
 import styles from './AudioPanel.module.css';
 
-/** 冻结 Toast 文案（Q1-03 FB-03 / TC-AUD-005）：无 AudioContext/端口未装配同口径降级。 */
+/** 冻结 Toast：无 AudioContext/端口未装配同口径降级（TC-AUD-005）。 */
 export const AUDIO_UNAVAILABLE_TOAST = '当前浏览器无法播放合成音乐';
+/** 空工程添加配乐块拦截（PRD §B2.5，TC-M15-025）。 */
+export const EMPTY_PROJECT_TOAST = '请先导入视频';
+/** 未选配乐块时滑杆下方提示。 */
+export const SELECT_BLOCK_HINT = '选择配乐块后调整其音量';
+/** 新配乐块默认音量（DEFAULT_VOLUME，PRD §B2.5）。 */
+const NEW_BLOCK_VOLUME = 35;
 
 /** 面板渲染所需的曲目视图（结构子集，兼容 @hrvs/constants 的 MUSIC_TRACKS 行）。 */
 export interface AudioTrackView {
@@ -55,35 +64,24 @@ export interface AudioTrackView {
 }
 
 export interface AudioPanelProps {
-  /** 真实编辑器内核（DEV5-04 组合根创建；组件测试直接构造 createEditorKernel）。 */
+  /** 真实编辑器内核（组件测试直接构造 createEditorKernel）。 */
   readonly kernel: KernelInstance;
-  /**
-   * 试听端口（DEV5-04 装配 @hrvs/audio 的 WebAudioPreview）。
-   * null=组合根尚未接线：面板仍可选择曲目/调音量，点试听走降级 Toast。
-   */
+  /** 试听端口；null=未接线：选曲/加块可用，点试听走降级 Toast。 */
   readonly audio: AudioPreviewPort | null;
-  /** 15 首冻结曲目表（DEV5-04 以 MUSIC_TRACKS 注入；顺序/数量由常量包单测冻结）。 */
+  /** 15 首冻结曲目表（DEV5-04 以 MUSIC_TRACKS 注入）。 */
   readonly tracks: readonly AudioTrackView[];
-  /**
-   * 面板是否处于激活 Tab。false（切到其他 Tab 且宿主保活隐藏）时立即停止试听；
-   * 缺省 true。宿主直接卸载面板时由卸载清理停止（两条保活/卸载路径都覆盖）。
-   */
+  /** 是否激活 Tab；false 立即停止试听，缺省 true。 */
   readonly active?: boolean | undefined;
 }
 
-type MusicIdValue = NonNullable<
-  ReturnType<typeof getLegacyMusicSelection>['musicId']
->;
-
 interface VolumeGesture {
   readonly id: string;
-  /** 手势起点音量（合并命令始终保留该 prev，TC-UND-007 一次 undo 回起点）。 */
+  /** 手势起点音量（合并命令始终保留该 prev，一次 undo 回起点）。 */
   readonly start: number;
 }
 
 const IDLE_PREVIEW_STATE: AudioPreviewState = { phase: 'idle' };
 
-/** 订阅 AudioPreviewPort 播放状态（按钮 ▶/Ⅱ 与 data-playing 的唯一来源）。 */
 function useAudioPreviewState(
   audio: AudioPreviewPort | null,
 ): AudioPreviewState {
@@ -102,11 +100,15 @@ function normalizeVolumeInput(valueAsNumber: number): number | null {
   return Math.min(100, Math.max(0, Math.round(valueAsNumber)));
 }
 
-/**
- * 广告配乐面板（Q1-03 AUD-01～07）。
- * 根 testid=studio-audio-panel；标题、15 行、音量、说明均在本组件内自绘，
- * DEV5-04 直接挂载到 SHELL-14 studio-panel-music 容器。
- */
+/** 当前选中的配乐块（未选/块消失为 null）。 */
+function selectMusicBlock(
+  doc: Project,
+  selection: { kind: string; id: BlockId } | null,
+) {
+  if (selection === null || selection.kind !== 'music') return null;
+  return doc.musicBlocks.find((block) => block.id === selection.id) ?? null;
+}
+
 export function AudioPanel({
   kernel,
   audio,
@@ -114,6 +116,8 @@ export function AudioPanel({
   active = true,
 }: AudioPanelProps): JSX.Element {
   const doc = useKernelDocument(kernel);
+  const blockSelectionStore = useBlockSelectionStore();
+  const selection = useBlockSelection();
   const { ids } = useServices();
   const toast = useToast();
   const preview = useAudioPreviewState(audio);
@@ -122,45 +126,68 @@ export function AudioPanel({
   const gestureRef = useRef<VolumeGesture | null>(null);
   const gestureSeq = useRef(0);
 
-  // M1.5 A0 兼容：选曲前拖动音量时，块尚未创建——本地暂存音量，
-  // 选曲建块时带入（M1 全局音量口径，TC-AUD-007 音量先于选曲调节）。
-  const [pendingVolume, setPendingVolume] = useState(35);
-
-  // M1.5 A0 单例投影：面板读写首个配乐块（选曲无块时由兼容命令建块）。
-  const legacyMusic = getLegacyMusicSelection(doc);
-  const selectedMusicId = legacyMusic.musicId;
-  const volume = selectedMusicId === null ? pendingVolume : legacyMusic.volume;
+  const selectedBlock = selectMusicBlock(doc, selection);
+  const volume = selectedBlock?.volume ?? NEW_BLOCK_VOLUME;
 
   // TC-AUD-006①：保活场景切走 Tab（active=false）立即停。
   useEffect(() => {
     if (!active) audio?.stop();
   }, [active, audio]);
 
-  // TC-AUD-006③ / 切工程重挂载：卸载即停（audio 身份变化时旧端口也停一次）。
+  // TC-AUD-006③/切工程重挂载：卸载即停。
   useEffect(() => {
     return () => {
       audio?.stop();
     };
   }, [audio]);
 
+  const addBlockAtPlayhead = (trackId: string): void => {
+    const current = kernel.getDocument();
+    const total = totalMs(current);
+    // 空工程（片尾外）不插入（PRD §B2.5）。
+    if (total < MIN_BLOCK_DURATION_MS) {
+      toast.warning(EMPTY_PROJECT_TOAST);
+      return;
+    }
+    const start = clampPlayheadMs(current, kernel.getSession().playheadMs);
+    const startMs = Math.min(start, total - MIN_BLOCK_DURATION_MS);
+    const block = {
+      id: `blk_${ids.next()}` as BlockId,
+      kind: 'music' as const,
+      musicId: trackId as MusicId,
+      startMs,
+      durationMs: Math.max(MIN_BLOCK_DURATION_MS, total - startMs),
+      volume: NEW_BLOCK_VOLUME,
+    };
+    const result = createAddMusicBlockCommand(current, block);
+    if (!result.ok) {
+      toast.error('当前操作无法完成');
+      return;
+    }
+    kernel.dispatch(result.command);
+    blockSelectionStore.select({ kind: 'music', id: block.id });
+  };
+
   const handleSelectTrack = (track: AudioTrackView): void => {
-    const prev = getLegacyMusicSelection(kernel.getDocument()).musicId;
-    // 再点已选行：no-op，不产生空历史条目（原型仅 refreshEditor 高亮）。
-    if (prev === track.id) return;
-    const result = createSetMusicCommand(kernel.getDocument(), ids, {
-      next: track.id as MusicIdValue,
-      prev,
-      // 选曲前已拖动音量时，新建块继承面板音量（TC-AUD-007）。
-      volume,
-    });
-    if (result.ok) kernel.dispatch(result.command);
+    const current = kernel.getDocument();
+    if (selectedBlock !== null) {
+      // 选中配乐块=换曲；再点同曲 no-op（不产生空历史）。
+      if (selectedBlock.musicId === track.id) return;
+      const result = createSetMusicBlockTrackCommand(current, {
+        blockId: selectedBlock.id,
+        prev: selectedBlock.musicId,
+        next: track.id as MusicId,
+      });
+      if (result.ok) kernel.dispatch(result.command);
+      return;
+    }
+    addBlockAtPlayhead(track.id);
   };
 
   const handleRowKeyDown = (
     event: ReactKeyboardEvent<HTMLDivElement>,
     track: AudioTrackView,
   ): void => {
-    // 仅响应行自身焦点的按键；行内试听按钮的 Enter/Space 不冒泡触发选择。
     if (event.target !== event.currentTarget) return;
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
@@ -170,19 +197,17 @@ export function AudioPanel({
 
   const handlePreview = (track: AudioTrackView): void => {
     if (audio === null) {
-      // 组合根未接线 / 环境无 AudioContext 的同口径用户可见降级（TC-AUD-005）。
       toast.error(AUDIO_UNAVAILABLE_TOAST);
       return;
     }
     const isPlayingThis =
       preview.phase === 'playing' && preview.trackId === track.id;
     if (isPlayingThis) {
-      // 同曲再点 → 停止并复位 ▶（TC-AUD-002②）。
       audio.stop();
       return;
     }
-    // 未播→播放；他曲→端口内部先拆旧图再启新曲（TC-AUD-002①③）。
-    void audio.play(track.id as MusicIdValue, { volume });
+    // 试听增益=该行曲目×滑杆现值（选中块为块音量，未选默认 35）。
+    void audio.play(track.id as MusicId, { volume });
   };
 
   const dispatchVolume = (
@@ -190,7 +215,10 @@ export function AudioPanel({
     prev: number,
     gestureId: string,
   ): void => {
-    const result = createSetVolumeCommand(kernel.getDocument(), {
+    if (selectedBlock === null) return;
+    const result = createSetBlockVolumeCommand(kernel.getDocument(), {
+      kind: 'music',
+      blockId: selectedBlock.id,
       next,
       prev,
       gestureId,
@@ -199,31 +227,33 @@ export function AudioPanel({
   };
 
   const handleVolumeChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    if (selectedBlock === null) return;
     const next = normalizeVolumeInput(event.target.valueAsNumber);
     if (next === null) return;
-    // 拖动过程实时改变合成试听增益（FR-10-5；端口内部换算 /100×0.12）。
+    // 拖动过程实时改变合成试听增益（端口内部换算 /100×0.12）。
     audio?.setVolume(next);
-    // 选曲前无块：暂存面板音量，选曲建块时带入（A0 兼容，TC-AUD-007）。
-    if (selectedMusicId === null) setPendingVolume(next);
 
     const gesture = gestureRef.current;
     if (gesture !== null) {
-      // 同一拖动会话：固定 gestureId 与手势起点 prev，core 合并为一条历史。
       dispatchVolume(next, gesture.start, gesture.id);
       return;
     }
-    // 无指针会话（键盘 ←/→/Home/End 步进）：每次独立 gestureId，逐条可撤销。
+    // 键盘 ←/→/Home/End 步进：每次独立 gestureId，逐条可撤销。
     dispatchVolume(
       next,
-      getLegacyMusicSelection(kernel.getDocument()).volume,
+      kernel
+        .getDocument()
+        .musicBlocks.find((block) => block.id === selectedBlock.id)?.volume ??
+        NEW_BLOCK_VOLUME,
       `volume-key-${String(++gestureSeq.current)}`,
     );
   };
 
   const handleSliderPointerDown = (): void => {
+    if (selectedBlock === null) return;
     gestureRef.current = {
       id: `volume-drag-${String(++gestureSeq.current)}`,
-      start: getLegacyMusicSelection(kernel.getDocument()).volume,
+      start: selectedBlock.volume,
     };
   };
 
@@ -243,7 +273,8 @@ export function AudioPanel({
 
       <div className={styles.list}>
         {tracks.map((track) => {
-          const selected = selectedMusicId === track.id;
+          const selected =
+            selectedBlock !== null && selectedBlock.musicId === track.id;
           const playingThis =
             preview.phase === 'playing' && preview.trackId === track.id;
           return (
@@ -252,7 +283,6 @@ export function AudioPanel({
               className={cx(
                 styles.row,
                 selected && styles.rowSelected,
-                // Q1-03 AUD-02：保留原型高亮类名 on（类为被断言对象，定位仍走 testid/id）。
                 selected && 'on',
               )}
               data-testid="studio-music-row"
@@ -280,7 +310,6 @@ export function AudioPanel({
                     : `试听：${track.label}`
                 }
                 onClick={(event) => {
-                  // 试听按钮不触发所在行的选中（TC-AUD-002 与 TC-AUD-007 路径分离）。
                   event.stopPropagation();
                   handlePreview(track);
                 }}
@@ -288,6 +317,19 @@ export function AudioPanel({
                 {playingThis ? 'Ⅱ' : '▶'}
               </button>
               <span className={styles.trackName}>{track.label}</span>
+              <button
+                type="button"
+                className={styles.addButton}
+                data-testid="studio-music-add-button"
+                data-music-id={track.id}
+                aria-label={`添加配乐块：${track.label}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleSelectTrack(track);
+                }}
+              >
+                ＋
+              </button>
             </div>
           );
         })}
@@ -306,19 +348,26 @@ export function AudioPanel({
           max={100}
           step={1}
           value={volume}
+          disabled={selectedBlock === null}
+          aria-disabled={selectedBlock === null}
           onPointerDown={handleSliderPointerDown}
           onPointerUp={endVolumeGesture}
           onPointerCancel={endVolumeGesture}
           onChange={handleVolumeChange}
         />
-        {/* AUD-05：文案节点精确「音量 {n}%」，与 TL-17 配乐轨摘要同源文档态。 */}
         <span className={styles.volumeValue} data-testid="studio-volume-value">
           {`音量 ${volume}%`}
         </span>
       </div>
+      {selectedBlock === null ? (
+        <p className={styles.selectHint} data-testid="studio-music-select-hint">
+          {SELECT_BLOCK_HINT}
+        </p>
+      ) : null}
 
       <p className={styles.disclaimer} data-testid="studio-audio-disclaimer">
-        合成试听示例，非正式商用曲库
+        合成试听示例，非正式商用曲库；点击 ＋
+        在播放头位置添加配乐块，可在时间轴拖动与裁剪
       </p>
     </section>
   );

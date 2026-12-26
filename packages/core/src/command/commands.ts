@@ -20,11 +20,6 @@ export type CommandKind =
   | 'trimClip'
   | 'splitClip'
   | 'reorderClips'
-  // M1 兼容命令（@deprecated M1.5-A1 删除，内部改写为单例块操作）
-  | 'setMusic'
-  | 'setVolume'
-  | 'setCaptionText'
-  | 'setCaptionStyle'
   // 工程
   | 'setProjectName'
   // M1.5 片段原音
@@ -48,6 +43,9 @@ export type CommandKind =
   // M1.5 三类块通用
   | 'moveBlock'
   | 'resizeBlock'
+  // M1.5 linked 音频块随主轨结构变化的内部投影（trim/reorder 并入 composite，
+  // 非用户命令；独立 kind 避免按 kind 做撤销文案/遥测时漏网，G1 S5）
+  | 'projectLinkedAudio'
   | 'composite';
 
 /** 三类块轨判别（move/resize/volume 共用）。 */
@@ -96,33 +94,7 @@ export interface ReorderClipsPayload {
     readonly toIndex: number;
   }[];
 }
-// ── 6 setMusic ───────────────────────────────────────────────────────────
-export interface SetMusicPayload {
-  readonly next: MusicId | null;
-  readonly prev: MusicId | null;
-  /**
-   * A0 兼容：无块新建时的音量（面板音量可先于选曲调节，TC-AUD-007）；
-   * 缺省 DEFAULT_VOLUME(35)。换曲（有块）时忽略，沿用块当前音量。
-   */
-  readonly volume?: number;
-}
-// ── 7 setVolume：coalesceKey=`volume:${gestureId}` ───────────────────────
-export interface SetVolumePayload {
-  readonly next: number;
-  readonly prev: number;
-  readonly gestureId: string;
-}
-// ── 8 setCaptionText：仅 EditSession commit 物化 ─────────────────────────
-export interface SetCaptionTextPayload {
-  readonly next: string;
-  readonly prev: string;
-}
-// ── 9 setCaptionStyle ────────────────────────────────────────────────────
-export interface SetCaptionStylePayload {
-  readonly next: FxId | null;
-  readonly prev: FxId | null;
-}
-// ── 10 setProjectName：trim 非空、≤50 ────────────────────────────────────
+// ── setProjectName：trim 非空、≤50 ───────────────────────────────────────
 export interface SetProjectNamePayload {
   readonly next: string;
   readonly prev: string;
@@ -211,6 +183,12 @@ export interface MoveBlockPayload {
   readonly prevStartMs: number;
   readonly nextStartMs: number;
   readonly gestureId: string;
+  /**
+   * 移动即解链（PRD §B6.3）：仅 linked 音频块用户独立移动时携带原
+   * linkedClipId——apply 同时把 linkedClipId 置 null（unlinked），undo 恢复
+   * 联动与原起点。其余情形缺省/恒 null。
+   */
+  readonly prevLinkedClipId?: ClipId;
 }
 export type BlockResizeEdge = 'start' | 'end';
 export interface BlockTimingSnapshot {

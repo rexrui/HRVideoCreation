@@ -193,8 +193,7 @@ export function createStudioRuntime(
   const ids = options.ids ?? createCryptoIdGenerator();
   const clock = options.clock ?? createSystemClock();
   const kernel =
-    options.kernel ??
-    createEditorKernel({ doc: createDefaultProject(ids), ids });
+    options.kernel ?? createEditorKernel({ doc: createDefaultProject(ids) });
   const registry = options.registry ?? new ObjectUrlRegistry();
   // 持久化端口：同步工厂默认直接构造 IDB（构造期不开库，单测/SSR 安全）；
   // 生产启动的可用性检测/恢复/InMemory 降级在 bootstrap.bootDefaultServices 异步先行。

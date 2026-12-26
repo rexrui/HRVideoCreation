@@ -1,19 +1,17 @@
-/* eslint-disable @typescript-eslint/no-deprecated -- M1.5 A0 兼容层：单例块命令/选择器在 A1 删除，A0 故意保留使用 */
 /**
- * 十类命令 / composite / EditSession / 瞬态通道 / 会话投影单测
+ * 命令 / composite / EditSession / 瞬态通道 / 会话投影单测
  * （契约 §7；ADR-0006 §2.2 第 1–18 项）。
  *
- * 每条 it 对应 SA-02 映射 §1.1 的一条 it.todo 转正（标题保留要点）。
+ * M1.5-A1：M1 兼容四命令（setMusic/setVolume/setCaptionText/setCaptionStyle）
+ * 已删除，原 6/7/9 用例由 blocks.test.ts 块命令家族与 app CaptionPanel 测试承载。
  * 测试全部走真实命令工厂 + 真实 createEditorKernel 历史引擎，无空断言。
  */
 import { describe, expect, it } from 'vitest';
-import { FX_STYLES, MUSIC_TRACKS } from '@hrvs/constants';
+import { DEFAULT_CAPTION_TEXT, FX_STYLES, MUSIC_TRACKS } from '@hrvs/constants';
 import { createEditorKernel } from '../kernel';
 import type { KernelInstance } from '../kernel';
 import type { Clip, Project } from '../model/project';
-import { createSequentialIdGenerator } from '../model/ids';
-import type { ClipId, MediaId, ProjectId } from '../model/ids';
-import { DEFAULT_CAPTION_TEXT } from '@hrvs/constants';
+import type { BlockId, ClipId, MediaId, ProjectId } from '../model/ids';
 import {
   createAddClipsCommand,
   createDeleteClipsCommand,
@@ -23,23 +21,17 @@ import {
   type DeleteClipsCommand,
   type SplitClipCommand,
 } from './structural';
+import { createSetProjectNameCommand, normalizeProjectName } from './settings';
 import {
-  createSetCaptionStyleCommand,
-  createSetCaptionTextCommand,
-  createSetMusicCommand,
-  createSetProjectNameCommand,
-  createSetVolumeCommand,
-  normalizeProjectName,
-  planCaptionStyleCommands,
-} from './settings';
+  createAddMusicBlockCommand,
+  createSetBlockVolumeCommand,
+  createSetCaptionBlockStyleCommand,
+  createSetCaptionBlockTextCommand,
+  createSetMusicBlockTrackCommand,
+} from './blocks';
 import { collectCommandMediaIds, composite } from './composite';
 import type { DocumentCommand } from './commands';
 import type { MediaRef } from '../model/media';
-
-/** 测试用顺序 id 生成器（裸 uuid，工厂自行拼前缀）。 */
-function testIds() {
-  return createSequentialIdGenerator(1);
-}
 
 const PROJECT_ID = 'proj_aaaaaaaa-0000-4000-8000-000000000001' as ProjectId;
 const M1 = 'media_11111111-1111-4111-8111-111111111111' as MediaId;
@@ -157,6 +149,10 @@ const C2 = 'clip_aaaaaaaa-0002-4000-8000-000000000002' as ClipId;
 const C3 = 'clip_aaaaaaaa-0003-4000-8000-000000000003' as ClipId;
 const L1 = 'clip_bbbbbbbb-0001-4000-8000-000000000001' as ClipId;
 const R1 = 'clip_bbbbbbbb-0002-4000-8000-000000000002' as ClipId;
+
+const FX_STYLE_IDS = FX_STYLES.map((style) => style.id);
+const MUSIC_BLOCK_ID = 'blk_aaaaaaaa-0000-4000-8000-000000000001' as BlockId;
+const CAPTION_BLOCK_ID = 'blk_aaaaaaaa-0000-4000-8000-000000000002' as BlockId;
 
 /** 断言命令可 JSON 往返：数据字段不丢、无 File/Blob/URL/data 泄漏。 */
 function expectCommandJsonRoundTrip(command: DocumentCommand): void {
@@ -422,139 +418,15 @@ describe('十类命令 do/undo/redo（契约 §7.2）', () => {
     expect(kernel.getHistoryDepth()).toEqual({ past: 1, future: 0 });
   });
 
-  it('6 setMusic（@deprecated 单例块）：选曲建块/换曲/取消删块、prev 逆数据', () => {
-    const first = must(MUSIC_TRACKS[0]);
-    const second = must(MUSIC_TRACKS[1]);
-    const ids = testIds();
-    // 选曲发生在 5000ms 片段上：建全宽块。
-    const kernel = createEditorKernel({ doc: makeDoc([clip(C1)]) });
-
-    const choose = createSetMusicCommand(kernel.getDocument(), ids, {
-      next: second.id,
-      prev: null,
-    });
-    if (choose.ok) {
-      kernel.dispatch(choose.command);
-      expect(kernel.getDocument().musicBlocks[0]?.musicId).toBe(second.id);
-      expect(kernel.getDocument().musicBlocks[0]?.volume).toBe(35);
-      kernel.undo();
-      expect(kernel.getDocument().musicBlocks).toEqual([]);
-      kernel.redo();
-    }
-    // A0 兼容：选曲前已调音量，建块时可带 volume（TC-AUD-007）。
-    const volumeFirstKernel = createEditorKernel({ doc: makeDoc([clip(C1)]) });
-    const withVolume = createSetMusicCommand(
-      volumeFirstKernel.getDocument(),
-      testIds(),
-      { next: 'music-soft-ambient', prev: null, volume: 80 },
-    );
-    if (withVolume.ok) volumeFirstKernel.dispatch(withVolume.command);
-    expect(volumeFirstKernel.getDocument().musicBlocks[0]?.volume).toBe(80);
-    // 非法 volume 回退默认 35。
-    const badBase = makeDoc([clip(C1)]);
-    const badVolume = createSetMusicCommand(badBase, testIds(), {
-      next: 'music-soft-ambient',
-      prev: null,
-      volume: 999,
-    });
-    expect(badVolume.ok).toBe(true);
-    if (badVolume.ok) {
-      expect(badVolume.command.apply(badBase).musicBlocks[0]?.volume).toBe(35);
-    }
-
-    // 换曲：prev=上一首 second，仅替换首个块 musicId。
-    const change = createSetMusicCommand(kernel.getDocument(), ids, {
-      next: first.id,
-      prev: second.id,
-    });
-    expect(change.ok).toBe(true);
-    if (change.ok) kernel.dispatch(change.command);
-    expect(kernel.getDocument().musicBlocks[0]?.musicId).toBe(first.id);
-    // 取消选曲 → 删首块，undo 插回 first。
-    const clear = createSetMusicCommand(kernel.getDocument(), ids, {
-      next: null,
-      prev: first.id,
-    });
-    if (clear.ok) {
-      kernel.dispatch(clear.command);
-      expect(kernel.getDocument().musicBlocks).toEqual([]);
-      kernel.undo();
-      expect(kernel.getDocument().musicBlocks[0]?.musicId).toBe(first.id);
-    }
-  });
-
-  it('7 setVolume（@deprecated 单例块）：50 次 input 经 coalesceKey 合并 1 条、undo 回手势起点；无块 no-op；键盘步进不合并', () => {
-    // 指针拖拽：同一 gestureId 的 50 次 input（块已存在）。
+  it('8 setCaptionBlockText EditSession：begin→change 不入栈（预览可见）→commit 1 条；Esc cancel 回退文本不留栈', () => {
+    // 块已由显式 addCaptionBlock 添加（空文本占位）；会话按 blockId 精准作用。
     const kernel = createEditorKernel({
-      doc: makeDocWithMusic([clip(C1)]),
+      doc: makeDocWithCaption([clip(C1)], ''),
     });
-    const GESTURE = 'gesture-pointer-1';
-    for (let i = 0; i < 50; i += 1) {
-      const next = 35 + i; // 35..84，均在 0..100
-      const cmd = createSetVolumeCommand(kernel.getDocument(), {
-        next,
-        prev: 35,
-        gestureId: GESTURE,
-      });
-      if (cmd.ok) kernel.dispatch(cmd.command);
-    }
-    expect(kernel.getDocument().musicBlocks[0]?.volume).toBe(84);
-    expect(kernel.getHistoryDepth()).toEqual({ past: 1, future: 0 });
-    kernel.undo();
-    expect(kernel.getDocument().musicBlocks[0]?.volume).toBe(35);
-    expect(kernel.getHistoryDepth()).toEqual({ past: 0, future: 1 });
-
-    // 键盘步进：每次独立 gestureId（离散手势），三条不合并。
-    const kb = createEditorKernel({ doc: makeDocWithMusic([clip(C1)]) });
-    const steps: ReadonlyArray<readonly [number, number, string]> = [
-      [36, 35, 'kb-1'],
-      [37, 36, 'kb-2'],
-      [38, 37, 'kb-3'],
-    ];
-    for (const [next, prev, gid] of steps) {
-      const cmd = createSetVolumeCommand(kb.getDocument(), {
-        next,
-        prev,
-        gestureId: gid,
-      });
-      if (cmd.ok) kb.dispatch(cmd.command);
-    }
-    expect(kb.getHistoryDepth()).toEqual({ past: 3, future: 0 });
-    kb.undo();
-    kb.undo();
-    kb.undo();
-    expect(kb.getDocument().musicBlocks[0]?.volume).toBe(35);
-    expect(kb.getHistoryDepth()).toEqual({ past: 0, future: 3 });
-
-    // 非法音量拒绝；无配乐块为 no-op（不写历史）。
-    expect(
-      createSetVolumeCommand(kernel.getDocument(), {
-        next: 101,
-        prev: 35,
-        gestureId: 'x',
-      }).ok,
-    ).toBe(false);
-    expect(
-      createSetVolumeCommand(kernel.getDocument(), {
-        next: 1.5,
-        prev: 35,
-        gestureId: 'x',
-      }).ok,
-    ).toBe(false);
-    expect(
-      createSetVolumeCommand(makeDoc([]), {
-        next: 40,
-        prev: 35,
-        gestureId: 'x',
-      }).ok,
-    ).toBe(false);
-  });
-
-  it('8 setCaptionText：begin→change 不入栈（预览可见）→commit 1 条；Esc cancel 不留痕', () => {
-    const kernel = createEditorKernel({ doc: makeDoc([clip(C1)]) });
-    const session = kernel.beginEdit('setCaptionText');
+    const blockId = must(kernel.getDocument().captionBlocks[0]).id;
+    const session = kernel.beginEdit('setCaptionBlockText', { blockId });
     expect(session).toEqual({
-      kind: 'setCaptionText',
+      kind: 'setCaptionBlockText',
       prev: '',
       provisional: false,
     });
@@ -575,67 +447,70 @@ describe('十类命令 do/undo/redo（契约 §7.2）', () => {
     kernel.redo();
     expect(kernel.getDocument().captionBlocks[0]?.text).toBe('好生意 · 看得见');
 
-    // Esc cancel：预建块被静默移除，无历史。
-    const esc = createEditorKernel({ doc: makeDoc([clip(C1)]) });
-    const s2 = esc.beginEdit('setCaptionText');
+    // Esc cancel：文本回到会话起点（块保留，空文本占位仍在），无历史。
+    const esc = createEditorKernel({
+      doc: makeDocWithCaption([clip(C1)], ''),
+    });
+    const escBlockId = must(esc.getDocument().captionBlocks[0]).id;
+    const s2 = esc.beginEdit('setCaptionBlockText', { blockId: escBlockId });
     esc.changeEdit(s2, '临时输入');
     expect(esc.getDocument().captionBlocks[0]?.text).toBe('临时输入');
     esc.cancelEdit(s2);
-    expect(esc.getDocument().captionBlocks).toEqual([]);
+    expect(esc.getDocument().captionBlocks[0]?.text).toBe('');
     expect(esc.getHistoryDepth()).toEqual({ past: 0, future: 0 });
   });
 
-  it('9 setCaptionStyle：每点 1 条；空文本点样式 → 文本+样式两条（FR-11-4）', () => {
-    const style0 = must(FX_STYLES[0]);
-    const style1 = must(FX_STYLES[1]);
-    const ids = testIds();
+  it('9 空文本块点样式：app 侧按序派发文本(默认文案)+样式两条，各自独立可撤销（FR-11-4）', () => {
+    const style0 = must(FX_STYLE_IDS[0]);
+    const style1 = must(FX_STYLE_IDS[1]);
 
-    // 非空文本：仅 1 条样式命令。
     const kernel = createEditorKernel({
       doc: makeDocWithCaption([clip(C1)], '已有文案'),
     });
-    const one = planCaptionStyleCommands(kernel.getDocument(), ids, style1.id);
-    expect(one).toHaveLength(1);
-    for (const command of one) kernel.dispatch(command);
-    expect(kernel.getDocument().captionBlocks[0]?.styleId).toBe(style1.id);
+    const blockId = must(kernel.getDocument().captionBlocks[0]).id;
+    // 非空文本：仅 1 条样式命令。
+    const one = createSetCaptionBlockStyleCommand(kernel.getDocument(), {
+      blockId,
+      next: style1,
+      prev: null,
+    });
+    expect(one.ok).toBe(true);
+    if (one.ok) kernel.dispatch(one.command);
+    expect(kernel.getDocument().captionBlocks[0]?.styleId).toBe(style1);
     expect(kernel.getHistoryDepth().past).toBe(1);
 
-    // 空文本：规划出 [setCaptionText(默认文案), setCaptionStyle] 两条。
-    const emptyKernel = createEditorKernel({ doc: makeDoc([clip(C1)]) });
-    const planned = planCaptionStyleCommands(
+    // 空文本（显式占位块已存在）：app 先写默认文案、再写样式，两条独立历史。
+    const emptyKernel = createEditorKernel({
+      doc: makeDocWithCaption([clip(C1)], ''),
+    });
+    const emptyBlockId = must(emptyKernel.getDocument().captionBlocks[0]).id;
+    const textCmd = createSetCaptionBlockTextCommand(
       emptyKernel.getDocument(),
-      ids,
-      style0.id,
+      {
+        blockId: emptyBlockId,
+        prev: '',
+        next: DEFAULT_CAPTION_TEXT,
+      },
     );
-    expect(planned).toHaveLength(2);
-    expect(planned[0]?.kind).toBe('setCaptionText');
-    expect(planned[1]?.kind).toBe('setCaptionStyle');
-    for (const command of planned) emptyKernel.dispatch(command);
+    const styleDoc = textCmd.ok
+      ? textCmd.command.apply(emptyKernel.getDocument())
+      : emptyKernel.getDocument();
+    const styleCmd = createSetCaptionBlockStyleCommand(styleDoc, {
+      blockId: emptyBlockId,
+      next: style0,
+      prev: null,
+    });
+    if (textCmd.ok) emptyKernel.dispatch(textCmd.command);
+    if (styleCmd.ok) emptyKernel.dispatch(styleCmd.command);
     expect(emptyKernel.getDocument().captionBlocks[0]?.text).toBe(
       DEFAULT_CAPTION_TEXT,
     );
-    expect(emptyKernel.getDocument().captionBlocks[0]?.styleId).toBe(style0.id);
+    expect(emptyKernel.getDocument().captionBlocks[0]?.styleId).toBe(style0);
     expect(emptyKernel.getHistoryDepth().past).toBe(2);
     emptyKernel.undo(); // 撤样式
     expect(emptyKernel.getDocument().captionBlocks[0]?.styleId).toBeNull();
-    expect(emptyKernel.getDocument().captionBlocks[0]?.text).toBe(
-      DEFAULT_CAPTION_TEXT,
-    );
-    emptyKernel.undo(); // 撤默认文案（建块命令撤销=删块）
-    expect(emptyKernel.getDocument().captionBlocks).toEqual([]);
-
-    // 编辑会话进行中点样式：隐式 commit 文本，再入样式，顺序 [文本, 样式]。
-    const implicit = createEditorKernel({ doc: makeDoc([clip(C1)]) });
-    const session = implicit.beginEdit('setCaptionText');
-    implicit.changeEdit(session, '正在输入');
-    const styleCmd = createSetCaptionStyleCommand(implicit.getDocument(), {
-      next: style1.id,
-      prev: null,
-    });
-    if (styleCmd.ok) implicit.dispatch(styleCmd.command);
-    expect(implicit.getHistoryDepth().past).toBe(2);
-    expect(implicit.getDocument().captionBlocks[0]?.text).toBe('正在输入');
-    expect(implicit.getDocument().captionBlocks[0]?.styleId).toBe(style1.id);
+    emptyKernel.undo(); // 撤默认文案（块保留为空文本占位）
+    expect(emptyKernel.getDocument().captionBlocks[0]?.text).toBe('');
   });
 
   it('10 setProjectName：一手势 1 条；trim 空/超 50 拒绝；隐式 commit 排序', () => {
@@ -664,14 +539,18 @@ describe('十类命令 do/undo/redo（契约 §7.2）', () => {
       false,
     );
 
-    // 隐式 commit 排序：改名会话中派发配乐 → [setProjectName, setMusic]。
+    // 隐式 commit 排序：改名会话中派发配乐块添加 → [setProjectName, addMusicBlock]。
     const implicit = createEditorKernel({ doc: makeDoc([clip(C1)]) });
     const s = implicit.beginEdit('setProjectName');
     implicit.changeEdit(s, '新名字');
     const music = must(MUSIC_TRACKS[2]);
-    const musicCmd = createSetMusicCommand(implicit.getDocument(), testIds(), {
-      next: music.id,
-      prev: null,
+    const musicCmd = createAddMusicBlockCommand(implicit.getDocument(), {
+      id: MUSIC_BLOCK_ID,
+      kind: 'music',
+      musicId: music.id,
+      startMs: 0,
+      durationMs: 5000,
+      volume: 35,
     });
     if (musicCmd.ok) implicit.dispatch(musicCmd.command);
     expect(implicit.getHistoryDepth().past).toBe(2);
@@ -706,29 +585,34 @@ describe('十类命令 do/undo/redo（契约 §7.2）', () => {
       C1,
       1,
     );
-    const ids = testIds();
-    const music = createSetMusicCommand(docWithClip, ids, {
-      next: must(MUSIC_TRACKS[0]).id,
-      prev: null,
-    });
-    // 音量命令需要块已在文档中：直接构造含块文档。
-    const docWithMusic = makeDocWithMusic([
+    const docWithTrim = [
       clip(C1, { trim: { sourceStartMs: 0, sourceEndMs: 7001 } }),
-    ]);
-    const volume = createSetVolumeCommand(docWithMusic, {
+    ];
+    const music = createAddMusicBlockCommand(docWithClip, {
+      id: MUSIC_BLOCK_ID,
+      kind: 'music',
+      musicId: must(MUSIC_TRACKS[0]).id,
+      startMs: 0,
+      durationMs: 5000,
+      volume: 35,
+    });
+    // 音量/文本/样式命令需要块已在文档中：直接构造含块文档。
+    const docWithMusic = makeDocWithMusic(docWithTrim);
+    const volume = createSetBlockVolumeCommand(docWithMusic, {
+      kind: 'music',
+      blockId: MUSIC_BLOCK_ID,
       next: 40,
       prev: 35,
       gestureId: 'g',
     });
-    const captionText = createSetCaptionTextCommand(docWithClip, ids, {
+    const captionStyleDoc = makeDocWithCaption(docWithTrim, '已有');
+    const captionText = createSetCaptionBlockTextCommand(captionStyleDoc, {
+      blockId: CAPTION_BLOCK_ID,
       next: '文案',
-      prev: '',
+      prev: '已有',
     });
-    const captionStyleDoc = makeDocWithCaption(
-      [clip(C1, { trim: { sourceStartMs: 0, sourceEndMs: 7001 } })],
-      '已有',
-    );
-    const captionStyle = createSetCaptionStyleCommand(captionStyleDoc, {
+    const captionStyle = createSetCaptionBlockStyleCommand(captionStyleDoc, {
+      blockId: CAPTION_BLOCK_ID,
       next: must(FX_STYLES[0]).id,
       prev: null,
     });
@@ -755,7 +639,7 @@ describe('十类命令 do/undo/redo（契约 §7.2）', () => {
       expectCommandJsonRoundTrip(command as DocumentCommand);
     }
     // 内核历史中的命令同样可序列化（无函数外的不可序列化字段）。
-    kernel.dispatch(must(volume.ok ? volume.command : null));
+    if (music.ok) kernel.dispatch(music.command);
     const entry = kernel.getHistoryDepth();
     expect(entry.past).toBe(1);
   });
@@ -763,14 +647,12 @@ describe('十类命令 do/undo/redo（契约 §7.2）', () => {
 
 describe('composite（契约 §7.3；ADR-0003 §2.10）', () => {
   it('12 顺序 apply、逆序 undo，历史恰增 1 条', () => {
-    const ids = testIds();
-    // 配乐已选（音量命令作用首块）；字幕块已存在（文本命令作用首块）。
-    const withMusic = makeDocWithMusic([clip(C1)], must(MUSIC_TRACKS[1]).id);
+    // 配乐块（换曲+音量）与字幕块（文本）均已存在；三条块命令合为一条历史。
     const initial: Project = {
-      ...withMusic,
+      ...makeDocWithMusic([clip(C1)], must(MUSIC_TRACKS[1]).id),
       captionBlocks: [
         {
-          id: 'blk_aaaaaaaa-0000-4000-8000-000000000002',
+          id: CAPTION_BLOCK_ID,
           kind: 'caption',
           text: '',
           styleId: null,
@@ -781,16 +663,20 @@ describe('composite（契约 §7.3；ADR-0003 §2.10）', () => {
         },
       ],
     };
-    const music = createSetMusicCommand(initial, ids, {
+    const music = createSetMusicBlockTrackCommand(initial, {
+      blockId: MUSIC_BLOCK_ID,
       next: must(MUSIC_TRACKS[2]).id,
       prev: must(MUSIC_TRACKS[1]).id,
     });
-    const volume = createSetVolumeCommand(initial, {
+    const volume = createSetBlockVolumeCommand(initial, {
+      kind: 'music',
+      blockId: MUSIC_BLOCK_ID,
       next: 80,
       prev: 35,
       gestureId: 'g',
     });
-    const text = createSetCaptionTextCommand(initial, ids, {
+    const text = createSetCaptionBlockTextCommand(initial, {
+      blockId: CAPTION_BLOCK_ID,
       next: '复合文案',
       prev: '',
     });
@@ -827,20 +713,21 @@ describe('composite（契约 §7.3；ADR-0003 §2.10）', () => {
   });
 
   it('13 中途校验/执行失败整体不生效（无半截文档），失败 dispatch 不入栈不通知', () => {
-    const ids = testIds();
-    const base = makeDoc([clip(C1)]);
-    const goodResult = createSetCaptionTextCommand(base, ids, {
+    const base = makeDocWithCaption([clip(C1)], '');
+    const goodResult = createSetCaptionBlockTextCommand(base, {
+      blockId: CAPTION_BLOCK_ID,
       next: '先写入',
       prev: '',
     });
-    const afterResult = createSetCaptionTextCommand(base, ids, {
+    const afterResult = createSetCaptionBlockTextCommand(base, {
+      blockId: CAPTION_BLOCK_ID,
       next: '不应到达',
       prev: '',
     });
     expect(goodResult.ok).toBe(true);
     expect(afterResult.ok).toBe(true);
     const exploding: DocumentCommand = {
-      kind: 'setMusic',
+      kind: 'setProjectName',
       coalesceKey: null,
       apply(): Project {
         throw new Error('boom-mid-composite');
@@ -852,11 +739,11 @@ describe('composite（契约 §7.3；ADR-0003 §2.10）', () => {
     const good = goodResult.ok ? goodResult.command : exploding;
     const after = afterResult.ok ? afterResult.command : exploding;
     const batch = composite([good, exploding, after], null);
-    const original = makeDoc([clip(C1)]);
+    const original = makeDocWithCaption([clip(C1)], '');
 
-    // 纯折叠：抛错且原文档引用未被修改（不可变更新无半截）。
+    // 纯折叠：抛错且原文档引用未被修改（不可变更新无半截；空文本块保留原文）。
     expect(() => batch.apply(original)).toThrow('boom-mid-composite');
-    expect(original.captionBlocks).toEqual([]);
+    expect(original.captionBlocks[0]?.text).toBe('');
 
     const kernel = createEditorKernel({ doc: original });
     let notifications = 0;
@@ -867,7 +754,7 @@ describe('composite（契约 §7.3；ADR-0003 §2.10）', () => {
       kernel.dispatch(batch);
     }).toThrow('boom-mid-composite');
     expect(kernel.getHistoryDepth()).toEqual({ past: 0, future: 0 });
-    expect(kernel.getDocument().captionBlocks).toEqual([]);
+    expect(kernel.getDocument().captionBlocks[0]?.text).toBe('');
     expect(notifications).toBe(0);
   });
 
@@ -916,10 +803,14 @@ describe('dispatchTransient（契约 §7.5）', () => {
         clip(C1, { trim: { sourceStartMs: 0, sourceEndMs: 5000 } }),
       ]),
     });
-    // 先制造 past=1。
-    const music = createSetMusicCommand(kernel.getDocument(), testIds(), {
-      next: must(MUSIC_TRACKS[0]).id,
-      prev: null,
+    // 先制造 past=1（配乐块添加）。
+    const music = createAddMusicBlockCommand(kernel.getDocument(), {
+      id: MUSIC_BLOCK_ID,
+      kind: 'music',
+      musicId: must(MUSIC_TRACKS[0]).id,
+      startMs: 0,
+      durationMs: 5000,
+      volume: 35,
     });
     if (music.ok) kernel.dispatch(music.command);
     expect(kernel.getHistoryDepth()).toEqual({ past: 1, future: 0 });
@@ -1037,7 +928,9 @@ describe('会话态与播放头投影（契约 §7.6；FR-16-4）', () => {
 
     const add = createAddClipsCommand([clip(C3)]);
     if (add.ok) kernel.dispatch(add.command);
-    const volume = createSetVolumeCommand(kernel.getDocument(), {
+    const volume = createSetBlockVolumeCommand(kernel.getDocument(), {
+      kind: 'music',
+      blockId: MUSIC_BLOCK_ID,
       next: 60,
       prev: 35,
       gestureId: 'g',

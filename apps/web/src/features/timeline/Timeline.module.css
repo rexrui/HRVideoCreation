@@ -93,7 +93,8 @@
 }
 
 .labelMusic,
-.labelCaption {
+.labelCaption,
+.labelAudio {
   height: 37px !important;
 }
 
@@ -290,15 +291,208 @@
   background: #252c3b;
 }
 
-/* ── 配乐/字幕轨（TL-13～17；FR-08-9）───────────────────────────── */
+/* ── 配乐/音频/字幕块轨（M1.5-A1 四轨；TL-13～17；FR-08-9）────────────── */
 
 .musicTrack,
+.audioTrack,
 .captionTrack {
   position: relative;
   display: flex;
   align-items: center;
   height: 37px;
   border-bottom: 1px solid #282c31;
+}
+
+.trackEmptyHint {
+  margin-left: 9px;
+  color: #565e69;
+  font-size: 11px;
+  pointer-events: none;
+}
+
+/* 块层：绝对定位铺满整行，块本身按 startMs/duration×pxPerMs 摆放。 */
+.blockLayer {
+  position: absolute;
+  inset: 0;
+}
+
+.block {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 6px;
+  overflow: hidden;
+  border: 1px solid #3a4150;
+  border-radius: 4px;
+  background: #2b3242;
+  color: var(--ed-text);
+  transform: translateY(-50%);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.block:focus-visible {
+  outline: 2px solid var(--ed-blue-hover);
+  outline-offset: 1px;
+}
+
+.blockMusic {
+  background: #26304a;
+  border-color: #3c4a6b;
+}
+
+.blockAudio {
+  background: #243a35;
+  border-color: #35604f;
+}
+
+.blockCaption {
+  background: #332944;
+  border-color: #4d3d68;
+}
+
+.blockSelected {
+  border-color: var(--ed-blue);
+  box-shadow: inset 0 0 0 1px var(--ed-blue);
+}
+
+.blockDragging {
+  z-index: 4;
+  opacity: 0.9;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+/* 空文本字幕块：虚线占位，文案为「双击编辑字幕」。 */
+.blockEmpty {
+  border-style: dashed;
+  background: transparent;
+  color: #7e8694;
+}
+
+.blockSummary {
+  position: relative;
+  z-index: 3;
+  flex: 1 1 auto;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 14px;
+  text-overflow: ellipsis;
+}
+
+.blockMute,
+.blockDelete {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #aab2bf;
+  font-size: 10px;
+  line-height: 16px;
+  cursor: pointer;
+  opacity: 0.55;
+}
+
+.blockMute:hover,
+.blockDelete:hover {
+  background: rgba(255, 255, 255, 0.12);
+  opacity: 1;
+}
+
+.blockMute[data-muted='true'] {
+  color: var(--ed-danger);
+  opacity: 1;
+}
+
+/* 左右缘 8px resize 热区（ew-resize；linked 音频块不渲染缘热区）。 */
+.blockEdge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: ew-resize;
+  z-index: 2;
+}
+
+.blockEdgeStart {
+  left: -2px;
+}
+
+.blockEdgeEnd {
+  right: -2px;
+}
+
+.blockEdgeStart:hover,
+.blockEdgeEnd:hover {
+  background: rgba(85, 115, 255, 0.18);
+}
+
+/* 磁吸竖参考线（PRD §B2.6 studio-snap-indicator）。 */
+.snapIndicator {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  z-index: 3;
+  width: 1px;
+  background: var(--ed-blue-hover);
+  box-shadow: 0 0 6px rgba(85, 115, 255, 0.9);
+  pointer-events: none;
+}
+
+/* 拖拽时间气泡 开始 MM:SS.s · 时长 MM:SS.s。 */
+.blockBubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2px);
+  z-index: 5;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #14161a;
+  color: #e6eaf2;
+  font-size: 10px;
+  line-height: 14px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* ── 视频片段边缘修剪热区（M1.5-A1，PRD §B2.4）────────────────────── */
+
+.clipEdge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  z-index: 2;
+  cursor: ew-resize;
+}
+
+.clipEdgeStart {
+  left: 0;
+}
+
+.clipEdgeEnd {
+  right: 0;
+}
+
+.clipEdgeStart:hover,
+.clipEdgeEnd:hover {
+  background: rgba(85, 115, 255, 0.18);
+}
+
+.clipEdgeDisabled {
+  cursor: not-allowed;
+}
+
+.clipEdgeDisabled:hover {
+  background: transparent;
 }
 
 .trackEmpty {

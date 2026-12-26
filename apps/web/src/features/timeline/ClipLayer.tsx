@@ -14,9 +14,15 @@
  *   不入 undo 栈）；Esc/松手在自身 → 零命令；
  * - 拖拽开始时冻结虚拟化视窗，拖拽中边缘自动滚动也不卸载被拖/可见节点。
  */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { memo } from 'react';
-import type { CSSProperties, JSX, MouseEvent, Ref } from 'react';
+import type {
+  CSSProperties,
+  JSX,
+  MouseEvent,
+  PointerEvent as ReactPointerEvent,
+  Ref,
+} from 'react';
 
 import {
   DndContext,
@@ -38,12 +44,28 @@ import {
   useSortable,
 } from '@dnd-kit/sortable';
 import { offsetMs, pxPerMs, selectVisibleClips } from '@hrvs/core';
-import type { Clip, ClipId, MediaId, ProbeState, Project } from '@hrvs/core';
+import type {
+  Clip,
+  ClipId,
+  MediaId,
+  MediaRef,
+  ProbeState,
+  Project,
+  Trim,
+} from '@hrvs/core';
 
 import { cx } from '../../lib/cx';
+import {
+  projectTrimmedDoc,
+  resolveTrimEdge,
+  resolveTrimEdgePreview,
+} from './clipTrimPreview';
 import { TIMELINE_DND_ACTIVATION_DISTANCE_PX } from './dndModel';
 import { formatClipDuration } from './timeFormat';
 import styles from './Timeline.module.css';
+
+/** 片段左右缘 8px 热区（PRD §B2.4；与块缘同宽）。 */
+export const CLIP_EDGE_HIT_ZONE_PX = 8;
 
 /**
  * TL-11 冻结提示文案（Q1-03 §2.4；契约 §11.6-3）。Q1-03 v1.1 增补的
@@ -73,6 +95,24 @@ export interface ClipSortableBinding {
   readonly dragging: boolean;
 }
 
+/** M1.5-A1 边缘修剪手势绑定（8px 热区；AI 占位片段热区 not-allowed 不可拖）。 */
+export interface ClipTrimBinding {
+  /** 当前片段是否处于修剪手势（视觉态）。 */
+  readonly active: boolean;
+  readonly gestureEdge: 'start' | 'end' | null;
+  onEdgePointerDown(
+    edge: 'start' | 'end',
+    event: ReactPointerEvent<HTMLElement>,
+  ): void;
+  onEdgePointerMove(event: ReactPointerEvent<HTMLElement>): void;
+  onEdgePointerUp(event: ReactPointerEvent<HTMLElement>): void;
+  /**
+   * 指针被浏览器手势接管（触摸板/触屏 pointercancel）：仅清视觉态，
+   * **零命令**——cancel 不能按松手路径提交 trimClip（G1 重要项）。
+   */
+  onEdgePointerCancel(): void;
+}
+
 export interface ClipBlockProps {
   readonly clip: Clip;
   readonly offsetMs: number;
@@ -89,6 +129,8 @@ export interface ClipBlockProps {
   readonly onSelect?: ((clipId: ClipId) => void) | undefined;
   /** DEV2-02：dnd-kit 排序绑定；缺省 = 纯展示（独立单测/非排序宿主）。 */
   readonly sortable?: ClipSortableBinding | undefined;
+  /** M1.5-A1：边缘修剪绑定；缺省（独立单测）不渲染热区。 */
+  readonly trim?: ClipTrimBinding | undefined;
 }
 
 /**
@@ -105,6 +147,7 @@ export const ClipBlock = memo(function ClipBlock({
   missing = false,
   onSelect,
   sortable,
+  trim,
 }: ClipBlockProps): JSX.Element {
   const scale = pxPerMs(zoom);
   // FR-08-4：宽度 = 时长 × pxPerMs，最小 2px。
@@ -140,6 +183,7 @@ export const ClipBlock = memo(function ClipBlock({
       data-selected={selected ? 'true' : 'false'}
       data-kind={clip.kind}
       data-dnd-state={sortable?.dragging ? 'dragging' : 'idle'}
+      data-trim-gesture={trim?.active ? (trim.gestureEdge ?? 'active') : 'idle'}
       data-start-ms={clip.trim.sourceStartMs}
       data-end-ms={clip.trim.sourceEndMs}
       data-trim-state={clip.trimState}
@@ -159,6 +203,57 @@ export const ClipBlock = memo(function ClipBlock({
       style={blockStyle}
       onClick={handleClick}
     >
+      {/* M1.5-A1 左右缘 8px 修剪热区：pointerdown 阻止冒泡到 dnd-kit 排序；
+          AI 占位片段渲染 not-allowed 不可拖热区。 */}
+      {trim !== undefined ? (
+        clip.kind === 'ai-placeholder' ? (
+          <>
+            <span
+              className={cx(
+                styles.clipEdge,
+                styles.clipEdgeStart,
+                styles.clipEdgeDisabled,
+              )}
+              data-testid="studio-clip-edge"
+              data-edge="start"
+              aria-hidden="true"
+            />
+            <span
+              className={cx(
+                styles.clipEdge,
+                styles.clipEdgeEnd,
+                styles.clipEdgeDisabled,
+              )}
+              data-testid="studio-clip-edge"
+              data-edge="end"
+              aria-hidden="true"
+            />
+          </>
+        ) : (
+          <>
+            <span
+              className={cx(styles.clipEdge, styles.clipEdgeStart)}
+              data-testid="studio-clip-edge"
+              data-edge="start"
+              onPointerDown={(event) => trim.onEdgePointerDown('start', event)}
+              onPointerMove={trim.onEdgePointerMove}
+              onPointerUp={trim.onEdgePointerUp}
+              onPointerCancel={trim.onEdgePointerCancel}
+              onClick={(event) => event.stopPropagation()}
+            />
+            <span
+              className={cx(styles.clipEdge, styles.clipEdgeEnd)}
+              data-testid="studio-clip-edge"
+              data-edge="end"
+              onPointerDown={(event) => trim.onEdgePointerDown('end', event)}
+              onPointerMove={trim.onEdgePointerMove}
+              onPointerUp={trim.onEdgePointerUp}
+              onPointerCancel={trim.onEdgePointerCancel}
+              onClick={(event) => event.stopPropagation()}
+            />
+          </>
+        )
+      ) : null}
       <span className={styles.clipName} data-testid="studio-clip-name">
         {clipDisplayName(clip)}
       </span>
@@ -196,6 +291,7 @@ interface SortableClipBlockProps {
   readonly probeState?: ProbeState | undefined;
   readonly missing?: boolean | undefined;
   readonly onSelect?: ((clipId: ClipId) => void) | undefined;
+  readonly trim?: ClipTrimBinding | undefined;
 }
 
 /** 排序容器内的片段块：把 useSortable 绑定注入纯展示 ClipBlock。 */
@@ -224,6 +320,17 @@ function SortableClipBlock(props: SortableClipBlockProps): JSX.Element {
   );
 }
 
+/** 边缘修剪手势状态（纯视觉；松手才派一条 trimClip）。 */
+interface TrimGesture {
+  readonly clipId: ClipId;
+  readonly edge: 'start' | 'end';
+  readonly pointerId: number;
+  readonly startX: number;
+  readonly origin: Trim;
+  readonly asset: MediaRef | null;
+  preview: Trim;
+}
+
 export interface ClipLayerProps {
   readonly doc: Project;
   readonly zoom: number;
@@ -239,6 +346,16 @@ export interface ClipLayerProps {
    * 工厂对 from===to/越界返回 ok:false，调用方不得预派命令。
    */
   readonly onReorder?: ((clipId: ClipId, toIndex: number) => void) | undefined;
+  /** 修剪手势期读取片段资产描述符（ready 上界/占位 5000ms）。 */
+  readonly getClipAsset?: ((clipId: ClipId) => MediaRef | null) | undefined;
+  /** M1.5-A1：松手提交一次 trimClip（整数毫秒；调用方工厂最终裁决）。 */
+  readonly onTrimClip?:
+    | ((
+        clipId: ClipId,
+        nextSourceStartMs: number,
+        nextSourceEndMs: number,
+      ) => void)
+    | undefined;
 }
 
 export function ClipLayer({
@@ -251,6 +368,8 @@ export function ClipLayer({
   missingMediaIds,
   onSelectClip,
   onReorder,
+  getClipAsset,
+  onTrimClip,
 }: ClipLayerProps): JSX.Element {
   // 拖拽进行中的纯视觉态（不进 doc/undo；R-P1-008）。
   const [activeId, setActiveId] = useState<ClipId | null>(null);
@@ -260,6 +379,18 @@ export function ClipLayer({
     scrollLeftMs: number;
     viewportWidthMs: number;
   } | null>(null);
+  // 边缘修剪手势（纯视觉；松手一条 trimClip；Esc 零命令）。
+  const [trimGesture, setTrimGesture] = useState<TrimGesture | null>(null);
+
+  // Esc 取消修剪手势（文档从未改变）。
+  useEffect(() => {
+    if (trimGesture === null) return undefined;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') setTrimGesture(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [trimGesture]);
 
   const sensors = useSensors(
     // ADR-0005/R-P1-008：6px 激活阈值，点击不误触发排序。
@@ -273,15 +404,103 @@ export function ClipLayer({
     }),
   );
 
+  const scale = pxPerMs(zoom);
+  const handleTrimPointerDown = (
+    edge: 'start' | 'end',
+    event: ReactPointerEvent<HTMLElement>,
+  ): void => {
+    if (onTrimClip === undefined || event.button !== 0) return;
+    const clipId = (
+      event.currentTarget.closest(
+        '[data-testid="studio-clip"]',
+      ) as HTMLElement | null
+    )?.dataset?.clipId as ClipId | undefined;
+    if (clipId === undefined) return;
+    const clip = doc.clips.find((item) => item.id === clipId);
+    if (clip === undefined || clip.kind === 'ai-placeholder') return;
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setTrimGesture({
+      clipId,
+      edge,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      origin: clip.trim,
+      asset: getClipAsset?.(clipId) ?? null,
+      preview: clip.trim,
+    });
+  };
+
+  const handleTrimPointerMove = (
+    event: ReactPointerEvent<HTMLElement>,
+  ): void => {
+    const gesture = trimGesture;
+    if (gesture === null || event.pointerId !== gesture.pointerId) return;
+    const clip = doc.clips.find((item) => item.id === gesture.clipId);
+    if (clip === undefined) return;
+    const deltaMs = (event.clientX - gesture.startX) / scale;
+    gesture.preview = resolveTrimEdgePreview(
+      clip,
+      gesture.edge,
+      deltaMs,
+      gesture.asset,
+    );
+    setTrimGesture({ ...gesture });
+  };
+
+  const handleTrimPointerUp = (event: ReactPointerEvent<HTMLElement>): void => {
+    const gesture = trimGesture;
+    if (gesture === null || event.pointerId !== gesture.pointerId) return;
+    const clip = doc.clips.find((item) => item.id === gesture.clipId);
+    setTrimGesture(null);
+    if (clip === undefined || onTrimClip === undefined) return;
+    const deltaMs = (event.clientX - gesture.startX) / scale;
+    // 提交钳 ≥200ms（边缘手势 UX 值；内核 1ms 红线/Inspector 100ms 栅格不变）。
+    const committed = resolveTrimEdge(
+      clip,
+      gesture.edge,
+      deltaMs,
+      gesture.asset,
+    );
+    if (
+      committed.sourceStartMs !== gesture.origin.sourceStartMs ||
+      committed.sourceEndMs !== gesture.origin.sourceEndMs
+    ) {
+      onTrimClip(
+        gesture.clipId,
+        committed.sourceStartMs,
+        committed.sourceEndMs,
+      );
+    }
+  };
+
+  // 修剪手势中的预览文档（trim 投影 + ripple 偏移，视窗化按预览表计算）。
+  const renderDoc =
+    trimGesture !== null
+      ? projectTrimmedDoc(doc, trimGesture.clipId, trimGesture.preview)
+      : doc;
+
   const frozen = frozenWindowRef.current;
   const visibleClips = selectVisibleClips(
-    doc,
+    renderDoc,
     frozen?.scrollLeftMs ?? scrollLeftMs,
     frozen?.viewportWidthMs ?? viewportWidthMs,
   );
   const visibleIds = visibleClips
-    .map((visible) => doc.clips[visible.index]?.id)
+    .map((visible) => renderDoc.clips[visible.index]?.id)
     .filter((id): id is ClipId => id !== undefined);
+
+  const trimBinding: ClipTrimBinding | undefined =
+    onTrimClip === undefined
+      ? undefined
+      : {
+          active: trimGesture !== null,
+          gestureEdge: trimGesture?.edge ?? null,
+          onEdgePointerDown: handleTrimPointerDown,
+          onEdgePointerMove: handleTrimPointerMove,
+          onEdgePointerUp: handleTrimPointerUp,
+          onEdgePointerCancel: () => setTrimGesture(null),
+        };
 
   const resetDrag = (): void => {
     frozenWindowRef.current = null;
@@ -355,8 +574,8 @@ export function ClipLayer({
       >
         <div className={styles.clipLayer}>
           {visibleClips.map((visible) => {
-            // 选择器返回的 index 来自当前 doc.clips；防御 noUncheckedIndexedAccess。
-            const clip = doc.clips[visible.index];
+            // 修剪手势中 index 来自预览 clips（含 ripple 投影）；否则来自 doc。
+            const clip = renderDoc.clips[visible.index];
             if (clip === undefined) {
               return null;
             }
@@ -374,6 +593,18 @@ export function ClipLayer({
                   missingMediaIds?.has(clip.mediaId) === true
                 }
                 onSelect={onSelectClip}
+                trim={
+                  trimBinding === undefined
+                    ? undefined
+                    : {
+                        ...trimBinding,
+                        active: trimGesture?.clipId === clip.id,
+                        gestureEdge:
+                          trimGesture?.clipId === clip.id
+                            ? trimGesture.edge
+                            : null,
+                      }
+                }
               />
             );
           })}

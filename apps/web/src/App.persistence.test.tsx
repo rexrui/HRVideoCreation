@@ -8,8 +8,12 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { createAddClipsCommand } from '@hrvs/core';
+import {
+  createAddCaptionBlockCommand,
+  createAddClipsCommand,
+} from '@hrvs/core';
 import type {
+  BlockId,
   Clip,
   MediaId,
   ProjectStoragePort,
@@ -64,9 +68,42 @@ describe('App 持久化总开关（唯一 Provider/Autosave + 顶栏命令）', 
     expect(pill).toHaveAttribute('data-state', 'idle');
     expect(screen.getAllByTestId('studio-storage-save-state')).toHaveLength(1);
 
-    // 一次字幕提交 = 一次文档变迁 → 桥 schedule → 1000ms trailing 后 saveCurrent 一次。
+    // 一次字幕块文本提交 = 一次文档变迁 → 桥 schedule → 1000ms trailing 后 saveCurrent 一次。
     act(() => {
-      const session = services.kernel.beginEdit('setCaptionText');
+      const clipId = `clip_${globalThis.crypto.randomUUID()}` as Clip['id'];
+      const blockId = `blk_${globalThis.crypto.randomUUID()}` as BlockId;
+      const addClip = createAddClipsCommand([
+        {
+          id: clipId,
+          kind: 'video',
+          name: 'a.mp4',
+          trim: { sourceStartMs: 0, sourceEndMs: 5000 },
+          mediaId: null,
+          aiPrompt: null,
+          trimState: 'confirmed',
+          trimAdjustedByProbe: false,
+          clipVolume: 100,
+          clipMuted: false,
+        },
+      ]);
+      if (addClip.ok) services.kernel.dispatch(addClip.command);
+      const addBlock = createAddCaptionBlockCommand(
+        services.kernel.getDocument(),
+        {
+          id: blockId,
+          kind: 'caption',
+          text: '',
+          styleId: null,
+          startMs: 0,
+          durationMs: 3000,
+          posX: 0.5,
+          posY: 0.78,
+        },
+      );
+      if (addBlock.ok) services.kernel.dispatch(addBlock.command);
+      const session = services.kernel.beginEdit('setCaptionBlockText', {
+        blockId,
+      });
       services.kernel.changeEdit(session, '自动保存字幕');
       services.kernel.commitEdit(session);
     });

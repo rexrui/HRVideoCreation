@@ -382,14 +382,20 @@ test.describe('PR-C 启动恢复失败路径（TC-PER-009/010，4173 种子）',
     });
     await page.reload();
     await expect(page.getByTestId(S.editor)).toBeVisible();
-    // QA2-RECONCILE: 回退落点以最终恢复 mapper 为准（文档被规整为默认值或仅 UI 回退）；
-    // 至少断言音乐面板选中默认曲目、花字按钮无无效选中，且无 pageerror。
+    // M1.5-A1：恢复后块选中态是会话态（不再自动选中首块）；时间轴上的配乐块
+    // 以回退后的首项枚举存在，点击块后面板行高亮、滑杆可用，且无 pageerror。
     await page.locator('[data-studio-tab="music"]').click();
+    const recoveredBlock = page.locator(
+      `[data-testid="${S.block}"][data-block-kind="music"][data-music-id="music-upbeat-commerce"]`,
+    );
+    await expect(recoveredBlock).toHaveCount(1);
+    await recoveredBlock.click();
     await expect(
       page.locator(
         `[data-testid="${S.musicRow}"][data-music-id="music-upbeat-commerce"]`,
       ),
     ).toHaveAttribute('data-selected', 'true');
+    await expect(page.getByTestId(S.volumeSlider)).toBeEnabled();
   });
 });
 
@@ -721,7 +727,7 @@ test.describe('PR-C 批量入口存在性（任务范围 7；M1.1 对话框功�
   });
 });
 
-/** PR-C 复用：选第 5 首配乐 + 字幕 + 样式 3（PER-001/012 常用组合）。 */
+/** PR-C 复用：播放头加第 5 首配乐块 + 添加字幕块/文本/样式 3（PER-001/012 常用组合）。 */
 async function switchMusicAndCaption(page: import('@playwright/test').Page) {
   await page.locator('[data-studio-tab="music"]').click();
   await page
@@ -730,6 +736,8 @@ async function switchMusicAndCaption(page: import('@playwright/test').Page) {
     )
     .click();
   await page.locator('[data-studio-tab="caption"]').click();
+  // M1.5-A1：先显式添加字幕块，再编辑其文本与样式。
+  await page.getByTestId(S.captionAddButton).click();
   await page.getByTestId(S.captionInput).fill('夏季大促');
   await page
     .locator(`[data-testid="${S.fxButton}"][data-style-id="fx-neon-outline"]`)

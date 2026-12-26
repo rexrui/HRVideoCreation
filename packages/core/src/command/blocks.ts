@@ -28,7 +28,7 @@ import {
   validateBlockInterval,
   validateCaptionPosition,
 } from '../validation/blocks';
-import { totalMs } from '../selectors/index';
+import { clampBlockMove, clampBlockResize, totalMs } from '../selectors/index';
 import type {
   AddAudioBlockPayload,
   AddCaptionBlockPayload,
@@ -312,6 +312,10 @@ export interface AddAudioBlockCommand extends DocumentCommand {
 /**
  * 分离产物工厂：linked 块是片段投影，时长随片段（允许 <200ms）；
  * 源区间长度必须等于 durationMs。id 重复/同 clip 重复 linked 拒绝。
+ *
+ * unlinked 块（用户独立添加）与 music/caption 同口径：totalMs<MIN 拒绝插入，
+ * 提交时钳到视频总时长（G1 S8；DTO 守卫按设计不封上界）；钳制缩短时长时
+ * 源区间同步从源起点截断（sourceEndMs = sourceStartMs + duration）。
  */
 export function createAddAudioBlockCommand(
   doc: Project,
@@ -324,6 +328,7 @@ export function createAddAudioBlockCommand(
     return fail('audio-block-bad-volume');
   }
   const projection = block.linkedClipId !== null;
+  let finalBlock: AudioBlock = block;
   if (projection) {
     if (doc.audioBlocks.some((b) => b.linkedClipId === block.linkedClipId)) {
       return fail('audio-block-duplicate-linked-clip');
@@ -342,29 +347,50 @@ export function createAddAudioBlockCommand(
       return fail('audio-block-bad-source-interval');
     }
   } else {
+    const total = totalMs(doc);
+    if (total < MIN_BLOCK_DURATION_MS) {
+      return fail('audio-block-total-too-short');
+    }
     const interval = validateBlockInterval(block.startMs, block.durationMs);
     if (!interval.ok) return fail(interval.code ?? 'bad-interval');
+    // 源区间一致性先按入参裁决（保持 A0 红线：length===durationMs），
+    // 再做 total 钳制；钳制缩短时长时源区间同源起点截断。
     const source = validateAudioSource(
       block.sourceStartMs,
       block.sourceEndMs,
       block.durationMs,
     );
     if (!source.ok) return fail(source.code ?? 'bad-source');
+    const clamped = clampBlockInterval(block.startMs, block.durationMs, total);
+    finalBlock = {
+      ...block,
+      startMs: clamped.startMs,
+      durationMs: clamped.durationMs,
+      sourceStartMs: block.sourceStartMs,
+      sourceEndMs: block.sourceStartMs + clamped.durationMs,
+    };
   }
   return {
     ok: true,
     command: {
       kind: 'addAudioBlock',
       coalesceKey: null,
-      payload: { block },
+      payload: { block: finalBlock },
       apply(current) {
-        if (current.audioBlocks.some((b) => b.id === block.id)) return current;
-        return { ...current, audioBlocks: [...current.audioBlocks, block] };
+        if (current.audioBlocks.some((b) => b.id === finalBlock.id)) {
+          return current;
+        }
+        return {
+          ...current,
+          audioBlocks: [...current.audioBlocks, finalBlock],
+        };
       },
       undo(current) {
         return {
           ...current,
-          audioBlocks: current.audioBlocks.filter((b) => b.id !== block.id),
+          audioBlocks: current.audioBlocks.filter(
+            (b) => b.id !== finalBlock.id,
+          ),
         };
       },
     },
@@ -698,35 +724,52 @@ export function createMoveBlockCommand(
     readonly blockId: BlockId;
     readonly desiredStartMs: number;
     readonly gestureId: string;
+    /**
+     * linked 音频块独立移动必须显式解链（PRD §B6.3「用户一旦独立移动/修剪该块，
+     * linkedClipId 置 null」）：置 true 时本命令同时把 linkedClipId 置 null，
+     * 逆数据恢复联动；缺省/false 时与 resizeBlock 对称拒绝。
+     */
+    readonly detachLinked?: boolean;
   },
 ): CommandFactoryResult<MoveBlockCommand> {
   const blocks = blockArray(doc, input.kind);
   const current = blocks.find((b) => b.id === input.blockId);
   if (current === undefined) return fail(`block-not-found:${input.blockId}`);
-  // linked 音频块是片段投影：用户独立移动必须先解链（PRD §B6.3）。A0 与 resize
-  // 对称直接拒绝（避免移动被后续 trim/reorder 投影静默覆盖、且载荷无法 undo 解链）；
-  // A1 以「detach + move」扩展载荷（或 composite）实现移动即解链。
-  if (input.kind === 'audio' && (current as AudioBlock).linkedClipId !== null) {
+  // linked 音频块是片段投影：移动会被后续 trim/reorder 投影静默覆盖，
+  // 未显式解链直接拒绝（与 resizeBlock 对称）。
+  const linkedClipId =
+    input.kind === 'audio' ? (current as AudioBlock).linkedClipId : null;
+  if (linkedClipId !== null && input.detachLinked !== true) {
     return fail('move-linked-block-projects-with-clip');
   }
   if (!Number.isInteger(input.desiredStartMs) || input.desiredStartMs < 0) {
     return fail('move-block-bad-start');
   }
-  // 移动保持时长：起点钳 [0,total−duration]（caption 时钟跨度 max(total,3000)）。
-  const total =
-    input.kind === 'caption'
-      ? effectiveTotalForCaption(totalMs(doc))
-      : totalMs(doc);
-  const maxStart = Math.max(0, total - current.durationMs);
-  const nextStartMs = Math.min(Math.max(0, input.desiredStartMs), maxStart);
+  // 移动保持时长：起点钳 [0,total−duration]，UI 与工厂共用 clampBlockMove
+  // （契约 §8 同源；caption 时钟跨度 max(total,3000)）。
+  const nextStartMs = clampBlockMove(
+    doc,
+    input.kind,
+    input.blockId,
+    input.desiredStartMs,
+  );
+  if (nextStartMs === null) return fail('move-block-bad-start');
+  const detachClipId =
+    linkedClipId !== null && input.detachLinked === true
+      ? linkedClipId
+      : undefined;
   const payload: MoveBlockPayload = {
     kind: input.kind,
     blockId: input.blockId,
     prevStartMs: current.startMs,
     nextStartMs,
     gestureId: input.gestureId,
+    ...(detachClipId !== undefined ? { prevLinkedClipId: detachClipId } : {}),
   };
-  if (payload.prevStartMs === payload.nextStartMs) {
+  if (
+    payload.prevStartMs === payload.nextStartMs &&
+    detachClipId === undefined
+  ) {
     return fail('move-block-no-op');
   }
   const command: MoveBlockCommand = {
@@ -739,7 +782,15 @@ export function createMoveBlockCommand(
         currentDoc,
         payload.kind,
         list.map((b) =>
-          b.id === payload.blockId ? { ...b, startMs: payload.nextStartMs } : b,
+          b.id === payload.blockId
+            ? {
+                ...b,
+                startMs: payload.nextStartMs,
+                ...(payload.prevLinkedClipId !== undefined
+                  ? { linkedClipId: null }
+                  : {}),
+              }
+            : b,
         ),
       );
     },
@@ -749,7 +800,15 @@ export function createMoveBlockCommand(
         currentDoc,
         payload.kind,
         list.map((b) =>
-          b.id === payload.blockId ? { ...b, startMs: payload.prevStartMs } : b,
+          b.id === payload.blockId
+            ? {
+                ...b,
+                startMs: payload.prevStartMs,
+                ...(payload.prevLinkedClipId !== undefined
+                  ? { linkedClipId: payload.prevLinkedClipId }
+                  : {}),
+              }
+            : b,
         ),
       );
     },
@@ -767,6 +826,7 @@ export function createMoveBlockCommand(
         blockId: payload.blockId,
         desiredStartMs: nextPayload.nextStartMs,
         gestureId: payload.gestureId,
+        detachLinked: payload.prevLinkedClipId !== undefined,
       });
       return rebuilt.ok ? rebuilt.command : this;
     },
@@ -788,12 +848,9 @@ export function resizeBlockCoalesceKey(
 }
 
 /**
- * 计算 resize 后的时间快照（UI 唯一口径，禁止私算）：
- * - edge 'end'：起点不动，块尾钳到 [start+MIN, total]；audio 源起点不动、源尾随长；
- * - edge 'start'：块尾不动，新起点钳到 [0, end−MIN]；audio 源区间同步平移
- *   （sourceStart' = sourceEnd − duration）；
- * - caption 时钟跨度按 max(total,3000) 钳（与迁移/默认块口径一致）；
- * - linked 音频投影块不进本工厂（随 trim 结构命令投影）。
+ * 计算 resize 后的时间快照——**唯一实现是选择器 clampBlockResize**
+ * （契约 §8「同源」，G1 S1 收口；本函数仅保留命令层入口名，委托选择器，
+ * 两份实现不得再分歧）。linked 音频投影块选择器返回 null（工厂先于本调用拒绝）。
  */
 export function resolveBlockResize(
   doc: Project,
@@ -802,50 +859,7 @@ export function resolveBlockResize(
   edge: 'start' | 'end',
   desiredEdgeMs: number,
 ): BlockTimingSnapshot | null {
-  const blocks = blockArray(doc, kind);
-  const block = blocks.find((b) => b.id === blockId);
-  if (block === undefined || !Number.isInteger(desiredEdgeMs)) return null;
-  const total =
-    kind === 'caption' ? effectiveTotalForCaption(totalMs(doc)) : totalMs(doc);
-
-  const oldEnd = block.startMs + block.durationMs;
-  let nextStart: number;
-  let nextEnd: number;
-  if (edge === 'end') {
-    nextStart = block.startMs;
-    nextEnd = Math.min(
-      Math.max(desiredEdgeMs, block.startMs + MIN_BLOCK_DURATION_MS),
-      total,
-    );
-  } else {
-    nextEnd = oldEnd;
-    nextStart = Math.min(
-      Math.max(desiredEdgeMs, 0),
-      oldEnd - MIN_BLOCK_DURATION_MS,
-    );
-    if (nextEnd > total)
-      nextEnd = Math.max(total, nextStart + MIN_BLOCK_DURATION_MS);
-  }
-  const nextDuration = nextEnd - nextStart;
-
-  if (kind === 'audio') {
-    const audio = block as AudioBlock;
-    if (edge === 'end') {
-      return {
-        startMs: nextStart,
-        durationMs: nextDuration,
-        sourceStartMs: audio.sourceStartMs,
-        sourceEndMs: audio.sourceStartMs + nextDuration,
-      };
-    }
-    return {
-      startMs: nextStart,
-      durationMs: nextDuration,
-      sourceStartMs: audio.sourceEndMs - nextDuration,
-      sourceEndMs: audio.sourceEndMs,
-    };
-  }
-  return { startMs: nextStart, durationMs: nextDuration };
+  return clampBlockResize(doc, kind, blockId, { edge, desiredEdgeMs });
 }
 
 export function createResizeBlockCommand(

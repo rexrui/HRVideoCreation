@@ -8,6 +8,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  DEFAULT_VOLUME,
   FALLBACK_FX_ID,
   FALLBACK_MUSIC_ID,
   FX_STYLES,
@@ -1014,7 +1015,7 @@ describe('1→2 迁移（PRD §B2.3；注册表首条）', () => {
     expect(out.schemaVersion).toBe(2);
   });
 
-  it('无配乐/空白字幕：只产非空块；坏 volume 回退默认 35', () => {
+  it('无配乐/空白字幕：只产非空块', () => {
     const raw = {
       ...v1EnvelopeObject(),
       musicId: null,
@@ -1026,6 +1027,26 @@ describe('1→2 迁移（PRD §B2.3；注册表首条）', () => {
     );
     expect(out.musicBlocks).toEqual([]);
     expect(out.captionBlocks).toEqual([]);
+  });
+
+  it('S3：有效 musicId + 坏 volume（越界/非整数）真正走到回退分支 → 35', () => {
+    // G1 S3：旧用例配了 musicId:null，回退分支从未执行；这里必须有块产出。
+    for (const badVolume of [999, -1, 35.5, '80']) {
+      const raw = { ...v1EnvelopeObject(), volume: badVolume };
+      const out = createV1ToV2Migration(createSequentialIdGenerator()).migrate(
+        raw,
+      );
+      const music = (out.musicBlocks as Array<Record<string, unknown>>)[0];
+      expect(music?.musicId).toBe(MUSIC_ID);
+      expect(music?.volume).toBe(DEFAULT_VOLUME);
+    }
+    // 合法 volume 仍继承，不被回退。
+    const inherited = createV1ToV2Migration(
+      createSequentialIdGenerator(),
+    ).migrate({ ...v1EnvelopeObject(), volume: 72 });
+    expect(
+      (inherited.musicBlocks as Array<Record<string, unknown>>)[0]?.volume,
+    ).toBe(72);
   });
 
   it('短于 3000ms 的 v1 工程：字幕块时长取 max(total,3000)', () => {

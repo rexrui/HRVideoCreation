@@ -1,11 +1,25 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import { act } from 'react';
 import type { JSX } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createEditorKernel, createSetProjectNameCommand } from '@hrvs/core';
-import type { Clip, ClipId, MediaRef, Project } from '@hrvs/core';
+import type {
+  AudioBlock,
+  BlockId,
+  Clip,
+  ClipId,
+  MediaRef,
+  Project,
+} from '@hrvs/core';
 
+import { BlockSelectionProvider, BlockSelectionStore } from './index';
 import { TimelineKernel, useKernelSessionSelector } from './TimelineKernel';
 import type { TimelineLabelDictionary } from './labels';
 
@@ -206,5 +220,158 @@ describe('TimelineKernel 工厂：内核接线与 F-1 细粒度订阅（DEV2-01�
 
     const clip = document.querySelector(`[data-clip-id="${C1}"]`);
     expect(clip?.getAttribute('data-probe-state')).toBe('ready');
+  });
+});
+
+function renderKernel(kernel: ReturnType<typeof createEditorKernel>) {
+  const store = new BlockSelectionStore();
+  const utils = render(
+    <BlockSelectionProvider store={store}>
+      <TimelineKernel kernel={kernel} labels={LABELS} />
+    </BlockSelectionProvider>,
+  );
+  return { store, ...utils };
+}
+
+describe('TimelineKernel M1.5-A1：块命令收口与边缘修剪', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  function audioBlock(linkedClipId: ClipId | null): AudioBlock {
+    return {
+      id: 'blk_audio_1' as BlockId,
+      kind: 'audio',
+      mediaId: M1,
+      linkedClipId,
+      sourceStartMs: 0,
+      sourceEndMs: 4000,
+      startMs: 0,
+      durationMs: 4000,
+      volume: 100,
+      muted: false,
+    };
+  }
+
+  it('删除 linked 音频块走 restoreClipAudio（块消失 + clipMuted=false）；unlinked 走 deleteAudioBlock', () => {
+    // linked：clip 先静音。
+    const linked: Project = {
+      ...doc(),
+      clips: [
+        { ...clip(C1, 'a.mp4', 4000), clipMuted: true },
+        clip(C2, 'b.mp4', 8000),
+      ],
+      audioBlocks: [audioBlock(C1)],
+    };
+    const kernel = createEditorKernel({ doc: linked });
+    renderKernel(kernel);
+
+    const block = document.querySelector(
+      '[data-block-id="blk_audio_1"]',
+    ) as HTMLElement;
+    fireEvent.click(within(block).getByTestId('studio-block-delete-button'));
+    expect(kernel.getDocument().audioBlocks).toEqual([]);
+    expect(kernel.getDocument().clips[0]?.clipMuted).toBe(false);
+
+    // unlinked：恢复原音不变。
+    const unlinked: Project = {
+      ...doc(),
+      audioBlocks: [audioBlock(null)],
+    };
+    const kernel2 = createEditorKernel({ doc: unlinked });
+    renderKernel(kernel2);
+    const block2 = document.querySelector(
+      '[data-block-id="blk_audio_1"]',
+    ) as HTMLElement;
+    fireEvent.click(within(block2).getByTestId('studio-block-delete-button'));
+    expect(kernel2.getDocument().audioBlocks).toEqual([]);
+    expect(kernel2.getDocument().clips[0]?.clipMuted).toBe(false);
+  });
+
+  it('linked 音频块移动提交 detachLinked：linkedClipId 置 null（移动即解链，一条历史）', () => {
+    const linked: Project = {
+      ...doc(),
+      audioBlocks: [audioBlock(C1)],
+    };
+    const kernel = createEditorKernel({ doc: linked });
+    renderKernel(kernel);
+    const before = kernel.getHistoryDepth().past;
+
+    const block = document.querySelector(
+      '[data-block-id="blk_audio_1"]',
+    ) as HTMLElement;
+    // 右移 100ms（键盘快捷键）。
+    fireEvent.keyDown(block, { key: 'ArrowRight' });
+    const moved = kernel.getDocument().audioBlocks[0];
+    expect(moved?.linkedClipId).toBeNull();
+    expect(moved?.startMs).toBe(100);
+    expect(kernel.getHistoryDepth().past).toBe(before + 1);
+  });
+
+  it('music 块静音按钮：35→0→恢复；audio 块切 muted', () => {
+    const withAudio: Project = {
+      ...doc(),
+      audioBlocks: [audioBlock(null)],
+    };
+    const kernel = createEditorKernel({ doc: withAudio });
+    renderKernel(kernel);
+
+    const music = document.querySelector(
+      '[data-block-kind="music"]',
+    ) as HTMLElement;
+    fireEvent.click(within(music).getByTestId('studio-block-mute-button'));
+    expect(kernel.getDocument().musicBlocks[0]?.volume).toBe(0);
+    fireEvent.click(within(music).getByTestId('studio-block-mute-button'));
+    expect(kernel.getDocument().musicBlocks[0]?.volume).toBe(35);
+
+    const audio = document.querySelector(
+      '[data-block-kind="audio"]',
+    ) as HTMLElement;
+    fireEvent.click(within(audio).getByTestId('studio-block-mute-button'));
+    expect(kernel.getDocument().audioBlocks[0]?.muted).toBe(true);
+  });
+
+  it('视频片段右缘拖拽提交一条 trimClip（≥200ms 钳制由工厂复核）；AI 占位缘不可拖', () => {
+    const kernel = createEditorKernel({ doc: doc() });
+    renderKernel(kernel);
+    const c1 = document.querySelector(`[data-clip-id="${C1}"]`) as HTMLElement;
+    const endEdge = c1.querySelector(
+      '[data-testid="studio-clip-edge"][data-edge="end"]',
+    ) as HTMLElement;
+    fireEvent.pointerDown(endEdge, { pointerId: 1, clientX: 100, button: 0 });
+    fireEvent.pointerMove(endEdge, { pointerId: 1, clientX: 130 });
+    expect(c1).toHaveAttribute('data-trim-gesture', 'end');
+    fireEvent.pointerUp(endEdge, { pointerId: 1, clientX: 130 });
+    expect(kernel.getDocument().clips[0]?.trim.sourceEndMs).toBe(4536);
+    expect(c1).toHaveAttribute('data-trim-gesture', 'idle');
+
+    // AI 占位片段缘热区为 not-allowed（无指针处理器，不进入手势）。
+    const aiId = 'clip_ai_1' as ClipId;
+    const aiDoc: Project = {
+      ...doc(),
+      clips: [
+        {
+          id: aiId,
+          kind: 'ai-placeholder',
+          name: 'AI 片段',
+          trim: { sourceStartMs: 0, sourceEndMs: 5000 },
+          mediaId: null,
+          aiPrompt: '示例',
+          trimState: 'untrimmed',
+          trimAdjustedByProbe: false,
+          clipVolume: 100,
+          clipMuted: false,
+        },
+      ],
+    };
+    const kernel2 = createEditorKernel({ doc: aiDoc });
+    renderKernel(kernel2);
+    const ai = document.querySelector(
+      `[data-clip-id="${aiId}"]`,
+    ) as HTMLElement;
+    const aiEdge = ai.querySelector(
+      '[data-testid="studio-clip-edge"]',
+    ) as HTMLElement;
+    expect(aiEdge.className).toContain('clipEdgeDisabled');
   });
 });

@@ -100,6 +100,24 @@ export function makeCaptionBlock(
   };
 }
 
+export function makeAudioBlock(
+  over: Partial<ProjectEnvelope['audioBlocks'][number]> = {},
+): ProjectEnvelope['audioBlocks'][number] {
+  return {
+    id: BLOCK_1 as ProjectEnvelope['audioBlocks'][number]['id'],
+    kind: 'audio',
+    mediaId: MEDIA_1 as ProjectEnvelope['audioBlocks'][number]['mediaId'],
+    linkedClipId: null,
+    sourceStartMs: 0,
+    sourceEndMs: 8200,
+    startMs: 0,
+    durationMs: 8200,
+    volume: 100,
+    muted: false,
+    ...over,
+  };
+}
+
 export function makeEnvelope(
   over: Partial<ProjectEnvelope> = {},
   now: number = T0,

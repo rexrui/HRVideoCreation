@@ -1,29 +1,38 @@
 /**
- * 三轨行（DEV2-01；Q1-03 TL-08/TL-12～TL-17；FR-08-9/8-10/FR-02-4）。
+ * 四轨行（M1.5-A1；PRD §B2.1）：视频 / 音频 / 配乐 / 字幕。
  *
- * - 视频轨：空态大按钮（TL-12，打开文件选择器）；有片段时挂 ClipLayer；
- *   data-drop-active 预留给 DEV2-02 dragover 高亮（本任务不实现 DnD）。
- * - 配乐/字幕轨：P1 仅状态展示与跳转，不可直接编辑；空态按钮切对应 Tab，
- *   有内容时渲染 studio-track-summary，宽度 = 总时长 × pxPerMs（TL-17）。
+ * - 视频轨：空态大按钮（TL-12，打开文件选择器）；有片段时挂 ClipLayer
+ *   （M1.5-A1 新增左右缘 8px 热区边缘修剪，与 dnd-kit 排序命中优先级互斥）。
+ * - 音频轨：分离音频块（M1.5-A2 分离按钮在 Inspector 接入，本任务只渲染
+ *   空态文案「分离的音频将显示在这里」，无按钮）。
+ * - 配乐/字幕轨：空态按钮切对应 Tab；有块挂 BlockLayer（真实块渲染/手势）。
  */
 import { useRef, useState } from 'react';
 import type { DragEvent, JSX } from 'react';
 
-import {
-  getLegacyCaption,
-  getLegacyMusicSelection,
-  pxPerMs,
-  totalMs,
+import { pxPerMs } from '@hrvs/core';
+import type {
+  BlockId,
+  BlockTrackKind,
+  ClipId,
+  MediaId,
+  ProbeState,
+  Project,
 } from '@hrvs/core';
-import type { ClipId, MediaId, ProbeState, Project } from '@hrvs/core';
 
 import { ClipLayer } from './ClipLayer';
+import {
+  BlockLayer,
+  type BlockMoveRequest,
+  type BlockResizeRequest,
+} from './BlockLayer';
 import {
   STUDIO_CLIP_MIME,
   STUDIO_MATERIAL_MIME,
   classifyTrackDrop,
   resolveInsertIndexByX,
 } from './dndModel';
+import type { BlockSelection } from './blockSelection';
 import type { TimelineLabelDictionary } from './labels';
 import { IDENTITY_TIMELINE_LABELS } from './labels';
 import type { TimelineOpenTab } from './types';
@@ -44,6 +53,17 @@ export interface VideoTrackProps {
   readonly dropActive?: boolean | undefined;
   /** dnd-kit 落点排序（与 ClipLayer.onReorder 同一命令入口）。 */
   readonly onReorder?: ((clipId: ClipId, toIndex: number) => void) | undefined;
+  /** 视频片段边缘修剪（一条 trimClip；M1.5-A1）。 */
+  readonly onTrimClip?:
+    | ((
+        clipId: ClipId,
+        nextSourceStartMs: number,
+        nextSourceEndMs: number,
+      ) => void)
+    | undefined;
+  /** 修剪手势期读取片段资产（ready 上界/占位 5000ms）。 */
+  readonly getClipAsset?:
+    ((clipId: ClipId) => import('@hrvs/core').MediaRef | null) | undefined;
   /** FR-08-6 ①系统文件拖入 → FR-03 导入（DEV5-04/DEV4 装配）。 */
   readonly onDropFiles?: ((files: readonly File[]) => void) | undefined;
   /** FR-08-6 ③素材池卡片拖入：载荷为 materialId。 */
@@ -62,6 +82,8 @@ export function VideoTrack({
   onRequestImport,
   dropActive = false,
   onReorder,
+  onTrimClip,
+  getClipAsset,
   onDropFiles,
   onDropMaterial,
 }: VideoTrackProps): JSX.Element {
@@ -157,6 +179,7 @@ export function VideoTrack({
     <div
       className={styles.videoTrack}
       data-testid="studio-video-track"
+      data-track-kind="video"
       {...(active ? { 'data-drop-active': 'true' } : {})}
       onDragEnter={handleDragEnter}
       onDragOver={handleDragOver}
@@ -183,127 +206,138 @@ export function VideoTrack({
           missingMediaIds={missingMediaIds}
           onSelectClip={onSelectClip}
           onReorder={onReorder}
+          onTrimClip={onTrimClip}
+          getClipAsset={getClipAsset}
         />
       )}
     </div>
   );
 }
 
-interface TrackSummaryProps {
-  readonly trackKind: 'music' | 'caption';
-  readonly text: string;
-  readonly widthMs: number;
-  readonly zoom: number;
-  readonly musicId?: string | null | undefined;
-}
-
-function TrackSummary({
-  trackKind,
-  text,
-  widthMs,
-  zoom,
-  musicId,
-}: TrackSummaryProps): JSX.Element {
-  return (
-    <div
-      className={styles.trackSummary}
-      data-testid="studio-track-summary"
-      data-track-kind={trackKind}
-      {...(musicId !== undefined && musicId !== null
-        ? { 'data-music-id': musicId }
-        : {})}
-      style={{ width: `${widthMs * pxPerMs(zoom)}px` }}
-      title={text}
-    >
-      <span className={styles.trackSummaryText}>{text}</span>
-    </div>
-  );
-}
-
-export interface SideTrackProps {
+export interface BlockTrackProps {
+  readonly kind: BlockTrackKind;
   readonly doc: Project;
   readonly zoom: number;
+  readonly selection: BlockSelection | null;
   readonly labels?: TimelineLabelDictionary | undefined;
+  readonly getPlayheadMs: () => number;
+  readonly mediaName?: ((mediaId: MediaId) => string | null) | undefined;
   readonly onOpenTab?: ((tab: TimelineOpenTab) => void) | undefined;
+  readonly onSelectBlock: (selection: BlockSelection) => void;
+  readonly onSeekBlock: (globalMs: number) => void;
+  readonly onMoveBlock: (request: BlockMoveRequest) => void;
+  readonly onResizeBlock: (request: BlockResizeRequest) => void;
+  readonly onDeleteBlock: (kind: BlockTrackKind, blockId: BlockId) => void;
+  readonly onToggleMute: (
+    kind: BlockTrackKind,
+    blockId: BlockId,
+    restoredVolume?: number,
+  ) => void;
+  readonly onCaptionActivate?: (() => void) | undefined;
 }
 
-export function MusicTrack({
+function BlockTrack({
+  kind,
   doc,
   zoom,
+  selection,
   labels = IDENTITY_TIMELINE_LABELS,
+  getPlayheadMs,
+  mediaName,
   onOpenTab,
-}: SideTrackProps): JSX.Element {
-  // M1.5 A0 兼容投影：summary 取首个配乐块（数组序，迁移/单例命令落首块）。
-  const legacyMusic = getLegacyMusicSelection(doc);
-  const musicId = legacyMusic.musicId;
-  const hasMusic = musicId !== null;
+  onSelectBlock,
+  onSeekBlock,
+  onMoveBlock,
+  onResizeBlock,
+  onDeleteBlock,
+  onToggleMute,
+  onCaptionActivate,
+}: BlockTrackProps): JSX.Element {
+  const blocks =
+    kind === 'music'
+      ? doc.musicBlocks
+      : kind === 'audio'
+        ? doc.audioBlocks
+        : doc.captionBlocks;
 
-  return (
-    <div
-      className={styles.musicTrack}
-      data-testid="studio-music-track"
-      {...(hasMusic ? { 'data-music-id': musicId } : {})}
-    >
-      {hasMusic ? (
-        <TrackSummary
-          trackKind="music"
-          widthMs={totalMs(doc)}
-          zoom={zoom}
-          musicId={musicId}
-          text={`♫ ${labels.musicLabel(musicId)} · ${legacyMusic.volume}%`}
-        />
-      ) : (
+  const testid =
+    kind === 'music'
+      ? 'studio-music-track'
+      : kind === 'audio'
+        ? 'studio-audio-track'
+        : 'studio-caption-track';
+  const rowClass =
+    kind === 'music'
+      ? styles.musicTrack
+      : kind === 'audio'
+        ? styles.audioTrack
+        : styles.captionTrack;
+
+  if (blocks.length === 0) {
+    if (kind === 'audio') {
+      return (
+        <div
+          className={rowClass}
+          data-testid={testid}
+          data-track-kind={kind}
+          aria-hidden="true"
+        >
+          <span className={styles.trackEmptyHint}>分离的音频将显示在这里</span>
+        </div>
+      );
+    }
+    const tab: TimelineOpenTab = kind === 'music' ? 'music' : 'caption';
+    return (
+      <div className={rowClass} data-testid={testid} data-track-kind={kind}>
         <button
           type="button"
           className={styles.trackEmpty}
-          data-testid="studio-open-music"
-          data-studio-open="music"
-          onClick={() => onOpenTab?.('music')}
+          data-testid={
+            kind === 'music' ? 'studio-open-music' : 'studio-open-caption'
+          }
+          data-studio-open={tab}
+          onClick={() => onOpenTab?.(tab)}
         >
-          ＋ 添加配乐
+          {kind === 'music' ? '＋ 添加配乐' : '＋ 添加动态字幕'}
         </button>
-      )}
+      </div>
+    );
+  }
+
+  return (
+    <div className={rowClass} data-testid={testid} data-track-kind={kind}>
+      <BlockLayer
+        kind={kind}
+        doc={doc}
+        scale={pxPerMs(zoom)}
+        getPlayheadMs={getPlayheadMs}
+        selection={selection}
+        labels={labels}
+        mediaName={mediaName}
+        onSelect={onSelectBlock}
+        onSeek={onSeekBlock}
+        onMove={onMoveBlock}
+        onResize={onResizeBlock}
+        onDelete={onDeleteBlock}
+        onToggleMute={onToggleMute}
+        onCaptionActivate={onCaptionActivate}
+      />
     </div>
   );
 }
 
-export function CaptionTrack({
-  doc,
-  zoom,
-  labels = IDENTITY_TIMELINE_LABELS,
-  onOpenTab,
-}: SideTrackProps): JSX.Element {
-  // M1.5 A0 兼容投影：summary 取首个字幕块。
-  const legacyCaption = getLegacyCaption(doc);
-  const text = legacyCaption.text.trim();
-  const styleId = legacyCaption.styleId;
-  const hasCaption = text !== '';
-  const styleLabel = styleId !== null ? labels.fxLabel(styleId) : '';
-  const summaryText =
-    styleLabel !== ''
-      ? `${legacyCaption.text} · ${styleLabel}`
-      : legacyCaption.text;
+export type AudioTrackProps = Omit<BlockTrackProps, 'kind' | 'onOpenTab'>;
 
-  return (
-    <div className={styles.captionTrack} data-testid="studio-caption-track">
-      {hasCaption ? (
-        <TrackSummary
-          trackKind="caption"
-          widthMs={totalMs(doc)}
-          zoom={zoom}
-          text={summaryText}
-        />
-      ) : (
-        <button
-          type="button"
-          className={styles.trackEmpty}
-          data-testid="studio-open-caption"
-          data-studio-open="caption"
-          onClick={() => onOpenTab?.('caption')}
-        >
-          ＋ 添加动态字幕
-        </button>
-      )}
-    </div>
-  );
+export function AudioTrack(props: AudioTrackProps): JSX.Element {
+  return <BlockTrack {...props} kind="audio" onOpenTab={undefined} />;
+}
+
+export function MusicTrack(props: Omit<BlockTrackProps, 'kind'>): JSX.Element {
+  return <BlockTrack {...props} kind="music" />;
+}
+
+export function CaptionTrack(
+  props: Omit<BlockTrackProps, 'kind'>,
+): JSX.Element {
+  return <BlockTrack {...props} kind="caption" />;
 }
