@@ -57,10 +57,10 @@ test.describe('PR-B 播放语义（TC-PLY-001/002/005/006/007/008）', () => {
     await expect(video).not.toHaveAttribute('controls');
   });
 
-  test('TC-PLY-001 @p0：到片段终点自动暂停不连播；全局时间码；再播从 startMs 开始', async ({
+  test('TC-PLY-001 @p0：整片连播正式变更（M1.5 §C.5 v2）——自动接续片段2、全局时间码连续、到总时长停止', async ({
     page,
   }) => {
-    // 顺序 [C(5s), A(8s)]：C 裁 0–3000，A 裁 1000–6000。
+    // 顺序 [C(5s), A(8s)]：C 裁 0–3000（dur3000），A 裁 1000–6000（dur5000）；总 8000ms。
     await importDataIds(page, ['F-C', 'F-A']);
     await expectClipCount(page, 2);
     const ids = await page.evaluate(() =>
@@ -89,39 +89,76 @@ test.describe('PR-B 播放语义（TC-PLY-001/002/005/006/007/008）', () => {
       'playing',
       { timeout: 10_000 },
     );
-    // 到 3000ms 边界自动暂停（真实媒体 timeupdate 粒度，容差 300ms；模型钳制为 1ms）。
+
+    // ① 片段1 到 3000ms 自动接续片段2（不暂停、硬切无转场）：
+    //    选中回声到片段2（PR#46 防护下不重置播放位置），video 绑定切到片段2。
+    await expect(page.locator(`[data-clip-id="${ids[1]}"]`)).toHaveAttribute(
+      'data-selected',
+      'true',
+      { timeout: 20_000 },
+    );
+    await expect(video).toHaveAttribute(
+      'data-active-clip-id',
+      ids[1] as string,
+      { timeout: 5_000 },
+    );
+    // 连播跨段播放态不中断（无 paused 抖动到按钮态）。
+    await expect(page.getByTestId(S.playButton)).toHaveAttribute(
+      'data-play-state',
+      'playing',
+    );
+
+    // ② 全局时间码连续越过片段1 终点 3000ms（studio-time 整数毫秒投影）。
     await expect
       .poll(
         async () =>
-          video.evaluate((el) => {
-            const v = el as HTMLVideoElement;
-            return { paused: v.paused, t: v.currentTime };
-          }),
-        { timeout: 15_000 },
+          Number(
+            await page.getByTestId(S.time).getAttribute('data-current-ms'),
+          ),
+        { timeout: 10_000 },
       )
-      .toMatchObject({ paused: true });
-    const endT = await video.evaluate(
-      (el) => (el as HTMLVideoElement).currentTime,
-    );
-    expect(endT).toBeLessThanOrEqual(3.3);
-    expect(endT).toBeGreaterThanOrEqual(2.7);
+      .toBeGreaterThan(3100);
 
-    // 不自动连播：选中仍是片段1，片段2 未被选中。
-    await expect(page.locator(`[data-clip-id="${ids[0]}"]`)).toHaveAttribute(
+    // ③ 到全片 total=8000ms（片段2 local 5000=source 6.0s）才停止；不循环回片段1。
+    await expect(page.getByTestId(S.playButton)).toHaveAttribute(
+      'data-play-state',
+      /paused|ended/,
+      { timeout: 30_000 },
+    );
+    await expect(page.getByTestId(S.time)).toHaveAttribute(
+      'data-current-ms',
+      '8000',
+      { timeout: 5_000 },
+    );
+    await expect(video).toHaveAttribute(
+      'data-active-clip-id',
+      ids[1] as string,
+    );
+    await expect(page.locator(`[data-clip-id="${ids[1]}"]`)).toHaveAttribute(
       'data-selected',
       'true',
     );
 
-    // 再按播放：从片段 startMs=0 重新开始。
+    // ④ 到点后再按播放：FSM onPlay 把末段 local 复位 0，视频回到片段2 裁剪起点
+    //    sourceStart=1000ms（currentTime≈1.0s）重播，而非片段1。
     await page.getByTestId(S.playButton).click();
+    await expect(page.getByTestId(S.playButton)).toHaveAttribute(
+      'data-play-state',
+      'playing',
+      { timeout: 10_000 },
+    );
     await expect
       .poll(
         () => video.evaluate((el) => (el as HTMLVideoElement).currentTime),
-        {
-          timeout: 10_000,
-        },
+        { timeout: 10_000 },
       )
-      .toBeLessThan(0.5);
+      .toBeGreaterThanOrEqual(0.9);
+    await expect
+      .poll(
+        () => video.evaluate((el) => (el as HTMLVideoElement).currentTime),
+        { timeout: 5_000 },
+      )
+      .toBeLessThan(2.0);
   });
 
   test('TC-PLY-002 @p0：ruler 跨片段 seek → 选中切换、画面定位局部时间、播放头全局一致', async ({

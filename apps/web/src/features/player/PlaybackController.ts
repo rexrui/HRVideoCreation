@@ -150,9 +150,7 @@ export class PlaybackController {
   private readonly raf: RafDriver;
   private readonly onUnavailableClip: ((clip: Clip) => void) | undefined;
   private readonly onVideoError: ((clip: Clip) => void) | undefined;
-  private readonly onActiveClipChange:
-    | ((clipId: ClipId) => void)
-    | undefined;
+  private readonly onActiveClipChange: ((clipId: ClipId) => void) | undefined;
 
   private state: PlaybackState;
   private snapshot: PlaybackSnapshot;

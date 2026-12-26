@@ -335,10 +335,12 @@ export function EditorShell({
       if (index < 0) return;
       const target = doc.clips[index + direction];
       if (target !== undefined) {
+        // 与时间轴 clip 点击同语义：退出音频块 Inspector 上下文。
+        blockSelectionStore.select(null);
         kernel.setSelectedClip(target.id);
       }
     },
-    [kernel],
+    [kernel, blockSelectionStore],
   );
 
   // B6.4：删除 linked 分离音频块（×/Delete 同收口）= 恢复原音 composite，

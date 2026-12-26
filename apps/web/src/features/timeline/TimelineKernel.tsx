@@ -281,6 +281,16 @@ export function TimelineKernel({
     blockSelectionStore.select(selection);
   };
 
+  /**
+   * 片段层选中（clip 点击）：显式清空块选中上下文，使 Inspector 从音频块
+   * 上下文切回片段表单（M1.5-A2 TC-M15-032）。块点击的 onSeek 也会同步
+   * selectedClipId，但走 handleSelectBlock，不经本口，故不会误清块选中。
+   */
+  const handleSelectClip = (clipId: ClipId): void => {
+    blockSelectionStore.select(null);
+    kernel.setSelectedClip(clipId);
+  };
+
   const handleMoveBlock = (request: BlockMoveRequest): void => {
     const result = createMoveBlockCommand(kernel.getDocument(), request);
     if (result.ok) kernel.dispatch(result.command);
@@ -413,7 +423,7 @@ export function TimelineKernel({
       onZoomChange={(nextZoom) => kernel.setZoom(nextZoom)}
       onUndo={() => kernel.undo()}
       onRedo={() => kernel.redo()}
-      onSelectClip={(clipId) => kernel.setSelectedClip(clipId)}
+      onSelectClip={handleSelectClip}
       onRequestImport={onRequestImport}
       onOpenTab={onOpenTab}
       onSplit={onSplit ?? handleSplit}
