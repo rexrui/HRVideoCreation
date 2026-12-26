@@ -3,12 +3,31 @@ name: export-verify
 # M1.5-C4（甲SA G1 C1 报告 C1-G1-2 / R8 分层 CI 裁决，PM 2026-12-26 裁决）：
 # 产物级 ffprobe/条码帧序/节拍音画同步/内存实测的**独立孵化作业**。
 #
-# 触发策略（任务 C4-1 硬要求）：
-#   - 仅 workflow_dispatch（手动勾选）+ 每日定时；**没有 pull_request 触发**，
-#     因此 PR 不被本作业阻断，作业名也不进入 branch protection required checks
-#     （required 列表仍只对应 ci.yml 的作业）；
-#   - 先非阻断孵化 1–2 周：ubuntu 系统 Google Chrome channel 稳定产出
-#     yuv420p/color_range=tv 且节拍/内存证据稳定后，由 PM/甲SA 决定是否提升。
+# 触发策略（任务 C4-1 硬要求；F2 经甲 SA G1 PR#68 评审与 PM 2026-12-27 裁决）：
+#   - 仅 workflow_dispatch（手动勾选）+ 每日定时 schedule；**没有 pull_request
+#     或 push 触发**（PM 决定不增加 CI 负担），因此 PR 不被本作业阻断，作业名也
+#     不进入 branch protection required checks（required 列表仍只对应 ci.yml）。
+#   - **注册/生效分支前提（F2，已用 gh 实证）**：GitHub 的 schedule 只在仓库
+#     **默认分支**上的 workflow 文件生效；workflow_dispatch 的 Actions 页入口与
+#     `gh workflow run export-verify.yml` API 注册同样要求该文件已在默认分支——
+#     2026-12-27 仓库默认分支为 `main`（`gh repo view --json defaultBranchRef`
+#     =main），而 M1.5 集成分支是 `m0-baseline`，故 PR#68 阶段实测
+#     `gh workflow run export-verify.yml --ref rexrui/m15-c4-...` 返回
+#     404 "workflow not found on the default branch"，本作业在进入 main 前
+#     **零 CI 实跑、夜间时钟不会开始**。
+#   - **m0-baseline 阶段调度方式**：本 PR 合入 m0-baseline 后，若默认分支仍是
+#     main，Actions 页仍无入口/gh 仍 404；需等 m0-baseline→main（M1.5 窗口计划
+#     12-30）文件进入 main 后，由 **PM/QA 在 Actions 页手动 workflow_dispatch
+#     首次值守跑**（verify-products + memory-short，重点看 ubuntu chrome stable
+#     安装、yuv420p/tv 与 artifact 上传）；若 Owner/PM 在此之前把仓库默认分支
+#     切换为 m0-baseline，则合入 m0-baseline 后立即注册，可直接在 Actions 页
+#     dispatch（schedule 也随之在 m0-baseline 生效）。不允许为提前激活而把堆叠
+#     PR 改 base 到 main 或新增 push 触发。
+#   - **孵化时钟起点（2026-12-27 PM 修订）**：「非阻断孵化 1–2 周」不从 PR 合并
+#     日起算，而从 **m0-baseline/main 上首次 workflow_dispatch 值守跑全绿**
+#     （ubuntu 系统 Google Chrome channel 稳定产出 yuv420p/color_range=tv 且
+#     节拍/内存证据稳定）起算；连续 1–2 周无 flake 后由 PM/甲SA 裁决是否提升
+#     required。首次 run URL 与日期回填 docs/qa/M1.5-C4-真机走查包.md §6.3。
 #
 # 供应链评审说明（甲SA G1 C4 评审点）：
 #   - Actions 全部使用与 ci.yml 相同的官方 action 主版本 tag（checkout/setup-node/
@@ -110,8 +129,11 @@ jobs:
             --label fixture-self-10s
 
       # C3 音频总装合入前，verify 四规格为 video-only：视频项硬断言全跑，
-      # 节拍项在 evidence 中为 skipped(no-audio-track)；C3 合入后产物含 AAC
-      # 音轨，verify.mjs 会自动执行节拍 ≤80ms 断言（无需再改本 workflow）。
+      # 节拍项在 evidence 中为 skipped(no-audio-track)。C3 合入后：
+      # audioAac48kStereo 自动从 null(SKIP) 转为 aac/48k/2 硬断言；节拍 ≤80ms
+      # 按 F1 门控默认仅对节拍轨标记产物（或 --require-beat / case.requireBeat）
+      # 硬断言，C3 静音 AAC 床/普通混音为 report-only 不会误红。需要对节拍工程片
+      # 强制断言时，在本步骤 env 加 REQUIRE_BEAT: '1'（或命令行加 --require-beat）。
       - name: Run export verify (system Chrome channel)
         env:
           EXPORT_VERIFY_CHANNEL: chrome

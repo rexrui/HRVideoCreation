@@ -281,6 +281,17 @@ export function analyzeBeatSync(file, options = {}) {
   const pass =
     missed.length === 0 && extra.length === 0 && maxAbsDeltaMs <= toleranceMs;
 
+  // F1 节拍轨标记（甲 SA G1 PR#68 F1）：把「节拍源产物」与「恰好含音轨的
+  // 普通混音/全程无声的静音 AAC 床」区分开。仅当 ≥3 个检出点与 period 网格
+  // 匹配、覆盖率 ≥80% 且最大偏差在容差内时才认定为节拍轨；静音床/RMS 无突起
+  // 时 matches=0 → false。调用方（verify.mjs）只对标记命中或显式要求
+  // （--require-beat / case.requireBeat / expectBeats）的产物把 beat fail
+  // 计入退出码，避免 C3 强制静音 AAC 立体声床后四规格片被误判红。
+  const coverage = expectedCount > 0 ? matches.length / expectedCount : 0;
+  const beatTrackDetected =
+    options.expectBeats === true ||
+    (matches.length >= 3 && coverage >= 0.8 && maxAbsDeltaMs <= toleranceMs);
+
   return {
     status: pass ? 'pass' : 'fail',
     label,
@@ -293,6 +304,13 @@ export function analyzeBeatSync(file, options = {}) {
     detectedOnsetCount: detection.onsetsSec.length,
     detectionThresholdRms: Number(detection.threshold.toFixed(1)),
     peakRms: Number(detection.peakRms.toFixed(1)),
+    beatTrack: {
+      detected: beatTrackDetected,
+      forced: options.expectBeats === true,
+      gridAlignedBeats: matches.length,
+      coverage: Number(coverage.toFixed(3)),
+      rule: 'expectBeats===true OR (gridMatches>=3 AND coverage>=0.8 AND maxDelta<=tolerance)',
+    },
     audio,
     matches,
     missed,

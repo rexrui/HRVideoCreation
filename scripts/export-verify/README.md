@@ -53,18 +53,48 @@ beatburn-*.mp4 / frameburn-*.mp4  # 源 fixture（可再生）
 JSON 字段 schema 见 `docs/qa/M1.5-C4-真机走查包.md` 附录 B。CI 证据由
 `.github/workflows/export-verify.yml` 上传为 artifact（保留 14 天）。
 
-## CI 策略（R8 分层裁决）
+## CI 策略（R8 分层裁决；F2 经 PR#68 G1 修订）
 
 `.github/workflows/export-verify.yml` 仅 `schedule`（每日 UTC 18:47）与
-`workflow_dispatch` 触发，**不在 PR 上运行、不进 required checks**，先非阻断孵化；
-稳定后由 PM/甲 SA 决定提升。PR 门禁仍由 `.github/workflows/ci.yml` 承担，
-Playwright 三 e2e project 不做 yuv420p 色彩硬断言。
+`workflow_dispatch` 触发，**没有 pull_request/push 触发、不进 required checks**，
+先非阻断孵化；稳定后由 PM/甲 SA 决定提升。PR 门禁仍由 `.github/workflows/ci.yml`
+承担，Playwright 三 e2e project 不做 yuv420p 色彩硬断言。
 
-## C3 音频总装合入后的自动行为
+**注册前提（F2，2026-12-27 gh 实证）**：GitHub 的 `schedule` 与
+`workflow_dispatch` 注册都要求 workflow 文件已在仓库**默认分支**（当前为 `main`，
+而 M1.5 集成分支是 `m0-baseline`）。文件仅在 PR/m0-baseline 时
+`gh workflow run export-verify.yml` 返回 404、Actions 页无入口、夜间 schedule
+不触发。因此 m0-baseline 阶段的首次 ubuntu 实跑由 PM/QA 在文件进入 `main`
+（m0-baseline→main 合并）或仓库默认分支切换为 `m0-baseline` 后，用 Actions 页
+`workflow_dispatch` 手动值守调度；**孵化「1–2 周」时钟从首次手动 dispatch 全绿
+起算**，而非 PR 合并日。首次 run URL 回填走查包 §6.3。
 
-- `verify.mjs` 对含音轨产物自动启用 `checks.audioAac48kStereo`（aac/48kHz/2ch）
-  与 `beat` ≤80ms 断言；当前 C1 harness 为 video-only，两项分别为 `null`(SKIP)
-  与 `skipped(no-audio-track)`，不计失败。
-- 全程无声工程也必须由 C3 写入静音 AAC 立体声床（ADR-0012 §8.1）。
+## 节拍断言门控（F1，PR#68 G1）
+
+`beat_sync.mjs` 的 CLI 是显式分析工具：对给定文件严格判定（无拍即 fail），CI 用它
+对 `--beats` 生成的 beatburn fixture 做检测链回归。`verify.mjs` 对每个产物都跑
+分析并把完整报告写入 evidence，但 beat fail **只有在以下任一条件成立时才阻断
+退出码**（`beatGate=enforced`）：
+
+- `--require-beat`（或环境变量 `REQUIRE_BEAT=1`）全局强制；
+- 该 case 在 `CASES` 中显式标 `requireBeat: true`（C3 接 beatburn 源/节拍工程片
+  时使用）；
+- 报告的 `beatTrack.detected === true`：≥3 个检出拍首与 500ms 网格匹配、覆盖率
+  ≥80% 且最大偏差 ≤80ms（`analyzeBeatSync` 自动识别节拍轨）。
+
+普通混音产物与 C3 全程无声工程的**静音 AAC 立体声床**（RMS 无突起、matches=0）
+为 `beatGate=report-only-not-beat-track`，beat 报告留证但不判失败——避免拿节拍
+检测器分析不含节拍的产物而误红。音轨**规格**断言 `checks.audioAac48kStereo`
+（aac/48kHz/2ch）不受此门控影响：C3 产物一含音轨即从 `null`(SKIP) 转为布尔硬断言。
+
+## C3 音频总装合入后的行为
+
+- `verify.mjs` 对含音轨产物自动启用 `checks.audioAac48kStereo`（aac/48kHz/2ch）；
+  当前 C1 harness 为 video-only，该检查为 `null`(SKIP)、beat 为
+  `skipped(no-audio-track)`，均不计失败。节拍 ≤80ms 按上面的 F1 门控启用，
+  **不是对所有含音轨产物无条件自动硬断言**（C3 节拍工程片应配 beatburn 源 +
+  `requireBeat`/`--require-beat`，或依赖节拍轨自动标记）。
+- 全程无声工程也必须由 C3 写入静音 AAC 立体声床（ADR-0012 §8.1）；该床只触发
+  音轨规格断言，不会触发 beat fail。
 - `memory.mjs` 当前经 C1 harness 的 base64 回传桥，末段峰值是保守上界；C3 真实
   下载路径就绪后需补测（见走查包 §7）。

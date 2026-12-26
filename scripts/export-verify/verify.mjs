@@ -26,10 +26,15 @@
  *  - CI ubuntu-latest 由 export-verify.yml 显式 EXPORT_VERIFY_CHANNEL=chrome。
  *
  * 可选 --long：追加 2 个 30s 长 GOP 样本（各 900 帧，R1 长 GOP 要求）。
+ * 节拍断言门控（甲 SA G1 PR#68 F1）：默认**仅当产物被 beat_sync 识别为节拍轨**
+ * （≥3 拍落在 500ms 网格且覆盖率 ≥80%）或 case 显式 `requireBeat:true` 时，
+ * beat fail 才计入退出码；普通有声产物与 C3 全程无声工程的静音 AAC 床只把
+ * beat 报告写入 evidence（beatGate=report-only），不判失败。`--require-beat`
+ * （或 REQUIRE_BEAT=1）对全部含音轨产物强制启用节拍硬断言，供节拍工程片值守跑。
  * 产物与 evidence.json 写 .fixtures-cache/export-verify/（gitignore）。
  *
  * 用法：node scripts/export-verify/verify.mjs [--port 4317] [--skip-build]
- *          [--long] [--channel=chrome|msedge] [--only=<case-id>]
+ *          [--long] [--channel=chrome|msedge] [--only=<case-id>] [--require-beat]
  */
 import { spawn, spawnSync } from 'node:child_process';
 import {
@@ -111,6 +116,10 @@ const CHANNEL =
   process.env.EXPORT_VERIFY_CHANNEL ||
   argValue('--channel=') ||
   detectSystemChannel();
+
+// F1：显式强制全部 case 启用节拍硬断言（节拍工程片/值守跑）。
+const REQUIRE_BEAT =
+  args.has('--require-beat') || process.env.REQUIRE_BEAT === '1';
 
 const SHORT_FIXTURE = 'frameburn-720x1280-3s.mp4';
 const LONG_FIXTURES = [
@@ -502,13 +511,18 @@ async function runCase(browser, testCase) {
 
   const r1 = testCase.r1 ? evaluateBarcodeR1(mp4Path, testCase) : null;
 
-  // C4 §2：产物含音轨时自动跑节拍同步（C3 音频总装合入后覆盖有声成片）；
-  // 当前 C1 harness 为 video-only，analyzeBeatSync 返回 skipped。
+  // C4 §2 + F1 门控（甲 SA G1 PR#68）：对每个产物跑节拍分析并写 evidence，
+  // 但是否把 beat fail 计入退出码取决于 beatGate——默认仅节拍轨（检出网格拍点）
+  // 或显式 --require-beat / case.requireBeat 才硬断言；C3 静音 AAC 床与普通
+  // 混音产物为 report-only，避免「拿节拍检测器分析不含节拍的产物」误红。
+  // 当前 C1 harness 为 video-only，analyzeBeatSync 返回 skipped(no-audio-track)。
+  const beatForced = REQUIRE_BEAT || testCase.requireBeat === true;
   let beat;
   try {
     beat = analyzeBeatSync(mp4Path, {
       label: testCase.id,
       expectedDurationSec: testCase.frames / 30,
+      expectBeats: beatForced,
     });
   } catch (error) {
     beat = { status: 'error', label: testCase.id, message: String(error) };
@@ -517,7 +531,8 @@ async function runCase(browser, testCase) {
   // C4 §1 音轨断言（ADR-0012 §8.1(b)）：C3 音频总装合入、产物含音轨后自动
   // 生效——aac / 48kHz / 立体声（全程无声工程也必须是静音 AAC 立体声床）。
   // 当前 C1 harness 为 video-only，checks.audioAac48kStereo=null 表示「待 C3
-  // 合入后打开」，不计失败；C3 合入后无需再改本脚本或 workflow。
+  // 合入后打开」，不计失败。注意：自动生效的只有**音轨规格**断言；节拍 ≤80ms
+  // 硬断言按上面的 beatGate 门控（F1），并非对所有含音轨产物自动启用。
   if (beat?.audio) {
     checks.audioAac48kStereo =
       beat.audio.codecName === 'aac' &&
@@ -526,6 +541,19 @@ async function runCase(browser, testCase) {
   } else {
     checks.audioAac48kStereo = null;
   }
+
+  const beatEnforced =
+    beat?.status !== 'error' &&
+    Boolean(beat?.audio) &&
+    (beatForced || beat?.beatTrack?.detected === true);
+  const beatGate =
+    beat?.status === 'error'
+      ? 'analysis-error'
+      : !beat?.audio
+        ? 'skipped-no-audio'
+        : beatEnforced
+          ? 'enforced'
+          : 'report-only-not-beat-track';
 
   const result = {
     id: testCase.id,
@@ -551,6 +579,8 @@ async function runCase(browser, testCase) {
     checks,
     r1,
     beat,
+    beatGate,
+    beatEnforced,
     pageErrors,
     logs: harness.logs,
   };
@@ -570,10 +600,10 @@ async function runCase(browser, testCase) {
   }
   const beatNote =
     beat?.status === 'pass'
-      ? ` | beat ${beat.matches.length}/${beat.expectedBeatCount} maxΔ=${beat.maxAbsFrameDeltaMs}ms`
+      ? ` | beat ${beat.matches.length}/${beat.expectedBeatCount} maxΔ=${beat.maxAbsFrameDeltaMs}ms [${beatGate}]`
       : beat?.status === 'fail'
-        ? ` | beat FAIL ${beat.matches.length}/${beat.expectedBeatCount} maxΔ=${beat.maxAbsFrameDeltaMs}ms`
-        : ` | beat ${beat?.status ?? 'unknown'}`;
+        ? ` | beat FAIL ${beat.matches.length}/${beat.expectedBeatCount} maxΔ=${beat.maxAbsFrameDeltaMs}ms [${beatGate}${beatEnforced ? '' : '-nonblocking'}]`
+        : ` | beat ${beat?.status ?? 'unknown'} [${beatGate}]`;
   console.log(
     `  ✓ ${stream.codec_name} ${stream.profile ?? ''} ${stream.width}x${stream.height} ${stream.pix_fmt}/${stream.color_range ?? '?'} ${stream.r_frame_rate} frames=${stream.nb_frames} moov@${moovPos}<mdat@${mdatPos} ${harness.bytes}B` +
       (r1
@@ -581,9 +611,13 @@ async function runCase(browser, testCase) {
         : '') +
       beatNote,
   );
-  if (beat?.status === 'fail' && process.env.BEAT_STRICT !== '0') {
+  if (
+    beat?.status === 'fail' &&
+    beatEnforced &&
+    process.env.BEAT_STRICT !== '0'
+  ) {
     throw new Error(
-      `[${testCase.id}] 节拍音画同步断言失败：matched=${beat.matches.length}/${beat.expectedBeatCount} missed=${JSON.stringify(beat.missed)} extra=${JSON.stringify(beat.extraOnsetsSec)} maxΔ=${beat.maxAbsFrameDeltaMs}ms`,
+      `[${testCase.id}] 节拍音画同步断言失败（beatGate=${beatGate}）：matched=${beat.matches.length}/${beat.expectedBeatCount} missed=${JSON.stringify(beat.missed)} extra=${JSON.stringify(beat.extraOnsetsSec)} maxΔ=${beat.maxAbsFrameDeltaMs}ms`,
     );
   }
   return result;
@@ -653,8 +687,8 @@ async function main() {
   for (const c of evidence.cases) {
     const beatSummary =
       c.beat?.status === 'pass'
-        ? `beat=${c.beat.matches.length}/${c.beat.expectedBeatCount}`
-        : `beat=${c.beat?.status ?? '—'}`;
+        ? `beat=${c.beat.matches.length}/${c.beat.expectedBeatCount}[${c.beatGate}]`
+        : `beat=${c.beat?.status ?? '—'}[${c.beatGate ?? '—'}]`;
     console.log(
       `${c.id.padEnd(22)} ${c.ffprobe.codec_name}/${c.ffprobe.pix_fmt}/${c.ffprobe.color_range ?? '?'} ${c.ffprobe.width}x${c.ffprobe.height} frames=${c.ffprobe.nb_frames} moov-front=${c.checks.moovBeforeMdat} R1=${c.r1 ? `${c.r1.exactOrder}/${c.r1.decodedFrames}` : '—'} ${beatSummary}`,
     );
@@ -664,11 +698,12 @@ async function main() {
     (c) =>
       Object.values(c.checks).every((v) => v !== false) &&
       (!c.r1 || c.r1.pass) &&
-      c.beat?.status !== 'fail',
+      // F1：report-only 的 beat fail（非节拍产物/静音床）不阻断。
+      (c.beat?.status !== 'fail' || c.beatGate !== 'enforced'),
   );
   if (!allGreen) process.exit(1);
   console.log(
-    '✓ 全部断言通过（R8 yuv420p/tv / R9 四组合 / R1 帧顺序 / moov 前置 / 节拍如含音轨）',
+    '✓ 全部断言通过（R8 yuv420p/tv / R9 四组合 / R1 帧顺序 / moov 前置 / 节拍按门控）',
   );
 }
 
