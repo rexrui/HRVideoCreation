@@ -416,6 +416,17 @@ async function runCase(browser, testCase) {
   const moovPos = buffer.indexOf(Buffer.from('moov'));
   const mdatPos = buffer.indexOf(Buffer.from('mdat'));
 
+  // R8 / 甲SA G1 C1-G1-2 + PM 裁决（2026-12-26，分层 CI 策略）：
+  // yuv420p(limited BT.709) 硬断言只保留在本 verify.mjs 的**系统 Chrome/Edge
+  // channel** 产物通道（EXPORT_VERIFY_CHANNEL=chrome）；不塞进 Playwright 内置
+  // Chromium 的三个 e2e project——该内置通道在 macOS headless 的 VideoToolbox
+  // 路径已知忽略 VideoEncoderConfig.colorSpace 而出 yuvj420p/full-range
+  // （环境已知问题，非产品代码缺陷）。C4 新增 ubuntu-latest 系统 chrome +
+  // Pillow + ffmpeg 的 export-verify 独立作业，先 workflow_dispatch/夜间
+  // 非阻断孵化，稳定后再升必过；仅当 **Windows msedge/真机等产品目标通道**
+  // 复现 full-range 才启动编码器 profile/矩阵转换 workaround，不在 C1 预加。
+  // 另：正向产物 color_transfer 可能被平台归一为 iec61966-2-1(sRGB transfer)
+  // 而非 bt709，归 C4 真机色彩对照跟踪（ADR-0012 R8/N6）。
   const checks = {
     codecH264: stream.codec_name === 'h264',
     pixFmtYuv420p: stream.pix_fmt === 'yuv420p',

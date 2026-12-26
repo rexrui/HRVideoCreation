@@ -103,29 +103,45 @@ if (!existsSync(manifestPath)) {
 
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
 
-// 从所有 HTML 入口（index.html）闭包收集首屏产物
-const initialFiles = new Set();
-const stack = [];
-for (const [key, chunk] of Object.entries(manifest)) {
-  if (chunk.isEntry || key.endsWith('.html')) {
-    if (chunk.file) stack.push(chunk.file);
-  }
-  if (key.endsWith('.html') && Array.isArray(chunk.assets)) {
+// 按每个 HTML/entry 分别求静态闭包（N3/甲SA G1：export-harness 是 MPA 工具页，
+// 其专属 chunk 不得并入「主入口初包」KPI；硬断言仍用所有入口闭包的并集，
+// 保持更保守的 vendor-export 拦截语义）。
+function collectEntryClosure(entryKey, chunk) {
+  const files = new Set();
+  const stack = [];
+  if (chunk?.file) stack.push(chunk.file);
+  if (entryKey.endsWith('.html') && Array.isArray(chunk?.assets)) {
     for (const asset of chunk.assets) stack.push(asset);
   }
-}
-while (stack.length > 0) {
-  const current = stack.pop();
-  if (!current || initialFiles.has(current)) continue;
-  initialFiles.add(current);
-  const entry = Object.values(manifest).find((item) => item.file === current);
-  if (entry) {
-    for (const imported of entry.imports ?? []) {
-      const importedEntry = manifest[imported];
-      if (importedEntry?.file) stack.push(importedEntry.file);
+  while (stack.length > 0) {
+    const current = stack.pop();
+    if (!current || files.has(current)) continue;
+    files.add(current);
+    const entry = Object.values(manifest).find((item) => item.file === current);
+    if (entry) {
+      for (const imported of entry.imports ?? []) {
+        const importedEntry = manifest[imported];
+        if (importedEntry?.file) stack.push(importedEntry.file);
+      }
+      for (const css of entry.css ?? []) stack.push(css);
     }
-    for (const css of entry.css ?? []) stack.push(css);
   }
+  return files;
+}
+
+const htmlEntryKeys = Object.keys(manifest).filter(
+  (key) => key.endsWith('.html') || manifest[key]?.isEntry === true,
+);
+const entryClosures = htmlEntryKeys.map((key) => ({
+  entry: key,
+  isMain: key === 'index.html',
+  files: collectEntryClosure(key, manifest[key]),
+}));
+
+// 所有 HTML 入口闭包并集（vendor-export 硬断言与分组预算的保守口径）。
+const initialFiles = new Set();
+for (const report of entryClosures) {
+  for (const file of report.files) initialFiles.add(file);
 }
 
 // ── ADR-0012 §5.4：vendor-export 不得在入口静态闭包（硬断言防回归）──────
@@ -181,6 +197,25 @@ const jsGzipTotal =
   groups['vendor-misc'].gzip +
   groups.app.gzip;
 const cssGzipTotal = groups.css.gzip;
+
+// ── N3：按 HTML 入口拆分 KPI（主入口 index.html vs export-harness 工具页）──
+const statByFile = new Map(perFile.map((item) => [item.file, item]));
+const entryReports = entryClosures.map(({ entry, isMain, files }) => {
+  let jsGzipBytes = 0;
+  let cssGzipBytes = 0;
+  const entryFiles = [];
+  for (const file of [...files].sort()) {
+    const stat = statByFile.get(file);
+    if (!stat) continue;
+    entryFiles.push(file);
+    if (file.endsWith('.css')) cssGzipBytes += stat.gzip;
+    else if (file.endsWith('.js')) jsGzipBytes += stat.gzip;
+  }
+  return { entry, isMain, jsGzipBytes, cssGzipBytes, files: entryFiles };
+});
+const mainEntryReport =
+  entryReports.find((report) => report.isMain) ?? entryReports[0] ?? null;
+const toolEntryReports = entryReports.filter((report) => !report.isMain);
 
 // ── 异步 chunk 报告（ADR-0012 §5.4；软上限警告、不阻断）──────────────────
 // 清单中所有未被入口静态闭包到达的 JS 产物（dynamicImporters 非空的动态块，
@@ -260,8 +295,27 @@ for (const [group, stats] of Object.entries(groups)) {
     fail(`${group} gzip ${valueKb.toFixed(2)}KB 超过硬上限 ${cap}KB`);
   }
 }
+// N3：headline KPI 按主入口 index.html 闭包（与历史单入口口径可比）；
+// 全部 HTML 入口并集（含 export-harness 工具页）仅作保守预算/硬失败口径。
+const mainJsKb = mainEntryReport ? mainEntryReport.jsGzipBytes / KB : 0;
 console.log(
-  `\n  JS 初包合计  ${(jsGzipTotal / KB).toFixed(2)} KB（工程目标 ≤${TOTAL_TARGET_KB}，预警 >${TOTAL_WARN_KB}，硬失败 ≥${TOTAL_FAIL_KB}）`,
+  `\n  JS 主入口初包 ${mainJsKb.toFixed(2)} KB（index.html 闭包，历史 KPI 口径；工程目标 ≤${TOTAL_TARGET_KB}）`,
+);
+if (toolEntryReports.length > 0) {
+  const toolKb = toolEntryReports.reduce(
+    (sum, report) => sum + report.jsGzipBytes,
+    0,
+  );
+  console.log(
+    `  其他 HTML 入口 ${(toolKb / KB).toFixed(2)} KB（${toolEntryReports
+      .map(
+        (report) => `${report.entry}=${(report.jsGzipBytes / KB).toFixed(2)}KB`,
+      )
+      .join('，')}；MPA 工具页，不计入主入口 KPI）`,
+  );
+}
+console.log(
+  `  JS 全部入口并集 ${(jsGzipTotal / KB).toFixed(2)} KB（保守预算口径；预警 >${TOTAL_WARN_KB}，硬失败 ≥${TOTAL_FAIL_KB}）`,
 );
 console.log(`  CSS 合计     ${(cssGzipTotal / KB).toFixed(2)} KB（硬上限 60）`);
 console.log(
@@ -278,15 +332,17 @@ if (publicBytes >= PUBLIC_LIMIT_KB * KB) {
 }
 if (jsGzipTotal >= TOTAL_FAIL_KB * KB) {
   fail(
-    `JS 初包 gzip ${(jsGzipTotal / KB).toFixed(2)}KB ≥ 硬失败线 ${TOTAL_FAIL_KB}KB`,
+    `JS 全部入口并集 gzip ${(jsGzipTotal / KB).toFixed(2)}KB ≥ 硬失败线 ${TOTAL_FAIL_KB}KB`,
   );
 } else if (jsGzipTotal > TOTAL_WARN_KB * KB) {
-  const annotation = `::warning::JS 初包 gzip ${(jsGzipTotal / KB).toFixed(
+  const annotation = `::warning::JS 全部入口并集 gzip ${(
+    jsGzipTotal / KB
+  ).toFixed(
     2,
   )}KB 超过预警线 ${TOTAL_WARN_KB}KB，PR 必须书面说明（ADR-0010 §3）`;
   console.log(annotation);
-} else if (jsGzipTotal <= TOTAL_TARGET_KB * KB) {
-  console.log(`  ✓ 处于 ≤${TOTAL_TARGET_KB}KB 工程目标区间`);
+} else if (mainJsKb <= TOTAL_TARGET_KB) {
+  console.log(`  ✓ 主入口处于 ≤${TOTAL_TARGET_KB}KB 工程目标区间`);
 }
 
 // ── 异步 chunk 报告段（不占初包；超软上限仅警告 exit 0）────────────────────
@@ -349,8 +405,27 @@ const stats = {
       .filter((file) => asyncChunkByFile.has(file)),
   },
   groups,
+  // N3：mainEntry 为 index.html 单一主入口口径；htmlEntries 列全部 MPA 入口。
+  mainEntry: mainEntryReport
+    ? {
+        entry: mainEntryReport.entry,
+        jsGzipBytes: mainEntryReport.jsGzipBytes,
+        cssGzipBytes: mainEntryReport.cssGzipBytes,
+        files: mainEntryReport.files,
+      }
+    : null,
+  htmlEntries: entryReports.map((report) => ({
+    entry: report.entry,
+    isMain: report.isMain,
+    jsGzipBytes: report.jsGzipBytes,
+    cssGzipBytes: report.cssGzipBytes,
+    files: report.files,
+  })),
   totals: {
+    // 全部 HTML 入口并集（保守预算/硬失败口径；含 export-harness 工具页）。
     jsInitialGzipBytes: jsGzipTotal,
+    // 主入口 index.html 历史 KPI 口径（甲SA G1 N3）。
+    jsMainEntryGzipBytes: mainEntryReport?.jsGzipBytes ?? 0,
     cssGzipBytes: cssGzipTotal,
     publicBytes,
   },

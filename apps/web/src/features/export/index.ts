@@ -169,6 +169,8 @@ export type { ExportVideoElement, SeekClock, SeekLabel } from './videoSource';
 
 export { detectRenderCapabilities, renderVideo } from './videoRenderer';
 export type {
+  RenderAudioChunk,
+  RenderAudioOptions,
   RenderCanvas,
   RendererDeps,
   RenderPhase,
