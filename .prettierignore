@@ -2,6 +2,7 @@ node_modules/
 # 文档（ADR/PRD/QA/评审）归 SA/PM/QA，格式不由代码格式化器约束（DEV5-01 评审说明）
 docs/
 dist/
+dist-test/
 dist-types/
 coverage/
 .vite/

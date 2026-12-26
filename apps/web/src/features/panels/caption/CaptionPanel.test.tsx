@@ -236,9 +236,10 @@ describe('CaptionPanel 样式选择与空文本默认（CAP-04，FR-11-4，TC-AU
     expect(block?.styleId).toBe('fx-neon-outline');
     expect(kernel.getHistoryDepth().past).toBe(4); // 建片段 + add + text + style
     expect(input().value).toBe('好生意 · 看得见');
-    const overlayNode = screen
-      .getByTestId('studio-caption-overlay')
-      .querySelector('[data-block-id]') as HTMLElement;
+    // M1.5-B1：testid 直接挂在块节点上。
+    const overlayNode = screen.getByTestId(
+      'studio-caption-overlay',
+    ) as HTMLElement;
     expect(overlayNode.className.split(/\s+/)).toContain('fx3');
     expect(fourth).toHaveAttribute('aria-pressed', 'true');
     expect(scrollSpy).toHaveBeenCalledWith({ block: 'nearest' });

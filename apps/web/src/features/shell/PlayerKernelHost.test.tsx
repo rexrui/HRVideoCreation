@@ -156,16 +156,15 @@ describe('PlayerKernelHost（DEV5-04 → DEV3-01 Player 装配）', () => {
       if (style.ok) services.kernel.dispatch(style.command);
     });
 
-    // 全 App 唯一挂载点：容器 1 个，位于播放器画框 .edframe 内。
+    // M1.5-B1 v2：studio-caption-overlay 挂在每块上（单块=1），位于播放器画框 .edframe 内。
     const overlays = screen.getAllByTestId('studio-caption-overlay');
     expect(overlays).toHaveLength(1);
-    const overlay = overlays[0] as HTMLElement;
-    expect(overlay).toHaveTextContent('夏季大促');
-    const blockNode = overlay.querySelector('[data-block-id]') as HTMLElement;
-    expect(blockNode).not.toBeNull();
+    const blockNode = overlays[0] as HTMLElement;
+    expect(blockNode).toHaveTextContent('夏季大促');
+    expect(blockNode.getAttribute('data-block-id')).toBe(BLOCK_ID);
     expect(blockNode.className.split(/\s+/)).toContain('fx3');
     expect(
-      overlay.closest('[data-testid="studio-player-frame"]'),
+      blockNode.closest('[data-testid="studio-player-frame"]'),
     ).not.toBeNull();
   });
 });
