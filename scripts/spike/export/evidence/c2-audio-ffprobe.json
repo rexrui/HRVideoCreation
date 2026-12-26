@@ -1,0 +1,198 @@
+{
+  "metrics": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36",
+    "results": [
+      {
+        "name": "clip3s",
+        "chunkCount": 144,
+        "firstChunkTimestamp": 0,
+        "firstMuxTimestamp": 0,
+        "decoderDescriptionBytes": 2,
+        "primingFrames": 2112,
+        "primingUs": 44000,
+        "tailPaddingFrames": 384,
+        "needsSilenceBed": false,
+        "decodeCount": 1,
+        "muxedBytes": 16056,
+        "rawMuxedBytes": 16056
+      },
+      {
+        "name": "music3s",
+        "chunkCount": 144,
+        "firstChunkTimestamp": 0,
+        "firstMuxTimestamp": 0,
+        "decoderDescriptionBytes": 2,
+        "primingFrames": 2112,
+        "primingUs": 44000,
+        "tailPaddingFrames": 384,
+        "needsSilenceBed": false,
+        "decodeCount": 0,
+        "muxedBytes": 8217
+      },
+      {
+        "name": "silence3s",
+        "chunkCount": 144,
+        "firstChunkTimestamp": 0,
+        "firstMuxTimestamp": 0,
+        "decoderDescriptionBytes": 2,
+        "primingFrames": 2112,
+        "primingUs": 44000,
+        "tailPaddingFrames": 384,
+        "needsSilenceBed": true,
+        "decodeCount": 0,
+        "muxedBytes": 2058
+      }
+    ]
+  },
+  "consoleErrors": [],
+  "evidence": [
+    {
+      "file": "c2-clip3s.mp4",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "aac",
+            "profile": "LC",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "channel_layout": "stereo",
+            "start_time": "0.000000",
+            "duration": "3.072000",
+            "bit_rate": "38703"
+          }
+        ],
+        "format": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration": "3.072000",
+          "size": "16056"
+        }
+      },
+      "packetCount": 144,
+      "firstPackets": [
+        "0.000000,0.000000,0.021333,6",
+        "0.021333,0.021333,0.021333,167",
+        "0.042667,0.042667,0.021333,214"
+      ],
+      "lastPackets": [
+        "3.008000,3.008000,0.021333,149",
+        "3.029333,3.029333,0.021333,138",
+        "3.050667,3.050667,0.021333,6"
+      ]
+    },
+    {
+      "file": "c2-clip3s-raw.mp4",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "aac",
+            "profile": "LC",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "channel_layout": "stereo",
+            "start_time": "0.000000",
+            "duration": "3.072000",
+            "bit_rate": "38703"
+          }
+        ],
+        "format": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration": "3.072000",
+          "size": "16056"
+        }
+      },
+      "packetCount": 144,
+      "firstPackets": [
+        "0.000000,0.000000,0.021333,6",
+        "0.021333,0.021333,0.021333,167",
+        "0.042667,0.042667,0.021333,214"
+      ],
+      "lastPackets": [
+        "3.008000,3.008000,0.021333,149",
+        "3.029333,3.029333,0.021333,138",
+        "3.050667,3.050667,0.021333,6"
+      ]
+    },
+    {
+      "file": "c2-music3s.mp4",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "aac",
+            "profile": "LC",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "channel_layout": "stereo",
+            "start_time": "0.000000",
+            "duration": "3.072000",
+            "bit_rate": "18289"
+          }
+        ],
+        "format": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration": "3.072000",
+          "size": "8217"
+        }
+      },
+      "packetCount": 144,
+      "firstPackets": [
+        "0.000000,0.000000,0.021333,6",
+        "0.021333,0.021333,0.021333,76",
+        "0.042667,0.042667,0.021333,75"
+      ],
+      "lastPackets": [
+        "3.008000,3.008000,0.021333,47",
+        "3.029333,3.029333,0.021333,49",
+        "3.050667,3.050667,0.021333,6"
+      ]
+    },
+    {
+      "file": "c2-silence3s.mp4",
+      "probe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "index": 0,
+            "codec_name": "aac",
+            "profile": "LC",
+            "codec_type": "audio",
+            "sample_rate": "48000",
+            "channels": 2,
+            "channel_layout": "stereo",
+            "start_time": "0.000000",
+            "duration": "3.072000",
+            "bit_rate": "2250"
+          }
+        ],
+        "format": {
+          "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+          "duration": "3.072000",
+          "size": "2058"
+        }
+      },
+      "packetCount": 144,
+      "firstPackets": [
+        "0.000000,0.000000,0.021333,6",
+        "0.021333,0.021333,0.021333,6",
+        "0.042667,0.042667,0.021333,6"
+      ],
+      "lastPackets": [
+        "3.008000,3.008000,0.021333,6",
+        "3.029333,3.029333,0.021333,6",
+        "3.050667,3.050667,0.021333,6"
+      ]
+    }
+  ]
+}
