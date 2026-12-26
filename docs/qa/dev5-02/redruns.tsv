@@ -1,0 +1,12 @@
+01	type	typecheck	2	51714586376	failure	typecheck	MATCH	install:11s circular:12s build:14s typecheck:13s unit:13s lint:20s deps-guard:11s e2e-chrome:49s e2e-chromium:40s e2e-msedge:65s	red-01-type.jpg
+02	any	lint	3	51714946059	failure	lint	MATCH	install:15s build:11s deps-guard:9s unit:20s circular:10s lint:16s typecheck:16s e2e-chrome:43s e2e-msedge:60s e2e-chromium:29s	red-02-any.jpg
+03	circular	circular	4	51715307240	failure	circular	MATCH	install:11s unit:14s deps-guard:10s lint:16s circular:9s build:14s typecheck:14s e2e-chrome:49s e2e-msedge:64s e2e-chromium:33s	red-03-circular.jpg
+04	deps	deps-guard	5	51715671751	failure	deps-guard	MATCH	install:12s deps-guard:10s typecheck:15s lint:22s unit:18s circular:11s build:11s e2e-chrome:38s e2e-msedge:49s e2e-chromium:36s	red-04-deps.jpg
+05	danger	lint	6	51715969905	failure	lint	MATCH	install:10s deps-guard:13s build:12s lint:15s typecheck:14s unit:21s circular:17s e2e-chromium:32s e2e-chrome:40s e2e-msedge:52s	red-05-danger.jpg
+06	innerhtml	lint	7	51716310586	failure	lint	MATCH	install:12s deps-guard:10s typecheck:13s lint:17s unit:19s build:16s circular:10s e2e-chrome:50s e2e-chromium:39s e2e-msedge:78s	red-06-innerhtml.jpg
+07	unit	unit	8	51716692832	failure	unit	MATCH	install:13s unit:19s deps-guard:12s lint:15s circular:10s typecheck:9s build:19s e2e-chromium:32s e2e-msedge:55s e2e-chrome:55s	red-07-unit.jpg
+08	build	build	9	51717090420	failure	build	MATCH	install:13s lint:14s deps-guard:9s circular:12s unit:13s build:10s typecheck:17s e2e-${{ matrix.name }}:0s	red-08-build.jpg
+09	bundle	build	12	51720093783	failure	build	MATCH	install:11s typecheck:12s unit:14s circular:13s build:15s deps-guard:13s lint:26s e2e-${{ matrix.name }}:0s	red-09-bundle.jpg
+10	large	install	13	51720346885	failure	install	MATCH	install:12s build:-1s typecheck:-1s lint:-1s deps-guard:-1s unit:-1s e2e-${{ matrix.name }}:0s circular:-1s	red-10-large.jpg
+11	e2e	e2e-chromium,e2e-chrome,e2e-msedge	10	51717586659	failure	e2e-msedge,e2e-chrome,e2e-chromium	MATCH	install:14s unit:16s typecheck:13s build:18s lint:14s circular:9s deps-guard:13s e2e-msedge:55s e2e-chrome:67s e2e-chromium:40s	red-11-e2e.jpg
+12	prettier	lint	11	51718007575	failure	lint	MATCH	install:12s build:13s typecheck:12s circular:13s deps-guard:11s unit:17s lint:15s e2e-chromium:51s e2e-msedge:53s e2e-chrome:57s	red-12-prettier.jpg

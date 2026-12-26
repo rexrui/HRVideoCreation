@@ -1,0 +1,4 @@
+✕ 发现 1 个 ≥50MB 的 tracked 文件（红线 §9.1）：
+    50.00 MB  .gate-tmp/big.bin
+
+大 fixture 只能经 scripts/fetch-fixtures.mjs 外置下载到 .fixtures-cache/，不入 git。

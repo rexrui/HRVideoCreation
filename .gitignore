@@ -1,0 +1,31 @@
+# 依赖
+node_modules/
+
+# 构建产物
+dist/
+dist-test/
+dist-types/
+.vite/
+*.map
+
+# 覆盖率 / 测试报告
+coverage/
+playwright-report/
+test-results/
+
+# 外置大 fixture（SHA-256 校验，scripts/fetch-fixtures.mjs）
+.fixtures-cache/
+
+# 其他 lockfile（统一 pnpm，禁止并行 lock，SA-03 §1.1）
+package-lock.json
+yarn.lock
+
+# 本地覆盖
+*.local
+
+# 系统/编辑器
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

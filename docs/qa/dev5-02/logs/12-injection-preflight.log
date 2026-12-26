@@ -1,0 +1,623 @@
+$ pnpm ci:check
+
+> hrvideo-creation@0.0.0 ci:check /private/tmp/ciproof
+> pnpm typecheck && pnpm lint && pnpm madge && pnpm check:deps && pnpm check:large-files && pnpm test:unit && pnpm build && pnpm check:bundle
+
+
+> hrvideo-creation@0.0.0 typecheck /private/tmp/ciproof
+> tsc -b --force
+
+
+> hrvideo-creation@0.0.0 lint /private/tmp/ciproof
+> eslint . --report-unused-disable-directives && prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> hrvideo-creation@0.0.0 madge /private/tmp/ciproof
+> madge --circular --extensions ts,tsx packages apps/web/src --ts-config tsconfig.base.json
+
+- Finding files
+Processed 114 files (478ms) 
+
+✔ No circular dependency found!
+
+
+> hrvideo-creation@0.0.0 check:deps /private/tmp/ciproof
+> node scripts/check-deps.mjs
+
+deps-guard：workspace 运行时依赖清单
+  @hrvs/web: @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities, react, react-dom
+  @hrvs/constants: （零运行时依赖）
+  @hrvs/core: @hrvs/constants
+白名单（ADR-0010 §2）：react, react-dom, @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities, idb, clsx
+
+deps-guard 通过：无白名单外运行时依赖，内部依赖边全部合规。
+
+> hrvideo-creation@0.0.0 check:large-files /private/tmp/ciproof
+> node scripts/check-large-files.mjs
+
+check-large-files 通过：151 个 tracked 文件均 < 50MB。
+
+> hrvideo-creation@0.0.0 test:unit /private/tmp/ciproof
+> vitest run --coverage
+
+ DEPRECATED  The workspace file is deprecated and will be removed in the next major. Please, use the `test.projects` field in the root config file instead.
+
+ RUN  v3.2.7 /private/tmp/ciproof
+      Coverage enabled with v8
+
+ ↓ |@hrvs/core| src/dto/dto.test.ts (14 tests | 14 skipped)
+ ↓ |@hrvs/core| src/command/commands.test.ts (18 tests | 18 skipped)
+ ✓ |@hrvs/constants| src/numeric.test.ts (4 tests) 2ms
+ ✓ |@hrvs/constants| src/music.test.ts (9 tests) 7ms
+ ✓ |@hrvs/constants| src/fx.test.ts (9 tests) 6ms
+ ✓ |@hrvs/core| src/model/ids.test.ts (5 tests) 26ms
+ ✓ |@hrvs/core| src/selectors/geometry.test.ts (4 tests) 2ms
+ ✓ |@hrvs/core| src/model/time.test.ts (7 tests) 7ms
+ ✓ |@hrvs/core| src/batch/validate.test.ts (8 tests | 5 skipped) 5ms
+ ↓ |@hrvs/core| src/selectors/selectors.test.ts (9 tests | 9 skipped)
+ ✓ |@hrvs/core| src/probe/revalidate.test.ts (8 tests | 7 skipped) 2ms
+ ✓ |web-dom| src/features/shell/EditorShell.test.tsx (1 test) 17ms
+ ✓ |web-dom| src/features/dnd-probe/DndProbe.test.tsx (2 tests) 48ms
+
+ Test Files  10 passed | 3 skipped (13)
+      Tests  45 passed | 53 todo (98)
+   Start at  11:00:28
+   Duration  1.46s (transform 304ms, setup 256ms, collect 716ms, tests 121ms, environment 434ms, prepare 1.42s)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   25.84 |    71.21 |   67.28 |   25.84 |                   
+ ciproof           |       0 |       50 |      50 |       0 |                   
+  ...ght.config.ts |       0 |        0 |       0 |       0 | 1-47              
+  ...ge-presets.ts |       0 |      100 |     100 |       0 | 26-39             
+ ...f/apps/web/src |       0 |        0 |       0 |       0 |                   
+  App.tsx          |       0 |        0 |       0 |       0 | 1-26              
+  main.tsx         |       0 |        0 |       0 |       0 | 1-17              
+ ...ures/dnd-probe |   97.26 |       90 |     100 |   97.26 |                   
+  DndProbe.tsx     |   97.26 |       90 |     100 |   97.26 | 83-84             
+ ...features/shell |     100 |      100 |     100 |     100 |                   
+  EditorShell.tsx  |     100 |      100 |     100 |     100 |                   
+ ...s/web/src/test |     100 |      100 |     100 |     100 |                   
+  setup.ts         |     100 |      100 |     100 |     100 |                   
+ ...nts/dist-types |       0 |        0 |       0 |       0 |                   
+  fx.js            |       0 |        0 |       0 |       0 | 1-267             
+  index.js         |       0 |        0 |       0 |       0 | 1-7               
+  music.js         |       0 |        0 |       0 |       0 | 1-147             
+  numeric.js       |       0 |        0 |       0 |       0 | 1-32              
+ .../constants/src |     100 |      100 |     100 |     100 |                   
+  fx.ts            |     100 |      100 |     100 |     100 |                   
+  index.ts         |     100 |      100 |     100 |     100 |                   
+  music.ts         |     100 |      100 |     100 |     100 |                   
+  numeric.ts       |     100 |      100 |     100 |     100 |                   
+ ...ore/dist-types |       0 |       25 |      25 |       0 |                   
+  index.js         |       0 |        0 |       0 |       0 | 1-43              
+  kernel.js        |       0 |        0 |       0 |       0 | 1-8               
+  ...mplemented.js |       0 |        0 |       0 |       0 | 1-13              
+  warnings.js      |       0 |        0 |       0 |       0 |                   
+ ...st-types/batch |       0 |       50 |      50 |       0 |                   
+  template.js      |       0 |        0 |       0 |       0 |                   
+  validate.js      |       0 |        0 |       0 |       0 | 1-29              
+ ...-types/command |       0 |       80 |      80 |       0 |                   
+  commands.js      |       0 |        0 |       0 |       0 |                   
+  composite.js     |       0 |        0 |       0 |       0 | 1-8               
+  editSession.js   |       0 |        0 |       0 |       0 |                   
+  history.js       |       0 |        0 |       0 |       0 |                   
+  transient.js     |       0 |        0 |       0 |       0 |                   
+ ...ist-types/diag |       0 |        0 |       0 |       0 |                   
+  debugSurface.js  |       0 |        0 |       0 |       0 | 1-5               
+ ...dist-types/dto |       0 |        0 |       0 |       0 |                   
+  guards.js        |       0 |        0 |       0 |       0 | 1-18              
+  mappers.js       |       0 |        0 |       0 |       0 | 1-19              
+  migrate.js       |       0 |        0 |       0 |       0 | 1-8               
+  types.js         |       0 |        0 |       0 |       0 | 1-3               
+ ...dist-types/idb |       0 |        0 |       0 |       0 |                   
+  records.js       |       0 |        0 |       0 |       0 | 1-20              
+ ...st-types/model |       0 |       40 |      40 |       0 |                   
+  ids.js           |       0 |        0 |       0 |       0 | 1-49              
+  media.js         |       0 |        0 |       0 |       0 |                   
+  project.js       |       0 |        0 |       0 |       0 |                   
+  quarantine.js    |       0 |        0 |       0 |       0 | 1-3               
+  time.js          |       0 |        0 |       0 |       0 | 1-33              
+ ...types/playback |       0 |        0 |       0 |       0 |                   
+  playbackFsm.js   |       0 |        0 |       0 |       0 | 1-9               
+ ...st-types/ports |       0 |    55.55 |   55.55 |       0 |                   
+  ai.js            |       0 |        0 |       0 |       0 | 1-4               
+  audioPreview.js  |       0 |        0 |       0 |       0 |                   
+  index.js         |       0 |        0 |       0 |       0 | 1-2               
+  media.js         |       0 |        0 |       0 |       0 |                   
+  merchant.js      |       0 |        0 |       0 |       0 | 1-4               
+  navigation.js    |       0 |        0 |       0 |       0 |                   
+  render.js        |       0 |        0 |       0 |       0 |                   
+  seams.js         |       0 |        0 |       0 |       0 |                   
+  storage.js       |       0 |        0 |       0 |       0 | 1-8               
+ ...st-types/probe |       0 |        0 |       0 |       0 |                   
+  revalidate.js    |       0 |        0 |       0 |       0 | 1-16              
+ ...ypes/selectors |       0 |        0 |       0 |       0 |                   
+  geometry.js      |       0 |        0 |       0 |       0 | 1-40              
+  index.js         |       0 |        0 |       0 |       0 | 1-46              
+ ...pes/validation |       0 |        0 |       0 |       0 |                   
+  trim.js          |       0 |        0 |       0 |       0 | 1-13              
+ ...kages/core/src |   29.54 |      100 |     100 |   29.54 |                   
+  index.ts         |       0 |      100 |     100 |       0 | 5-55              
+  kernel.ts        |       0 |      100 |     100 |       0 | 5-45              
+  ...mplemented.ts |     100 |      100 |     100 |     100 |                   
+  warnings.ts      |       0 |        0 |       0 |       0 |                   
+ ...core/src/batch |     100 |      100 |     100 |     100 |                   
+  template.ts      |       0 |        0 |       0 |       0 |                   
+  validate.ts      |     100 |      100 |     100 |     100 |                   
+ ...re/src/command |       0 |      100 |     100 |       0 |                   
+  commands.ts      |       0 |        0 |       0 |       0 |                   
+  composite.ts     |       0 |      100 |     100 |       0 | 8-31              
+  editSession.ts   |       0 |        0 |       0 |       0 |                   
+  history.ts       |       0 |        0 |       0 |       0 |                   
+  transient.ts     |       0 |        0 |       0 |       0 |                   
+ .../core/src/diag |       0 |      100 |     100 |       0 |                   
+  debugSurface.ts  |       0 |      100 |     100 |       0 | 41-44             
+ ...s/core/src/dto |       0 |      100 |     100 |       0 |                   
+  guards.ts        |       0 |      100 |     100 |       0 | 5-23              
+  mappers.ts       |       0 |      100 |     100 |       0 | 4-49              
+  migrate.ts       |       0 |      100 |     100 |       0 | 5-32              
+  types.ts         |       0 |      100 |     100 |       0 | 13-93             
+ ...s/core/src/idb |       0 |      100 |     100 |       0 |                   
+  records.ts       |       0 |      100 |     100 |       0 | 8-75              
+ ...core/src/model |     100 |    92.85 |     100 |     100 |                   
+  ids.ts           |     100 |    92.85 |     100 |     100 | 60                
+  media.ts         |       0 |        0 |       0 |       0 |                   
+  project.ts       |       0 |        0 |       0 |       0 |                   
+  quarantine.ts    |       0 |        0 |       0 |       0 |                   
+  time.ts          |     100 |     90.9 |     100 |     100 | 34                
+ ...e/src/playback |       0 |      100 |     100 |       0 |                   
+  playbackFsm.ts   |       0 |      100 |     100 |       0 | 5-32              
+ ...core/src/ports |       0 |      100 |     100 |       0 |                   
+  ai.ts            |       0 |        0 |       0 |       0 |                   
+  audioPreview.ts  |       0 |        0 |       0 |       0 |                   
+  index.ts         |       0 |      100 |     100 |       0 | 7-30              
+  media.ts         |       0 |        0 |       0 |       0 |                   
+  merchant.ts      |       0 |      100 |     100 |       0 | 7-10              
+  navigation.ts    |       0 |        0 |       0 |       0 |                   
+  render.ts        |       0 |        0 |       0 |       0 |                   
+  seams.ts         |       0 |        0 |       0 |       0 |                   
+  storage.ts       |       0 |      100 |     100 |       0 | 14-21             
+ ...core/src/probe |     100 |      100 |     100 |     100 |                   
+  revalidate.ts    |     100 |      100 |     100 |     100 |                   
+ .../src/selectors |    30.3 |      100 |     100 |    30.3 |                   
+  geometry.ts      |     100 |      100 |     100 |     100 |                   
+  index.ts         |       0 |      100 |     100 |       0 | 5-140             
+ ...src/validation |       0 |      100 |     100 |       0 |                   
+  trim.ts          |       0 |      100 |     100 |       0 | 5-28              
+ ciproof/scripts   |       0 |        0 |       0 |       0 |                   
+  check-bundle.mjs |       0 |        0 |       0 |       0 | 1-216             
+  check-deps.mjs   |       0 |        0 |       0 |       0 | 1-209             
+  ...rge-files.mjs |       0 |        0 |       0 |       0 | 1-58              
+  ...-licenses.mjs |       0 |        0 |       0 |       0 | 1-106             
+  ...-fixtures.mjs |       0 |        0 |       0 |       0 | 1-230             
+-------------------|---------|----------|---------|---------|-------------------
+
+> hrvideo-creation@0.0.0 build /private/tmp/ciproof
+> pnpm --filter ./apps/web build
+
+
+> @hrvs/web@0.0.0 build /private/tmp/ciproof/apps/web
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 38 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/.vite/manifest.json                0.55 kB │ gzip:  0.22 kB
+dist/index.html                         0.57 kB │ gzip:  0.32 kB
+dist/assets/index-Cz0QwDzc.css          1.65 kB │ gzip:  0.77 kB
+dist/assets/index-B6DF_NhC.js           3.47 kB │ gzip:  1.84 kB
+dist/assets/vendor-dnd-Bs28lN7d.js     45.39 kB │ gzip: 15.19 kB
+dist/assets/vendor-react-DLtBxoaI.js  221.84 kB │ gzip: 69.03 kB
+✓ built in 580ms
+
+> hrvideo-creation@0.0.0 check:bundle /private/tmp/ciproof
+> node scripts/check-bundle.mjs
+
+包体积门禁（gzip，ADR-0010 §3）
+  app               1.80 KB  assets/index-B6DF_NhC.js
+  css               0.75 KB  assets/index-Cz0QwDzc.css
+  vendor-dnd       14.81 KB  assets/vendor-dnd-Bs28lN7d.js
+  vendor-react     67.26 KB  assets/vendor-react-DLtBxoaI.js
+
+  vendor-react     67.26 KB / 硬上限 70 KB ✓
+  vendor-dnd       14.81 KB / 硬上限 50 KB ✓
+  app               1.80 KB / 硬上限 380 KB ✓
+  css               0.75 KB / 硬上限 60 KB ✓
+
+  JS 初包合计  83.88 KB（工程目标 ≤310，预警 >640，硬失败 ≥800）
+  CSS 合计     0.75 KB（硬上限 60）
+  public/ 资产 0.00 KB（硬上限 100）
+  ✓ 处于 ≤310KB 工程目标区间
+
+报告：apps/web/dist/bundle-stats.json
+PASS  baseline ci:check green
+$ pnpm typecheck
+
+> hrvideo-creation@0.0.0 typecheck /private/tmp/ciproof
+> tsc -b --force
+
+packages/core/src/index.ts(57,7): error TS2322: Type 'string' is not assignable to type 'number'.
+ ELIFECYCLE  Command failed with exit code 2.
+PASS  01 type -> typecheck RED
+$ pnpm exec eslint packages/core/src/index.ts
+
+/private/tmp/ciproof/packages/core/src/index.ts
+  57:7  error  '__ciProofType' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (1 error, 0 warnings)
+
+FAIL  01 type :: eslint also red
+$ pnpm exec prettier --check packages/core/src/index.ts
+Checking formatting...
+All matched files use Prettier code style!
+PASS  01 type -> prettier still green
+$ pnpm lint
+
+> hrvideo-creation@0.0.0 lint /private/tmp/ciproof
+> eslint . --report-unused-disable-directives && prettier --check .
+
+
+/private/tmp/ciproof/packages/core/src/ci-proof-any.ts
+  1:28  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+✖ 1 problem (1 error, 0 warnings)
+
+ ELIFECYCLE  Command failed with exit code 1.
+PASS  02 any -> lint RED
+$ pnpm typecheck
+
+> hrvideo-creation@0.0.0 typecheck /private/tmp/ciproof
+> tsc -b --force
+
+PASS  02 any -> typecheck green
+$ pnpm madge
+
+> hrvideo-creation@0.0.0 madge /private/tmp/ciproof
+> madge --circular --extensions ts,tsx packages apps/web/src --ts-config tsconfig.base.json
+
+- Finding files
+Processed 117 files (467ms) 
+
+✖ Found 1 circular dependency!
+
+1) packages/core/src/ci-proof-cycle-a.ts > packages/core/src/ci-proof-cycle-b.ts
+
+ ELIFECYCLE  Command failed with exit code 1.
+PASS  03 circular -> madge RED
+$ pnpm typecheck
+
+> hrvideo-creation@0.0.0 typecheck /private/tmp/ciproof
+> tsc -b --force
+
+packages/core/src/ci-proof-cycle-a.ts(2,14): error TS7022: 'a' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.
+packages/core/src/ci-proof-cycle-b.ts(2,14): error TS7022: 'b' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.
+ ELIFECYCLE  Command failed with exit code 2.
+FAIL  03 circular :: typecheck also red
+$ pnpm lint
+
+> hrvideo-creation@0.0.0 lint /private/tmp/ciproof
+> eslint . --report-unused-disable-directives && prettier --check .
+
+
+/private/tmp/ciproof/packages/core/src/ci-proof-cycle-a.ts
+  2:14  error  Unsafe assignment of an `any` value                                                       @typescript-eslint/no-unsafe-assignment
+  2:22  error  Invalid operand for a '+' operation. Operands must each be a number or string. Got `any`  @typescript-eslint/restrict-plus-operands
+
+/private/tmp/ciproof/packages/core/src/ci-proof-cycle-b.ts
+  2:14  error  Unsafe assignment of an `any` value  @typescript-eslint/no-unsafe-assignment
+
+✖ 3 problems (3 errors, 0 warnings)
+
+ ELIFECYCLE  Command failed with exit code 1.
+FAIL  03 circular :: lint also red
+$ pnpm --filter @hrvs/web add axios@^1
+.                                        |  WARN  `node_modules` is present. Lockfile only installation will make it out-of-date
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 398, reused 0, downloaded 0, added 0
+Progress: resolved 584, reused 0, downloaded 0, added 0
+Progress: resolved 585, reused 0, downloaded 0, added 0, done
+ WARN  Issues with peer dependencies found
+.
+└─┬ @eslint/js 10.0.1
+  └── ✕ unmet peer eslint@^10.0.0: found 9.39.4
+
+.                                        |  +10 +
+Done in 4.2s using pnpm v9.15.9
+$ pnpm check:deps
+
+> hrvideo-creation@0.0.0 check:deps /private/tmp/ciproof
+> node scripts/check-deps.mjs
+
+deps-guard：workspace 运行时依赖清单
+  @hrvs/web: @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities, axios, react, react-dom
+  @hrvs/constants: （零运行时依赖）
+  @hrvs/core: @hrvs/constants
+白名单（ADR-0010 §2）：react, react-dom, @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities, idb, clsx
+
+deps-guard 失败（1 项）：
+  ✕ @hrvs/web → axios@^1：不在 ADR-0010 §2 七包白名单内（HTTP 客户端：P1 零网络调用）
+ ELIFECYCLE  Command failed with exit code 1.
+PASS  04 axios -> deps-guard RED
+$ pnpm --filter @hrvs/web build
+
+> @hrvs/web@0.0.0 build /private/tmp/ciproof/apps/web
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 38 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/.vite/manifest.json                0.55 kB │ gzip:  0.22 kB
+dist/index.html                         0.57 kB │ gzip:  0.32 kB
+dist/assets/index-Cz0QwDzc.css          1.65 kB │ gzip:  0.77 kB
+dist/assets/index-B6DF_NhC.js           3.47 kB │ gzip:  1.84 kB
+dist/assets/vendor-dnd-Bs28lN7d.js     45.39 kB │ gzip: 15.19 kB
+dist/assets/vendor-react-DLtBxoaI.js  221.84 kB │ gzip: 69.03 kB
+✓ built in 565ms
+PASS  04 axios -> build green
+$ pnpm install --frozen-lockfile
+Scope: all 4 workspace projects
+Lockfile is up to date, resolution step is skipped
+Already up to date
+
+Done in 516ms using pnpm v9.15.9
+$ pnpm lint
+
+> hrvideo-creation@0.0.0 lint /private/tmp/ciproof
+> eslint . --report-unused-disable-directives && prettier --check .
+
+
+/private/tmp/ciproof/apps/web/src/CiProofDanger.tsx
+  2:15  error  Dangerous property 'dangerouslySetInnerHTML' found  react/no-danger
+
+✖ 1 problem (1 error, 0 warnings)
+
+ ELIFECYCLE  Command failed with exit code 1.
+PASS  05 danger -> lint RED
+$ pnpm typecheck
+
+> hrvideo-creation@0.0.0 typecheck /private/tmp/ciproof
+> tsc -b --force
+
+PASS  05 danger -> typecheck green
+$ pnpm exec prettier --check apps/web/src/CiProofDanger.tsx
+Checking formatting...
+All matched files use Prettier code style!
+PASS  05 danger -> prettier green
+$ pnpm lint
+
+> hrvideo-creation@0.0.0 lint /private/tmp/ciproof
+> eslint . --report-unused-disable-directives && prettier --check .
+
+
+/private/tmp/ciproof/apps/web/src/ci-proof-inner-html.ts
+  2:3  error  禁止 .innerHTML 赋值（react/no-danger 同源红线，ADR-0004）  no-restricted-syntax
+
+✖ 1 problem (1 error, 0 warnings)
+
+ ELIFECYCLE  Command failed with exit code 1.
+PASS  06 innerHTML -> lint RED
+$ pnpm typecheck
+
+> hrvideo-creation@0.0.0 typecheck /private/tmp/ciproof
+> tsc -b --force
+
+PASS  06 innerHTML -> typecheck green
+$ pnpm vitest run packages/core/src/ci-proof.test.ts
+ DEPRECATED  The workspace file is deprecated and will be removed in the next major. Please, use the `test.projects` field in the root config file instead.
+
+ RUN  v3.2.7 /private/tmp/ciproof
+
+ ❯ |@hrvs/core| src/ci-proof.test.ts (1 test | 1 failed) 5ms
+   × ci proof intentional failure 4ms
+     → expected 1 to be 2 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |@hrvs/core| src/ci-proof.test.ts > ci proof intentional failure
+AssertionError: expected 1 to be 2 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 1[39m
+
+ ❯ src/ci-proof.test.ts:4:13
+      2| 
+      3| test('ci proof intentional failure', () => {
+      4|   expect(1).toBe(2);
+       |             ^
+      5| });
+      6| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  11:01:05
+   Duration  250ms (transform 9ms, setup 0ms, collect 9ms, tests 5ms, environment 0ms, prepare 65ms)
+
+PASS  07 unit -> vitest RED
+$ pnpm typecheck
+
+> hrvideo-creation@0.0.0 typecheck /private/tmp/ciproof
+> tsc -b --force
+
+PASS  07 unit -> typecheck green
+$ pnpm lint
+
+> hrvideo-creation@0.0.0 lint /private/tmp/ciproof
+> eslint . --report-unused-disable-directives && prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+PASS  07 unit -> lint green
+$ pnpm --filter @hrvs/web build
+
+> @hrvs/web@0.0.0 build /private/tmp/ciproof/apps/web
+> vite build
+
+vite v7.3.8 building client environment for production...
+✓ 0 modules transformed.
+✗ Build failed in 17ms
+error during build:
+[vite:build-html] Failed to resolve /src/ci-proof-missing.tsx from /private/tmp/ciproof/apps/web/index.html
+file: /private/tmp/ciproof/apps/web/index.html
+    at file:///private/tmp/ciproof/node_modules/.pnpm/vite@7.3.8_@types+node@22.20.8/node_modules/vite/dist/node/chunks/config.js:24163:64
+    at async Promise.all (index 0)
+    at async Object.handler (file:///private/tmp/ciproof/node_modules/.pnpm/vite@7.3.8_@types+node@22.20.8/node_modules/vite/dist/node/chunks/config.js:24260:5)
+    at async transform (file:///private/tmp/ciproof/node_modules/.pnpm/rollup@4.71.1/node_modules/rollup/dist/es/shared/node-entry.js:23578:16)
+    at async ModuleLoader.addModuleSource (file:///private/tmp/ciproof/node_modules/.pnpm/rollup@4.71.1/node_modules/rollup/dist/es/shared/node-entry.js:23821:32)
+/private/tmp/ciproof/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @hrvs/web@0.0.0 build: `vite build`
+Exit status 1
+PASS  08 build -> vite RED
+$ pnpm lint
+
+> hrvideo-creation@0.0.0 lint /private/tmp/ciproof
+> eslint . --report-unused-disable-directives && prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+PASS  08 build -> lint green
+$ pnpm --filter @hrvs/web build
+
+> @hrvs/web@0.0.0 build /private/tmp/ciproof/apps/web
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 38 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/.vite/manifest.json                0.55 kB │ gzip:  0.22 kB
+dist/index.html                         0.57 kB │ gzip:  0.32 kB
+dist/assets/index-Cz0QwDzc.css          1.65 kB │ gzip:  0.77 kB
+dist/assets/index-B6DF_NhC.js           3.47 kB │ gzip:  1.84 kB
+dist/assets/vendor-dnd-Bs28lN7d.js     45.39 kB │ gzip: 15.19 kB
+dist/assets/vendor-react-DLtBxoaI.js  221.84 kB │ gzip: 69.03 kB
+✓ built in 547ms
+$ BUDGET_FAIL_KB=1 node scripts/check-bundle.mjs
+包体积门禁（gzip，ADR-0010 §3）
+  app               1.80 KB  assets/index-B6DF_NhC.js
+  css               0.75 KB  assets/index-Cz0QwDzc.css
+  vendor-dnd       14.81 KB  assets/vendor-dnd-Bs28lN7d.js
+  vendor-react     67.26 KB  assets/vendor-react-DLtBxoaI.js
+
+  vendor-react     67.26 KB / 硬上限 70 KB ✓
+  vendor-dnd       14.81 KB / 硬上限 50 KB ✓
+  app               1.80 KB / 硬上限 380 KB ✓
+  css               0.75 KB / 硬上限 60 KB ✓
+
+  JS 初包合计  83.88 KB（工程目标 ≤310，预警 >640，硬失败 ≥1）
+  CSS 合计     0.75 KB（硬上限 60）
+  public/ 资产 0.00 KB（硬上限 100）
+✕ JS 初包 gzip 83.88KB ≥ 硬失败线 1KB
+
+报告：apps/web/dist/bundle-stats.json
+PASS  09 bundle -> check-bundle RED
+$ node scripts/check-bundle.mjs
+包体积门禁（gzip，ADR-0010 §3）
+  app               1.80 KB  assets/index-B6DF_NhC.js
+  css               0.75 KB  assets/index-Cz0QwDzc.css
+  vendor-dnd       14.81 KB  assets/vendor-dnd-Bs28lN7d.js
+  vendor-react     67.26 KB  assets/vendor-react-DLtBxoaI.js
+
+  vendor-react     67.26 KB / 硬上限 70 KB ✓
+  vendor-dnd       14.81 KB / 硬上限 50 KB ✓
+  app               1.80 KB / 硬上限 380 KB ✓
+  css               0.75 KB / 硬上限 60 KB ✓
+
+  JS 初包合计  83.88 KB（工程目标 ≤310，预警 >640，硬失败 ≥800）
+  CSS 合计     0.75 KB（硬上限 60）
+  public/ 资产 0.00 KB（硬上限 100）
+  ✓ 处于 ≤310KB 工程目标区间
+
+报告：apps/web/dist/bundle-stats.json
+PASS  09 bundle -> normal threshold green
+$ node scripts/check-large-files.mjs
+check-large-files 通过：151 个 tracked 文件均 < 50MB。
+FAIL  10 large :: did not fail
+$ pnpm exec playwright test --project=chromium
+
+Running 2 tests using 2 workers
+
+  ✓  2 [chromium] › e2e/dnd-probe.spec.ts:9:3 › dnd-kit × React 19 运行时验证 › 指针拖拽两个列表项可交换顺序 (726ms)
+  ✘  1 [chromium] › e2e/smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 (5.6s)
+
+
+  1) [chromium] › e2e/smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 ───────────────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'CI故意失败标题' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'CI故意失败标题' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'CI故意失败标题' })
+
+
+       8 |
+       9 |     await expect(page.getByTestId('editor-empty-state')).toBeVisible();
+    > 10 |     await expect(page.getByRole('heading', { name: 'CI故意失败标题' })).toBeVisible();
+         |                                                                   ^
+      11 |   });
+      12 | });
+      13 |
+        at /private/tmp/ciproof/e2e/smoke-editor.spec.ts:10:67
+
+    attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results/smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-chromium/video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-chromium/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e/smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 ────────────────────────────
+  1 passed (6.8s)
+PASS  11 e2e -> playwright RED
+$ pnpm lint
+
+> hrvideo-creation@0.0.0 lint /private/tmp/ciproof
+> eslint . --report-unused-disable-directives && prettier --check .
+
+Checking formatting...
+[warn] e2e/smoke-editor.spec.ts
+[warn] Code style issues found in the above file. Run Prettier with --write to fix.
+ ELIFECYCLE  Command failed with exit code 1.
+FAIL  11 e2e :: lint also red
+$ pnpm exec eslint apps/web/src/ci-proof-format.ts
+PASS  12 prettier -> eslint green
+$ pnpm exec prettier --check apps/web/src/ci-proof-format.ts
+Checking formatting...
+[warn] apps/web/src/ci-proof-format.ts
+[warn] Code style issues found in the above file. Run Prettier with --write to fix.
+PASS  12 prettier -> prettier RED
+$ pnpm typecheck
+
+> hrvideo-creation@0.0.0 typecheck /private/tmp/ciproof
+> tsc -b --force
+
+PASS  12 prettier -> typecheck green
+DONE

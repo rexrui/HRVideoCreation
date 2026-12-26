@@ -1,0 +1,49 @@
+===== 7. test:unit --coverage =====
+ Test Files  10 passed | 3 skipped (13)
+      Tests  45 passed | 53 todo (98)
+   Duration  1.50s (transform 338ms, setup 358ms, collect 728ms, tests 136ms, environment 832ms, prepare 1.58s)
+ % Coverage report from v8
+All files          |   25.68 |    69.62 |   65.45 |   25.68 |                   
+EXIT=0
+===== 8. build =====
+✓ 38 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/.vite/manifest.json                0.55 kB │ gzip:  0.22 kB
+dist/index.html                         0.57 kB │ gzip:  0.32 kB
+dist/assets/index-Cz0QwDzc.css          1.65 kB │ gzip:  0.77 kB
+dist/assets/index-B6DF_NhC.js           3.47 kB │ gzip:  1.84 kB
+dist/assets/vendor-dnd-Bs28lN7d.js     45.39 kB │ gzip: 15.19 kB
+dist/assets/vendor-react-DLtBxoaI.js  221.84 kB │ gzip: 69.03 kB
+✓ built in 565ms
+EXIT=0
+===== 9. check:bundle =====
+  app               1.80 KB  assets/index-B6DF_NhC.js
+  vendor-dnd       14.81 KB  assets/vendor-dnd-Bs28lN7d.js
+  vendor-react     67.26 KB  assets/vendor-react-DLtBxoaI.js
+  vendor-react     67.26 KB / 硬上限 70 KB ✓
+  vendor-dnd       14.81 KB / 硬上限 50 KB ✓
+  app               1.80 KB / 硬上限 380 KB ✓
+  css               0.75 KB / 硬上限 60 KB ✓
+  JS 初包合计  83.88 KB（工程目标 ≤310，预警 >640，硬失败 ≥800）
+  CSS 合计     0.75 KB（硬上限 60）
+  public/ 资产 0.00 KB（硬上限 100）
+  ✓ 处于 ≤310KB 工程目标区间
+EXIT=0
+===== 10. e2e (chromium) =====
+Running 2 tests using 2 workers
+
+  ✓  2 [chromium] › e2e/smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 (387ms)
+  ✓  1 [chromium] › e2e/dnd-probe.spec.ts:9:3 › dnd-kit × React 19 运行时验证 › 指针拖拽两个列表项可交换顺序 (736ms)
+
+  2 passed (1.9s)
+EXIT=0
+===== 11. fetch-fixtures =====
+
+> hrvideo-creation@0.0.0 fetch-fixtures /Users/RexHua/Documents/DevelopingProject/AI/Orca/VedioCreation/HRVideoCreation
+> node scripts/fetch-fixtures.mjs
+
+[skip] long-h264-1080p-30min：来源待 QA1-02 登记、许可经 Owner/甲SA 确认后填入，禁止私自上传分发。
+
+fetch-fixtures 完成。
+EXIT=0

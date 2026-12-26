@@ -1,0 +1,26 @@
+{
+  "name": "@hrvs/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "HR Video Studio — 纯 TS 编辑内核（模型/命令/选择器/DTO/端口；零 DOM、零框架、零平台 API）",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -b --force"
+  },
+  "dependencies": {
+    "@hrvs/constants": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.7"
+  }
+}

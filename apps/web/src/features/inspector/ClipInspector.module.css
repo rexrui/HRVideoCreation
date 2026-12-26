@@ -1,0 +1,104 @@
+/* DEV3-03 片段属性 Inspector（FR-07；Q1-03 INSP-01～10）。
+   视觉 token 与 features/shell/InspectorPanel.module.css 同源，
+   DEV5-04 集成替换壳骨架后由 shell 布局约束宽高。 */
+
+.inspector {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--ed-radius);
+  background: var(--ed-bg);
+}
+
+.head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 47px;
+  padding: 0 15px;
+  border-bottom: 1px solid var(--ed-line);
+  font-weight: 600;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 15px;
+  overflow: auto;
+}
+
+/* INSP-02 无选中引导（FR-07-6 冻结文案由组件渲染，不在此写文本）。 */
+.empty {
+  margin: 0;
+  color: var(--ed-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* INSP-05 裁剪表单。 */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+}
+
+.nameBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.fieldCaption {
+  color: var(--ed-muted);
+  font-size: 11px;
+}
+
+/* INSP-06 片段名只读展示（非 input；超长省略，title 携带全名）。 */
+.clipName {
+  padding: 6px 8px;
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius);
+  background: var(--ed-input);
+  color: var(--ed-text-strong);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 乙SA 会签 Q1-03 §3.2：探测钳制调整标记（testid studio-trim-adjusted-hint）。 */
+.adjustedHint {
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--ed-warning);
+  border-radius: var(--ed-radius);
+  color: var(--ed-warning);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* INSP-10 字段级错误态（Toast 之外的常驻可见错误）。 */
+.fieldError {
+  margin: 0;
+  color: var(--ed-danger);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* INSP-04 底部阶段说明（FR-07-6 冻结文案）。 */
+.foot {
+  flex: none;
+  padding: 9px 12px;
+  border-top: 1px solid var(--ed-line);
+  color: var(--ed-faint);
+  font-size: 10px;
+  line-height: 1.5;
+}

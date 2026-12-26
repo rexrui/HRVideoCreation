@@ -1,0 +1,19 @@
+{
+  // DEV5-01：project references 根（ADR-0001 §2.5，tsc -b --force）
+  "files": [],
+  "references": [
+    { "path": "./apps/web" },
+    { "path": "./e2e" },
+    { "path": "./tsconfig.tools.json" },
+    // SA-02 骨架已落地（2026-12-25），CI 配置直接纳入。
+    { "path": "./packages/constants" },
+    { "path": "./packages/core" },
+    // DEV1-01 audio 包落地（2026-12-25）：WebAudio 合成试听 + 33 单测。
+    { "path": "./packages/audio" },
+    // DEV4-01 media 包落地（2026-12-25）：探测/并发/超时 + ObjectURL 注册表。
+    { "path": "./packages/media" },
+    // DEV4-03 storage 包落地（2026-12-25）：IDB v1 双 store/LRU-20/双源对账恢复。
+    { "path": "./packages/storage" }
+    // DEV3/DEV4 创建 io 包时逐包追加。
+  ]
+}

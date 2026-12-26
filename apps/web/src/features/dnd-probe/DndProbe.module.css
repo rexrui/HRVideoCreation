@@ -1,0 +1,42 @@
+.page {
+  max-width: 480px;
+  margin: 48px auto;
+  padding: 0 16px;
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.hint {
+  margin: 0 0 16px;
+  color: var(--ed-muted);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  padding: 10px 14px;
+  background: var(--ed-input);
+  border: 1px solid var(--ed-line);
+  border-radius: 6px;
+  cursor: grab;
+  user-select: none;
+}
+
+.row:active {
+  cursor: grabbing;
+}
+
+.order {
+  margin-top: 16px;
+  color: var(--ed-muted);
+}

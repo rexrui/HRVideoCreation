@@ -1,0 +1,33 @@
+{
+  "_comment": "外置大 fixture 清单（SA-03 §5.2；fetch-fixtures.mjs 消费）。仅元数据入仓，媒体禁止入库（红线 §9.1）。QA1-02 v1.0（2026-12-25）：两条均提供本地 ffmpeg 可复现生成方案（generate 字段），URL 仍为占位，来源/license 待 Owner/PM 确认后填真实值；--generate 支持为 TSR-7 测试支持需求（DEV5 扩展 fetch-fixtures.mjs）。",
+  "fixtures": [
+    {
+      "id": "large-h264-1080p-1gb",
+      "dataId": "F-H",
+      "url": "https://fixtures.placeholder.invalid/large-h264-1080p-1gb.mp4",
+      "placeholder": true,
+      "sha256": "",
+      "bytes": null,
+      "minBytes": 1073741824,
+      "generate": "bash fixtures/tools/generate-large.sh large-h264-1080p-1gb",
+      "spec": "H.264/mp4，1920x1080，约 90s，高码率（目标 ≥1GB），AAC 音轨，+faststart；合成画面 testsrc2+noise",
+      "source": "本地 ffmpeg 生成（QA1-02，ffmpeg 8.1.2 验证通过）；外部下载源待 Owner/PM 提供",
+      "license": "合成测试画面/合成音（FFmpeg lavfi testsrc2/sine），无第三方版权，可在项目内自由使用与分发",
+      "use": "NFR-PERF-1 / TC-NFR-001：≥1GB 单文件导入卡片出现 ≤300ms；nightly/manual，不进 PR 门禁（ADR-0010 §4）"
+    },
+    {
+      "id": "long-h264-720p-30min",
+      "dataId": "F-I",
+      "url": "https://fixtures.placeholder.invalid/long-h264-720p-30min.mp4",
+      "placeholder": true,
+      "sha256": "",
+      "bytes": null,
+      "minBytes": null,
+      "generate": "bash fixtures/tools/generate-large.sh long-h264-720p-30min",
+      "spec": "H.264/mp4，1280x720，精确 1800s（30 分钟），2.5Mbps（约 560MB），AAC 音轨，+faststart；合成画面 testsrc2",
+      "source": "本地 ffmpeg 生成（QA1-02，ffmpeg 8.1.2）；外部下载源待 Owner/PM 提供",
+      "license": "合成测试画面/合成音（FFmpeg lavfi testsrc2/sine），无第三方版权，可在项目内自由使用与分发",
+      "use": "NFR-PERF-2/4 / TC-NFR-002/004：30 分钟工程帧率、200 轮长会话内存与计数归零；TC-BAT/TC-PLY 长素材；nightly/manual"
+    }
+  ]
+}

@@ -1,0 +1,631 @@
+tsr9-chromium	Set up job	﻿2026-12-25T05:04:28.4952629Z Current runner version: '2.338.2'
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4977963Z ##[group]Runner Image Provisioner
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4978841Z Hosted Compute Agent
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4979409Z Version: 20261207.648
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4980023Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4980718Z Build Date: 2026-12-07T12:11:09Z
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4981329Z Worker ID: {73a188bd-a710-4f23-82d3-4bad65b9fbf1}
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4981966Z Region: westus3
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4982472Z Cloud: Azure
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4982969Z ##[endgroup]
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4984357Z ##[group]Operating System
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4984922Z Ubuntu
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4985526Z 26.04.1
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4986050Z LTS
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4986535Z ##[endgroup]
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4987070Z ##[group]Runner Image
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4987608Z Image: ubuntu-26.04
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4988095Z Version: 20261214.36.1
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4989063Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4990663Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4991591Z ##[endgroup]
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4992623Z ##[group]GITHUB_TOKEN Permissions
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4994884Z Contents: read
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4995561Z Metadata: read
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4996124Z ##[endgroup]
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4998206Z Secret source: Actions
+tsr9-chromium	Set up job	2026-12-25T05:04:28.4999133Z Cache mode: write
+tsr9-chromium	Set up job	2026-12-25T05:04:28.5000163Z Prepare workflow directory
+tsr9-chromium	Set up job	2026-12-25T05:04:28.5428030Z Prepare all required actions
+tsr9-chromium	Set up job	2026-12-25T05:04:28.5497597Z Getting action download info
+tsr9-chromium	Set up job	2026-12-25T05:04:28.9878274Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+tsr9-chromium	Set up job	2026-12-25T05:04:29.1106900Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+tsr9-chromium	Set up job	2026-12-25T05:04:29.1662847Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+tsr9-chromium	Set up job	2026-12-25T05:04:29.2252862Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+tsr9-chromium	Set up job	2026-12-25T05:04:29.4200061Z Complete job name: tsr9-chromium
+tsr9-chromium	Run actions/checkout@v4	﻿2026-12-25T05:04:29.5025080Z ##[group]Run actions/checkout@v4
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.5026418Z with:
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.5026990Z   repository: rexrui/HRVideoCreation
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.5031562Z   token: ***
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.5032054Z   ssh-strict: true
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.5032551Z   ssh-user: git
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.5033059Z   persist-credentials: true
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.5033613Z   clean: true
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.5034135Z   sparse-checkout-cone-mode: true
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.5034754Z   fetch-depth: 1
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.5035455Z   fetch-tags: false
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.5035961Z   show-progress: true
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.5036464Z   lfs: false
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.5036923Z   submodules: false
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.5037429Z   set-safe-directory: true
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.5038004Z   allow-unsafe-pr-checkout: false
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.5038946Z env:
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.5039407Z   TSR9_VERIFY: 1
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.5039887Z ##[endgroup]
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6331740Z Syncing repository: rexrui/HRVideoCreation
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6334823Z ##[group]Getting Git version info
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6336446Z Working directory is '/home/runner/work/HRVideoCreation/HRVideoCreation'
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6337810Z [command]/usr/bin/git version
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6338588Z git version 2.56.1
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6360862Z ##[endgroup]
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6382274Z Temporarily overriding HOME='/home/runner/work/_temp/ebd76ede-b6db-4452-abb7-aa617cc94064' before making global git config changes
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6384027Z Adding repository directory to the temporary git global config as a safe directory
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6386268Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/HRVideoCreation/HRVideoCreation
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6454360Z Deleting the contents of '/home/runner/work/HRVideoCreation/HRVideoCreation'
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6459086Z ##[group]Initializing the repository
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6464843Z [command]/usr/bin/git init /home/runner/work/HRVideoCreation/HRVideoCreation
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6569721Z hint: Using 'master' as the name for the initial branch. This default branch name
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6571911Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6573297Z hint: to use in all of your new repositories, which will suppress this warning,
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6574101Z hint: call:
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6574573Z hint:
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6575172Z hint: 	git config --global init.defaultBranch <name>
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6577144Z hint:
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6578332Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6579723Z hint: 'development'. The just-created branch can be renamed via this command:
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6580601Z hint:
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6581493Z hint: 	git branch -m <name>
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6583649Z hint:
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6585539Z hint: Disable this message with "git config set advice.defaultBranchName false"
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6591513Z Initialized empty Git repository in /home/runner/work/HRVideoCreation/HRVideoCreation/.git/
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6615485Z [command]/usr/bin/git remote add origin https://github.com/rexrui/HRVideoCreation
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6685076Z ##[endgroup]
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6688501Z ##[group]Disabling automatic garbage collection
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6698810Z [command]/usr/bin/git config --local gc.auto 0
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6752931Z ##[endgroup]
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6753853Z ##[group]Setting up auth
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6754770Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.6788259Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.7218290Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.7251016Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.7481146Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.7511923Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.7726655Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.7759718Z ##[endgroup]
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.7761882Z ##[group]Fetching the repository
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:29.7771351Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +81b21d3875940d1d990dc89dfb382a01b774f1df:refs/remotes/pull/1/merge
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5515916Z From https://github.com/rexrui/HRVideoCreation
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5518162Z  * [new ref]         81b21d3875940d1d990dc89dfb382a01b774f1df -> pull/1/merge
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5522491Z ##[endgroup]
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5524159Z ##[group]Determining the checkout info
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5526132Z ##[endgroup]
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5528733Z [command]/usr/bin/git sparse-checkout disable
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5578631Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5607271Z ##[group]Checking out the ref
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5611105Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/1/merge
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5904699Z Note: switching to 'refs/remotes/pull/1/merge'.
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5905985Z 
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5906777Z You are in 'detached HEAD' state. You can look around, make experimental
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5908744Z changes and commit them, and you can discard any commits you make in this
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5910657Z state without impacting any branches by switching back to a branch.
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5912399Z 
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5913192Z If you want to create a new branch to retain commits you create, you may
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5914924Z do so (now or later) by using -c with the switch command. Example:
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5916195Z 
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5916638Z   git switch -c <new-branch-name>
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5917390Z 
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5917938Z Or undo this operation with:
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5918723Z 
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5919235Z   git switch -
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5919878Z 
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5920909Z Turn off this advice by setting config variable advice.detachedHead to false
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5922305Z 
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5924090Z HEAD is now at 81b21d3 Merge dd88fadf46668867b820d49b38f50300bd805ab1 into c9ea4b7028e18ffd6fe8ececb23af75d727f71d5
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5929169Z ##[endgroup]
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5958394Z [command]/usr/bin/git log -1 --format=%H
+tsr9-chromium	Run actions/checkout@v4	2026-12-25T05:04:30.5980937Z 81b21d3875940d1d990dc89dfb382a01b774f1df
+tsr9-chromium	Run actions/setup-node@v4	﻿2026-12-25T05:04:30.6352743Z ##[group]Run actions/setup-node@v4
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:30.6353978Z with:
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:30.6354849Z   node-version: 22.x
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:30.6355952Z   always-auth: false
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:30.6356935Z   check-latest: false
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:30.6366213Z   token: ***
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:30.6367086Z env:
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:30.6367902Z   TSR9_VERIFY: 1
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:30.6368792Z ##[endgroup]
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:30.7860894Z Found in cache @ /opt/hostedtoolcache/node/22.24.0/x64
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:30.7864923Z (node:2337) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:30.7869483Z (Use `node --trace-deprecation ...` to show where the warning was created)
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:30.7873161Z ##[group]Environment details
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.1743965Z node: v22.24.0
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.1749066Z npm: 10.9.9
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.1751919Z yarn: 1.22.22
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.1755021Z ##[endgroup]
+tsr9-chromium	Run corepack enable	﻿2026-12-25T05:04:31.1932445Z ##[group]Run corepack enable
+tsr9-chromium	Run corepack enable	2026-12-25T05:04:31.1933764Z ^[[36;1mcorepack enable^[[0m
+tsr9-chromium	Run corepack enable	2026-12-25T05:04:31.1971438Z shell: /usr/bin/bash -e {0}
+tsr9-chromium	Run corepack enable	2026-12-25T05:04:31.1972502Z env:
+tsr9-chromium	Run corepack enable	2026-12-25T05:04:31.1973280Z   TSR9_VERIFY: 1
+tsr9-chromium	Run corepack enable	2026-12-25T05:04:31.1974118Z ##[endgroup]
+tsr9-chromium	Run actions/setup-node@v4	﻿2026-12-25T05:04:31.3184089Z ##[group]Run actions/setup-node@v4
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.3185173Z with:
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.3186432Z   node-version: 22.x
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.3187292Z   cache: pnpm
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.3188086Z   always-auth: false
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.3188939Z   check-latest: false
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.3196944Z   token: ***
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.3197718Z env:
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.3198448Z   TSR9_VERIFY: 1
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.3199276Z ##[endgroup]
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.4711185Z Found in cache @ /opt/hostedtoolcache/node/22.24.0/x64
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.4715065Z (node:2381) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.4719346Z (Use `node --trace-deprecation ...` to show where the warning was created)
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.4723815Z ##[group]Environment details
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.5650644Z [warning]This project is configured to use pnpm because /home/runner/work/HRVideoCreation/HRVideoCreation/package.json has a "packageManager" field
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.5654907Z 
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.5777660Z node: v22.24.0
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.5780099Z npm: 10.9.9
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.5782285Z yarn: 
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.5785066Z ##[endgroup]
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.5806875Z [command]/opt/hostedtoolcache/node/22.24.0/x64/bin/pnpm store path --silent
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:31.6390669Z ! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-9.15.9.tgz
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:32.6247421Z /home/runner/.local/share/pnpm/store/v3
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:32.8569215Z Cache hit for: node-cache-Linux-x64-pnpm-a3d65565439f11a363640e7eb686b075855bc2dae0976a5ebfc2e6b877d8dd43
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:32.8680992Z (node:2381) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:33.9713441Z Received 42351643 of 42351643 (100.0%), 44.8 MBs/sec
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:33.9714263Z Cache Size: ~40 MB (42351643 B)
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:33.9852773Z [command]/usr/bin/tar -xf /home/runner/work/_temp/6047525f-80a6-405d-84c5-d7cdbc2488c2/cache.tzst -P -C /home/runner/work/HRVideoCreation/HRVideoCreation --use-compress-program unzstd
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:34.4202586Z Cache restored successfully
+tsr9-chromium	Run actions/setup-node@v4	2026-12-25T05:04:34.4224448Z Cache restored from key: node-cache-Linux-x64-pnpm-a3d65565439f11a363640e7eb686b075855bc2dae0976a5ebfc2e6b877d8dd43
+tsr9-chromium	Run pnpm install --frozen-lockfile	﻿2026-12-25T05:04:34.4435851Z ##[group]Run pnpm install --frozen-lockfile
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:34.4436297Z ^[[36;1mpnpm install --frozen-lockfile^[[0m
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:34.4458990Z shell: /usr/bin/bash -e {0}
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:34.4459297Z env:
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:34.4459537Z   TSR9_VERIFY: 1
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:34.4459754Z ##[endgroup]
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:34.7815145Z Scope: all 4 workspace projects
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:34.8242878Z Lockfile is up to date, resolution step is skipped
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:34.8670919Z Progress: resolved 1, reused 0, downloaded 0, added 0
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:34.9552509Z Packages: +504
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:34.9581168Z ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:35.5553910Z Progress: resolved 504, reused 504, downloaded 0, added 504, done
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0642961Z 
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0643815Z devDependencies:
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0644327Z + @eslint/js 10.0.1
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0644770Z + @playwright/test 1.66.1
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0645509Z + @testing-library/jest-dom 6.10.0
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0646190Z + @testing-library/react 16.3.3
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0646752Z + @testing-library/user-event 14.6.15
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0647313Z + @types/node 22.20.8
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0647739Z + @types/react 19.3.4
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0648149Z + @types/react-dom 19.3.0
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0648617Z + @vitejs/plugin-react 5.2.0
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0649125Z + @vitest/coverage-v8 3.2.7
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0649534Z + eslint 9.39.4
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0649973Z + eslint-config-prettier 10.2.0
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0650498Z + eslint-plugin-import-x 4.20.4
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0651086Z + eslint-plugin-react 7.37.5
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0651654Z + eslint-plugin-react-hooks 5.2.0
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0652137Z + globals 15.15.0
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0652544Z + happy-dom 21.0.4
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0652930Z + madge 8.0.0
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0653330Z + prettier 3.10.3
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0653760Z + typescript 5.9.3
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0654239Z + typescript-eslint 8.77.0
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0654718Z + vite 7.3.8
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0655136Z + vitest 3.2.7
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0655536Z 
+tsr9-chromium	Run pnpm install --frozen-lockfile	2026-12-25T05:04:36.0884121Z Done in 1.5s using pnpm v9.15.9
+tsr9-chromium	Cache Playwright browsers	﻿2026-12-25T05:04:36.1640667Z ##[group]Run actions/cache@v4
+tsr9-chromium	Cache Playwright browsers	2026-12-25T05:04:36.1640944Z with:
+tsr9-chromium	Cache Playwright browsers	2026-12-25T05:04:36.1641161Z   path: ~/.cache/ms-playwright
+tsr9-chromium	Cache Playwright browsers	2026-12-25T05:04:36.1641639Z   key: playwright-tsr9-Linux-a3d65565439f11a363640e7eb686b075855bc2dae0976a5ebfc2e6b877d8dd43
+tsr9-chromium	Cache Playwright browsers	2026-12-25T05:04:36.1642159Z   enableCrossOsArchive: false
+tsr9-chromium	Cache Playwright browsers	2026-12-25T05:04:36.1642423Z   fail-on-cache-miss: false
+tsr9-chromium	Cache Playwright browsers	2026-12-25T05:04:36.1642664Z   lookup-only: false
+tsr9-chromium	Cache Playwright browsers	2026-12-25T05:04:36.1642883Z   save-always: false
+tsr9-chromium	Cache Playwright browsers	2026-12-25T05:04:36.1643086Z env:
+tsr9-chromium	Cache Playwright browsers	2026-12-25T05:04:36.1643280Z   TSR9_VERIFY: 1
+tsr9-chromium	Cache Playwright browsers	2026-12-25T05:04:36.1643481Z ##[endgroup]
+tsr9-chromium	Cache Playwright browsers	2026-12-25T05:04:36.2694702Z (node:2464) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+tsr9-chromium	Cache Playwright browsers	2026-12-25T05:04:36.2695853Z (Use `node --trace-deprecation ...` to show where the warning was created)
+tsr9-chromium	Cache Playwright browsers	2026-12-25T05:04:36.4742677Z Cache not found for input keys: playwright-tsr9-Linux-a3d65565439f11a363640e7eb686b075855bc2dae0976a5ebfc2e6b877d8dd43
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	﻿2026-12-25T05:04:36.4836624Z ##[group]Run pnpm exec playwright install --with-deps chromium
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:36.4837111Z ^[[36;1mpnpm exec playwright install --with-deps chromium^[[0m
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:36.4868141Z shell: /usr/bin/bash -e {0}
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:36.4868575Z env:
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:36.4868796Z   TSR9_VERIFY: 1
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:36.4869001Z ##[endgroup]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.2836113Z Installing dependencies...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.2920544Z Switching to root user to install dependencies...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.4459668Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.4622371Z Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.4838777Z Hit:2 http://azure.archive.ubuntu.com/ubuntu resolute InRelease
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.4876682Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.5252068Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.5322852Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.5441408Z Get:7 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [233 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.5696016Z Get:8 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [247 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.5777256Z Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [1091 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.5853181Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [238 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.5855020Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [818 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.5901641Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [186 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.5903171Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [790 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.5971741Z Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [167 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.5973359Z Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [34.5 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.5978290Z Get:16 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [6780 B]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.5988846Z Get:17 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [873 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.6029570Z Get:18 http://azure.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [192 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.6499710Z Get:19 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [628 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.6529976Z Get:20 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [127 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.6540987Z Get:21 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [692 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.6578693Z Get:22 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [148 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.6594856Z Get:23 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [44.6 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:37.6606846Z Get:24 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [8320 B]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:43.1449970Z Fetched 6939 kB in 1s (11.5 MB/s)
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:43.9361055Z Reading package lists...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:43.9637905Z Reading package lists...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1465684Z Building dependency tree...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1472069Z Reading state information...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1816138Z libasound2t64 is already the newest version (1.2.15.3-1ubuntu1.3).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1817194Z libasound2t64 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1817810Z libatk-bridge2.0-0t64 is already the newest version (2.60.4-0ubuntu0.1).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1818708Z libatk-bridge2.0-0t64 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1819625Z libatk1.0-0t64 is already the newest version (2.60.4-0ubuntu0.1).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1821055Z libatk1.0-0t64 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1821896Z libatspi2.0-0t64 is already the newest version (2.60.4-0ubuntu0.1).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1822407Z libatspi2.0-0t64 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1822997Z libcairo2 is already the newest version (1.18.4-3).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1823435Z libcairo2 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1823927Z libcups2t64 is already the newest version (2.4.16-1ubuntu1.6).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1824418Z libcups2t64 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1824916Z libdbus-1-3 is already the newest version (1.16.2-2ubuntu4.1).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1825639Z libdbus-1-3 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1826149Z libdrm2 is already the newest version (2.4.134-3~ubuntu0.26.04.1).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1826629Z libdrm2 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1827103Z libgbm1 is already the newest version (26.2.4-1ubuntu1~26.04.1).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1827572Z libgbm1 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1828057Z libglib2.0-0t64 is already the newest version (2.88.0-1ubuntu0.1).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1828541Z libglib2.0-0t64 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1829048Z libnspr4 is already the newest version (2:4.38.2-1ubuntu1).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1829510Z libnspr4 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1829981Z libnss3 is already the newest version (2:3.120-1ubuntu2.2).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1830435Z libnss3 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1830918Z libx11-6 is already the newest version (2:1.8.13-1ubuntu0.1).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1831375Z libx11-6 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1831821Z libxcb1 is already the newest version (1.17.0-2ubuntu1).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1832263Z libxcb1 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1832747Z libxcomposite1 is already the newest version (1:0.4.6-1build1).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1833242Z libxcomposite1 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1833719Z libxdamage1 is already the newest version (1:1.1.7-1).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1834169Z libxdamage1 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1834643Z libxext6 is already the newest version (2:1.3.4-1build3).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1835088Z libxext6 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1835731Z libxfixes3 is already the newest version (1:6.0.0-2build2).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1836195Z libxfixes3 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1836670Z libxkbcommon0 is already the newest version (1.13.1-1).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1837122Z libxkbcommon0 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1837612Z libxrandr2 is already the newest version (2:1.5.4-1build1).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1838089Z libxrandr2 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1838574Z xvfb is already the newest version (2:21.1.22-1ubuntu1.3).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1839168Z fonts-noto-color-emoji is already the newest version (2.051-1build1).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1839782Z libfontconfig1 is already the newest version (2.17.1-3ubuntu1).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1840275Z libfontconfig1 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1840818Z libfreetype6 is already the newest version (2.14.2+dfsg-1ubuntu0.2).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1841323Z libfreetype6 set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1841853Z fonts-liberation is already the newest version (1:2.1.5-3build1).
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.1842360Z fonts-liberation set to manually installed.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.2366006Z Solving dependencies...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.3366011Z The following additional packages will be installed:
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.3372392Z   libpangocairo-1.0-0 libpangoft2-1.0-0 xfonts-encodings xfonts-utils
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.3381949Z Recommended packages:
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.3382578Z   fonts-ipafont-mincho fonts-tlwg-loma
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.3639489Z The following NEW packages will be installed:
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.3640520Z   fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf fonts-unifont
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.3651186Z   fonts-wqy-zenhei xfonts-cyrillic xfonts-encodings xfonts-scalable
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.3651932Z   xfonts-utils
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.3659127Z The following packages will be upgraded:
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.3665084Z   libpango-1.0-0 libpangocairo-1.0-0 libpangoft2-1.0-0
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.3847779Z 3 upgraded, 9 newly installed, 0 to remove and 103 not upgraded.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.3848912Z Need to get 22.2 MB of archives.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.3849624Z After this operation, 80.2 MB of additional disk space will be used.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.3850544Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.4070656Z Get:2 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-ipafont-gothic all 00303-23ubuntu1 [3703 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.4347828Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 fonts-freefont-ttf all 20211204+svn4273-4build1 [5656 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.5231270Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-tlwg-loma-otf all 1:0.7.3-1build1 [106 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.5249195Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-unifont all 1:16.0.04-1build1 [3169 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.5718627Z Get:6 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 fonts-wqy-zenhei all 0.9.45-8build1 [7863 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.9337831Z Get:7 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpangocairo-1.0-0 amd64 1.57.0-1ubuntu0.1 [29.3 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.9360253Z Get:8 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpangoft2-1.0-0 amd64 1.57.0-1ubuntu0.1 [52.9 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.9384598Z Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libpango-1.0-0 amd64 1.57.0-1ubuntu0.1 [236 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.9819626Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-encodings all 1:1.0.5-0ubuntu3 [576 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:44.9926705Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 xfonts-utils amd64 1:7.7+7build1 [97.3 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:45.0271963Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 xfonts-cyrillic all 1:1.0.5+nmu1build1 [384 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:45.0366988Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 xfonts-scalable all 1:1.0.3-1.3build1 [304 kB]
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:45.9845743Z Fetched 22.2 MB in 1s (33.3 MB/s)
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:46.0191487Z Selecting previously unselected package fonts-ipafont-gothic.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:46.0430173Z (Reading database ... 
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:46.0430547Z (Reading database ... 5%
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:46.0430860Z (Reading database ... 10%
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:46.0431123Z (Reading database ... 15%
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:46.0431376Z (Reading database ... 20%
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:46.0431632Z (Reading database ... 25%
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:46.0431883Z (Reading database ... 30%
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:46.0432137Z (Reading database ... 35%
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:46.0432394Z (Reading database ... 40%
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:46.0432643Z (Reading database ... 45%
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:46.0432891Z (Reading database ... 50%
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:46.3372050Z (Reading database ... 55%
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:46.5292887Z (Reading database ... 60%
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:46.6039459Z (Reading database ... 65%
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:46.6672943Z (Reading database ... 70%
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:46.7222959Z (Reading database ... 75%
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:47.1664191Z (Reading database ... 80%
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:47.9277555Z (Reading database ... 85%
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:48.4255122Z (Reading database ... 90%
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.0115132Z (Reading database ... 95%
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.0115904Z (Reading database ... 100%
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.0116696Z (Reading database ... 214874 files and directories currently installed.)
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.0161459Z Preparing to unpack .../00-fonts-ipafont-gothic_00303-23ubuntu1_all.deb ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.0242272Z Unpacking fonts-ipafont-gothic (00303-23ubuntu1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.1392717Z Selecting previously unselected package fonts-freefont-ttf.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.1515792Z Preparing to unpack .../01-fonts-freefont-ttf_20211204+svn4273-4build1_all.deb ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.1522453Z Unpacking fonts-freefont-ttf (20211204+svn4273-4build1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.2330515Z Selecting previously unselected package fonts-tlwg-loma-otf.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.2450944Z Preparing to unpack .../02-fonts-tlwg-loma-otf_1%3a0.7.3-1build1_all.deb ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.2463795Z Unpacking fonts-tlwg-loma-otf (1:0.7.3-1build1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.2632458Z Selecting previously unselected package fonts-unifont.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.2753945Z Preparing to unpack .../03-fonts-unifont_1%3a16.0.04-1build1_all.deb ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.2759493Z Unpacking fonts-unifont (1:16.0.04-1build1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.3765983Z Selecting previously unselected package fonts-wqy-zenhei.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.3885655Z Preparing to unpack .../04-fonts-wqy-zenhei_0.9.45-8build1_all.deb ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.4037635Z Unpacking fonts-wqy-zenhei (0.9.45-8build1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.5066419Z Preparing to unpack .../05-libpangocairo-1.0-0_1.57.0-1ubuntu0.1_amd64v3.deb ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.5155744Z Unpacking libpangocairo-1.0-0:amd64 (1.57.0-1ubuntu0.1) over (1.57.0-1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.5563418Z Preparing to unpack .../06-libpangoft2-1.0-0_1.57.0-1ubuntu0.1_amd64v3.deb ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.5583480Z Unpacking libpangoft2-1.0-0:amd64 (1.57.0-1ubuntu0.1) over (1.57.0-1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.5906091Z Preparing to unpack .../07-libpango-1.0-0_1.57.0-1ubuntu0.1_amd64v3.deb ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.5936249Z Unpacking libpango-1.0-0:amd64 (1.57.0-1ubuntu0.1) over (1.57.0-1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.6130904Z Selecting previously unselected package xfonts-encodings.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.6247703Z Preparing to unpack .../08-xfonts-encodings_1%3a1.0.5-0ubuntu3_all.deb ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.6255837Z Unpacking xfonts-encodings (1:1.0.5-0ubuntu3) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.6462159Z Selecting previously unselected package xfonts-utils.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.6579759Z Preparing to unpack .../09-xfonts-utils_1%3a7.7+7build1_amd64v3.deb ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.6588528Z Unpacking xfonts-utils (1:7.7+7build1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.7060712Z Selecting previously unselected package xfonts-cyrillic.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.7180135Z Preparing to unpack .../10-xfonts-cyrillic_1%3a1.0.5+nmu1build1_all.deb ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.7187901Z Unpacking xfonts-cyrillic (1:1.0.5+nmu1build1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.7419976Z Selecting previously unselected package xfonts-scalable.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.7538498Z Preparing to unpack .../11-xfonts-scalable_1%3a1.0.3-1.3build1_all.deb ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.7547040Z Unpacking xfonts-scalable (1:1.0.3-1.3build1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.7912620Z Setting up libpango-1.0-0:amd64 (1.57.0-1ubuntu0.1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.7927119Z Setting up fonts-wqy-zenhei (0.9.45-8build1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.8043465Z Setting up fonts-freefont-ttf (20211204+svn4273-4build1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.8054550Z Setting up fonts-tlwg-loma-otf (1:0.7.3-1build1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.8066106Z Setting up xfonts-encodings (1:1.0.5-0ubuntu3) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.8078723Z Setting up fonts-ipafont-gothic (00303-23ubuntu1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.8129278Z update-alternatives: using /usr/share/fonts/opentype/ipafont-gothic/ipag.ttf to provide /usr/share/fonts/truetype/fonts-japanese-gothic.ttf (fonts-japanese-gothic.ttf) in auto mode
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.8139576Z Setting up libpangoft2-1.0-0:amd64 (1.57.0-1ubuntu0.1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.8152811Z Setting up libpangocairo-1.0-0:amd64 (1.57.0-1ubuntu0.1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.8164550Z Setting up fonts-unifont (1:16.0.04-1build1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.8176145Z Setting up xfonts-utils (1:7.7+7build1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.8221579Z Setting up xfonts-cyrillic (1:1.0.5+nmu1build1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.8859601Z Setting up xfonts-scalable (1:1.0.3-1.3build1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.9167164Z Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.9555754Z Processing triggers for man-db (2.13.1-1build1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.9614734Z Not building database; man-db/auto-update is not 'true'.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:49.9626858Z Processing triggers for fontconfig (2.17.1-3ubuntu1) ...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:51.4392190Z 
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:51.4393293Z Running kernel seems to be up-to-date.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:51.4393719Z 
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:51.4393894Z Restarting services...
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:51.4473118Z 
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:51.4474166Z Service restarts being deferred:
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:51.4476909Z  systemctl restart hosted-compute-agent.service
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:51.4477486Z 
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:51.4477934Z No containers need to be restarted.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:51.4478249Z 
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:51.4478555Z No user sessions are running outdated binaries.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:51.4478906Z 
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:51.4479360Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:52.4063097Z Downloading Chrome for Testing 161.0.8219.4 (playwright chromium v1260) from https://cdn.playwright.dev/builds/cft/161.0.8219.4/linux64/chrome-linux64.zip
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:52.8194830Z |                                                                                |   0% of 207.9 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:53.0292795Z |■■■■■■■■                                                                        |  10% of 207.9 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:53.1517240Z |■■■■■■■■■■■■■■■■                                                                |  20% of 207.9 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:53.2478771Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 207.9 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:53.3595193Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 207.9 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:53.4507031Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 207.9 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:53.5418673Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 207.9 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:53.6432576Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 207.9 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:53.7348849Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 207.9 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:53.8449273Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 207.9 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:53.9422675Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 207.9 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:56.4869100Z Chrome for Testing 161.0.8219.4 (playwright chromium v1260) downloaded to /home/runner/.cache/ms-playwright/chromium-1260
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:56.4870942Z Downloading FFmpeg (playwright ffmpeg v1013) from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1013/ffmpeg-linux.zip
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:56.8403529Z |                                                                                |   0% of 2.2 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:56.8489289Z |■■■■■■■■                                                                        |  10% of 2.2 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:56.8536791Z |■■■■■■■■■■■■■■■■                                                                |  20% of 2.2 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:56.8581817Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 2.2 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:56.8630845Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 2.2 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:56.8652417Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 2.2 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:56.8681368Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 2.2 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:56.8708880Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 2.2 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:56.8739812Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 2.2 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:56.8757328Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 2.2 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:56.8780354Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 2.2 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:56.9331969Z FFmpeg (playwright ffmpeg v1013) downloaded to /home/runner/.cache/ms-playwright/ffmpeg-1013
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:56.9334867Z Downloading Chrome Headless Shell 161.0.8219.4 (playwright chromium-headless-shell v1260) from https://cdn.playwright.dev/builds/cft/161.0.8219.4/linux64/chrome-headless-shell-linux64.zip
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:57.3361894Z |                                                                                |   0% of 131.6 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:57.4776773Z |■■■■■■■■                                                                        |  10% of 131.6 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:57.5202560Z |■■■■■■■■■■■■■■■■                                                                |  20% of 131.6 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:57.5667424Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 131.6 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:57.6082578Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 131.6 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:57.6462031Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 131.6 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:57.6830750Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 131.6 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:57.7193123Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 131.6 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:57.7563694Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 131.6 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:57.7889306Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 131.6 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:57.8212436Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 131.6 MiB
+tsr9-chromium	Run pnpm exec playwright install --with-deps chromium	2026-12-25T05:04:59.7223148Z Chrome Headless Shell 161.0.8219.4 (playwright chromium-headless-shell v1260) downloaded to /home/runner/.cache/ms-playwright/chromium_headless_shell-1260
+tsr9-chromium	Run pnpm build	﻿2026-12-25T05:04:59.7432944Z ##[group]Run pnpm build
+tsr9-chromium	Run pnpm build	2026-12-25T05:04:59.7433258Z ^[[36;1mpnpm build^[[0m
+tsr9-chromium	Run pnpm build	2026-12-25T05:04:59.7455038Z shell: /usr/bin/bash -e {0}
+tsr9-chromium	Run pnpm build	2026-12-25T05:04:59.7455548Z env:
+tsr9-chromium	Run pnpm build	2026-12-25T05:04:59.7455748Z   TSR9_VERIFY: 1
+tsr9-chromium	Run pnpm build	2026-12-25T05:04:59.7455959Z ##[endgroup]
+tsr9-chromium	Run pnpm build	2026-12-25T05:05:00.0776754Z 
+tsr9-chromium	Run pnpm build	2026-12-25T05:05:00.0777790Z > hrvideo-creation@0.0.0 build /home/runner/work/HRVideoCreation/HRVideoCreation
+tsr9-chromium	Run pnpm build	2026-12-25T05:05:00.0779247Z > pnpm --filter ./apps/web build
+tsr9-chromium	Run pnpm build	2026-12-25T05:05:00.0779577Z 
+tsr9-chromium	Run pnpm build	2026-12-25T05:05:00.4558719Z 
+tsr9-chromium	Run pnpm build	2026-12-25T05:05:00.4560103Z > @hrvs/web@0.0.0 build /home/runner/work/HRVideoCreation/HRVideoCreation/apps/web
+tsr9-chromium	Run pnpm build	2026-12-25T05:05:00.4560911Z > vite build
+tsr9-chromium	Run pnpm build	2026-12-25T05:05:00.6871391Z 
+tsr9-chromium	Run pnpm build	2026-12-25T05:05:00.6872659Z ^[[36mvite v7.3.8 ^[[32mbuilding client environment for production...^[[36m^[[39m
+tsr9-chromium	Run pnpm build	2026-12-25T05:05:00.7786384Z transforming...
+tsr9-chromium	Run pnpm build	2026-12-25T05:05:01.7528859Z ^[[32m✓^[[39m 38 modules transformed.
+tsr9-chromium	Run pnpm build	2026-12-25T05:05:01.8547730Z rendering chunks...
+tsr9-chromium	Run pnpm build	2026-12-25T05:05:01.9363703Z computing gzip size...
+tsr9-chromium	Run pnpm build	2026-12-25T05:05:01.9450596Z ^[[2mdist/^[[22m^[[32m.vite/manifest.json              ^[[39m^[[1m^[[2m  0.55 kB^[[22m^[[1m^[[22m^[[2m │ gzip:  0.22 kB^[[22m
+tsr9-chromium	Run pnpm build	2026-12-25T05:05:01.9452310Z ^[[2mdist/^[[22m^[[32mindex.html                       ^[[39m^[[1m^[[2m  0.57 kB^[[22m^[[1m^[[22m^[[2m │ gzip:  0.32 kB^[[22m
+tsr9-chromium	Run pnpm build	2026-12-25T05:05:01.9454083Z ^[[2mdist/^[[22m^[[2massets/^[[22m^[[35mindex-Cz0QwDzc.css        ^[[39m^[[1m^[[2m  1.65 kB^[[22m^[[1m^[[22m^[[2m │ gzip:  0.77 kB^[[22m
+tsr9-chromium	Run pnpm build	2026-12-25T05:05:01.9456057Z ^[[2mdist/^[[22m^[[2massets/^[[22m^[[36mindex-B6DF_NhC.js         ^[[39m^[[1m^[[2m  3.47 kB^[[22m^[[1m^[[22m^[[2m │ gzip:  1.84 kB^[[22m
+tsr9-chromium	Run pnpm build	2026-12-25T05:05:01.9457957Z ^[[2mdist/^[[22m^[[2massets/^[[22m^[[36mvendor-dnd-Bs28lN7d.js    ^[[39m^[[1m^[[2m 45.39 kB^[[22m^[[1m^[[22m^[[2m │ gzip: 15.19 kB^[[22m
+tsr9-chromium	Run pnpm build	2026-12-25T05:05:01.9459883Z ^[[2mdist/^[[22m^[[2massets/^[[22m^[[36mvendor-react-DLtBxoaI.js  ^[[39m^[[1m^[[2m221.84 kB^[[22m^[[1m^[[22m^[[2m │ gzip: 69.03 kB^[[22m
+tsr9-chromium	Run pnpm build	2026-12-25T05:05:01.9461027Z ^[[32m✓ built in 1.22s^[[39m
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	﻿2026-12-25T05:05:01.9884413Z ##[group]Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:01.9885004Z ^[[36;1mpnpm exec playwright test --project=chromium --grep=@tsr9-verify^[[0m
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:01.9907604Z shell: /usr/bin/bash -e {0}
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:01.9907904Z env:
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:01.9908113Z   TSR9_VERIFY: 1
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:01.9908320Z ##[endgroup]
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:04.3449287Z 
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:04.3449997Z Running 1 test using 1 worker
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:04.3450375Z 
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3565598Z TSR9_MATRIX chromium
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3566118Z {
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3566430Z   "runner": "Linux",
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3566679Z   "project": "chromium",
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3566919Z   "matrix": {
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3567147Z     "F-A(h264)": {
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3567371Z       "metadata": true,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3567599Z       "seeked": true,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3567818Z       "duration": 8,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3568040Z       "width": 1280,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3568250Z       "height": 720,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3568534Z       "paused": false,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3568795Z       "currentTime": 0.461249,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3569080Z       "decode": "frame-advances"
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3569331Z     },
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3569538Z     "MX-MP4-H264(h264)": {
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3569784Z       "metadata": true,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3570024Z       "seeked": true,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3570252Z       "duration": 5,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3570468Z       "width": 640,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3570690Z       "height": 360,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3570911Z       "paused": false,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3571158Z       "currentTime": 0.460256,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3571438Z       "decode": "frame-advances"
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3571680Z     },
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3571879Z     "MX-WEBM-VP9(vp9)": {
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3572123Z       "metadata": true,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3572351Z       "seeked": true,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3572571Z       "duration": 5,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3572785Z       "width": 640,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3573006Z       "height": 360,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3573228Z       "paused": false,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3573464Z       "currentTime": 0.5004,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3573741Z       "decode": "frame-advances"
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3574006Z     },
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3574203Z     "MX-MP4-AV1(av1)": {
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3574440Z       "metadata": true,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3574666Z       "seeked": true,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3575479Z       "duration": 5,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3575703Z       "width": 640,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3575929Z       "height": 360,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3576147Z       "paused": false,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3576380Z       "currentTime": 0.5007,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3576658Z       "decode": "frame-advances"
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3576898Z     },
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3577114Z     "MX-MP4-H265-HVC1(h265)": {
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3577373Z       "metadata": false,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3577600Z       "duration": null,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3577816Z       "width": null,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3578031Z       "height": null,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3578265Z       "errorCode": 4,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3578820Z       "errorName": "PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3579297Z     },
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3579500Z     "F-F(none)": {
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3579719Z       "metadata": false,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3579949Z       "duration": null,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3580182Z       "width": null,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3580393Z       "height": null,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3580613Z       "errorCode": 4,
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3581234Z       "errorName": "PipelineStatus::DEMUXER_ERROR_COULD_NOT_OPEN: FFmpegDemuxer: open context failed"
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3581798Z     }
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3581986Z   }
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.3582174Z }
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.4354207Z   ✓  1 [chromium] › e2e/tsr9-codec-verify.spec.ts:31:3 › TSR-9 临时验证：runner × channel 真实编解码矩阵 › H.264/H.265/VP9/AV1 真实解码矩阵 @tsr9-verify (2.5s)
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.4700359Z 
+tsr9-chromium	Run pnpm exec playwright test --project=chromium --grep=@tsr9-verify	2026-12-25T05:05:07.4704538Z   1 passed (4.6s)
+tsr9-chromium	Run actions/upload-artifact@v4	﻿2026-12-25T05:05:07.5126741Z ##[group]Run actions/upload-artifact@v4
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:07.5127120Z with:
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:07.5127340Z   name: tsr9-matrix-chromium-51728996911
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:07.5127648Z   path: playwright-report/
+tsr9-chromium	Run actions/upload-artifact@v4	test-results/
+tsr9-chromium	Run actions/upload-artifact@v4	
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:07.5127931Z   retention-days: 7
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:07.5128161Z   if-no-files-found: warn
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:07.5128394Z   compression-level: 6
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:07.5128640Z   overwrite: false
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:07.5128862Z   include-hidden-files: false
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:07.5129105Z env:
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:07.5129289Z   TSR9_VERIFY: 1
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:07.5129490Z ##[endgroup]
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:07.6831184Z (node:3210) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:07.6832024Z (Use `node --trace-deprecation ...` to show where the warning was created)
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:07.6911245Z Multiple search paths detected. Calculating the least common ancestor of all paths
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:07.6914085Z The least common ancestor is /home/runner/work/HRVideoCreation/HRVideoCreation. This will be the root directory of the artifact
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:07.6915648Z With the provided path, there will be 1 file uploaded
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:07.6918811Z Artifact name is valid!
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:07.6929351Z Root directory input is valid!
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:08.0189585Z Beginning upload of artifact content to blob storage
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:08.0599600Z (node:3210) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:08.4872143Z Uploaded bytes 250715
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:08.5514838Z Finished uploading artifact content to blob storage!
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:08.5515889Z SHA256 digest of uploaded artifact zip is 9a1a9dc738c7d1124e996eea80a12b011288c1bc796d5a9eb5584bd27fb270d2
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:08.5518653Z Finalizing artifact upload
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:08.9025115Z Artifact tsr9-matrix-chromium-51728996911.zip successfully finalized. Artifact ID 17826805259
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:08.9026577Z Artifact tsr9-matrix-chromium-51728996911 has been successfully uploaded! Final size is 250715 bytes. Artifact ID is 17826805259
+tsr9-chromium	Run actions/upload-artifact@v4	2026-12-25T05:05:08.9032386Z Artifact download URL: https://github.com/rexrui/HRVideoCreation/actions/runs/51728996911/artifacts/17826805259
+tsr9-chromium	Post Cache Playwright browsers	﻿2026-12-25T05:05:08.9799706Z Post job cleanup.
+tsr9-chromium	Post Cache Playwright browsers	2026-12-25T05:05:09.0903091Z (node:3235) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+tsr9-chromium	Post Cache Playwright browsers	2026-12-25T05:05:09.0905169Z (Use `node --trace-deprecation ...` to show where the warning was created)
+tsr9-chromium	Post Cache Playwright browsers	2026-12-25T05:05:09.1065782Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/HRVideoCreation/HRVideoCreation --files-from manifest.txt --use-compress-program zstdmt
+tsr9-chromium	Post Cache Playwright browsers	2026-12-25T05:05:11.3738925Z (node:3235) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+tsr9-chromium	Post Cache Playwright browsers	2026-12-25T05:05:12.3618048Z Sent 0 of 322485130 (0.0%), 0.0 MBs/sec
+tsr9-chromium	Post Cache Playwright browsers	2026-12-25T05:05:13.0494347Z Sent 322485130 of 322485130 (100.0%), 182.1 MBs/sec
+tsr9-chromium	Post Cache Playwright browsers	2026-12-25T05:05:13.2174845Z Cache saved with key: playwright-tsr9-Linux-a3d65565439f11a363640e7eb686b075855bc2dae0976a5ebfc2e6b877d8dd43
+tsr9-chromium	Post Run actions/setup-node@v4	﻿2026-12-25T05:05:13.2317189Z Post job cleanup.
+tsr9-chromium	Post Run actions/setup-node@v4	2026-12-25T05:05:13.3580630Z (node:3253) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+tsr9-chromium	Post Run actions/setup-node@v4	2026-12-25T05:05:13.3581837Z (Use `node --trace-deprecation ...` to show where the warning was created)
+tsr9-chromium	Post Run actions/setup-node@v4	2026-12-25T05:05:13.3584212Z Cache hit occurred on the primary key node-cache-Linux-x64-pnpm-a3d65565439f11a363640e7eb686b075855bc2dae0976a5ebfc2e6b877d8dd43, not saving cache.
+tsr9-chromium	Post Run actions/setup-node@v4	﻿2026-12-25T05:05:13.3715951Z Post job cleanup.
+tsr9-chromium	Post Run actions/setup-node@v4	2026-12-25T05:05:13.4967955Z (node:3261) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+tsr9-chromium	Post Run actions/setup-node@v4	2026-12-25T05:05:13.4968955Z (Use `node --trace-deprecation ...` to show where the warning was created)
+tsr9-chromium	Post Run actions/checkout@v4	﻿2026-12-25T05:05:13.5147034Z Post job cleanup.
+tsr9-chromium	Post Run actions/checkout@v4	2026-12-25T05:05:13.6125000Z [command]/usr/bin/git version
+tsr9-chromium	Post Run actions/checkout@v4	2026-12-25T05:05:13.6174078Z git version 2.56.1
+tsr9-chromium	Post Run actions/checkout@v4	2026-12-25T05:05:13.6221691Z Temporarily overriding HOME='/home/runner/work/_temp/40481839-0f39-4a8f-b42f-a4acc2bfa029' before making global git config changes
+tsr9-chromium	Post Run actions/checkout@v4	2026-12-25T05:05:13.6223287Z Adding repository directory to the temporary git global config as a safe directory
+tsr9-chromium	Post Run actions/checkout@v4	2026-12-25T05:05:13.6228729Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/HRVideoCreation/HRVideoCreation
+tsr9-chromium	Post Run actions/checkout@v4	2026-12-25T05:05:13.6273345Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+tsr9-chromium	Post Run actions/checkout@v4	2026-12-25T05:05:13.6312210Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+tsr9-chromium	Post Run actions/checkout@v4	2026-12-25T05:05:13.6574975Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+tsr9-chromium	Post Run actions/checkout@v4	2026-12-25T05:05:13.6613107Z http.https://github.com/.extraheader
+tsr9-chromium	Post Run actions/checkout@v4	2026-12-25T05:05:13.6617683Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+tsr9-chromium	Post Run actions/checkout@v4	2026-12-25T05:05:13.6657083Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+tsr9-chromium	Post Run actions/checkout@v4	2026-12-25T05:05:13.6936057Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+tsr9-chromium	Post Run actions/checkout@v4	2026-12-25T05:05:13.6971900Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+tsr9-chromium	Complete job	﻿2026-12-25T05:05:13.7343002Z Cleaning up orphan processes
+tsr9-chromium	Complete job	2026-12-25T05:05:13.7731753Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

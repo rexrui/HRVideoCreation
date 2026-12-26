@@ -1,0 +1,71 @@
+unit	Run pnpm test:unit -- --coverage	﻿2026-12-25T03:25:42.0075752Z ##[group]Run pnpm test:unit -- --coverage
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:42.0076108Z ^[[36;1mpnpm test:unit -- --coverage^[[0m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:42.0103961Z shell: /usr/bin/bash -e {0}
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:42.0104325Z ##[endgroup]
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:42.2366507Z 
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:42.2367262Z > hrvideo-creation@0.0.0 test:unit /home/runner/work/HRVideoCreation/HRVideoCreation
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:42.2368267Z > vitest run --coverage -- --coverage
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:42.2368544Z 
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:42.4437058Z ^[[1m^[[43m DEPRECATED ^[[49m^[[22m ^[[33mThe workspace file is deprecated and will be removed in the next major. Please, use the `test.projects` field in the root config file instead.^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:42.5903435Z 
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:42.5905158Z ^[[1m^[[46m RUN ^[[49m^[[22m ^[[36mv3.2.7 ^[[39m^[[90m/home/runner/work/HRVideoCreation/HRVideoCreation^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:42.5905810Z       ^[[2mCoverage enabled with ^[[22m^[[33mv8^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:42.5906123Z 
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:42.8758734Z  ^[[32m✓^[[39m ^[[30m^[[43m @hrvs/constants ^[[49m^[[39m src/fx.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[32m 9^[[2mms^[[22m^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:42.9019198Z  ^[[2m^[[90m↓^[[39m^[[22m ^[[30m^[[43m @hrvs/core ^[[49m^[[39m src/command/commands.test.ts ^[[2m(^[[22m^[[2m18 tests^[[22m^[[2m | ^[[22m^[[33m18 skipped^[[39m^[[2m)^[[22m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:42.9300807Z  ^[[32m✓^[[39m ^[[30m^[[43m @hrvs/constants ^[[49m^[[39m src/music.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m)^[[22m^[[32m 16^[[2mms^[[22m^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:43.2202781Z  ^[[2m^[[90m↓^[[39m^[[22m ^[[30m^[[43m @hrvs/core ^[[49m^[[39m src/dto/dto.test.ts ^[[2m(^[[22m^[[2m14 tests^[[22m^[[2m | ^[[22m^[[33m14 skipped^[[39m^[[2m)^[[22m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:43.2409812Z  ^[[32m✓^[[39m ^[[30m^[[43m @hrvs/core ^[[49m^[[39m src/batch/validate.test.ts ^[[2m(^[[22m^[[2m8 tests^[[22m^[[2m | ^[[22m^[[33m5 skipped^[[39m^[[2m)^[[22m^[[32m 4^[[2mms^[[22m^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:43.2411248Z  ^[[32m✓^[[39m ^[[30m^[[43m @hrvs/core ^[[49m^[[39m src/model/time.test.ts ^[[2m(^[[22m^[[2m7 tests^[[22m^[[2m)^[[22m^[[32m 6^[[2mms^[[22m^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:43.5273032Z  ^[[32m✓^[[39m ^[[30m^[[43m @hrvs/constants ^[[49m^[[39m src/numeric.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 4^[[2mms^[[22m^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:43.5354963Z  ^[[32m✓^[[39m ^[[30m^[[43m @hrvs/core ^[[49m^[[39m src/selectors/geometry.test.ts ^[[2m(^[[22m^[[2m4 tests^[[22m^[[2m)^[[22m^[[32m 4^[[2mms^[[22m^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:43.5459234Z  ^[[32m✓^[[39m ^[[30m^[[43m @hrvs/core ^[[49m^[[39m src/model/ids.test.ts ^[[2m(^[[22m^[[2m5 tests^[[22m^[[2m)^[[22m^[[32m 43^[[2mms^[[22m^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:43.7970265Z  ^[[2m^[[90m↓^[[39m^[[22m ^[[30m^[[43m @hrvs/core ^[[49m^[[39m src/selectors/selectors.test.ts ^[[2m(^[[22m^[[2m9 tests^[[22m^[[2m | ^[[22m^[[33m9 skipped^[[39m^[[2m)^[[22m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:43.8167397Z  ^[[31m❯^[[39m ^[[30m^[[43m @hrvs/core ^[[49m^[[39m src/ci-proof.test.ts ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m | ^[[22m^[[31m1 failed^[[39m^[[2m)^[[22m^[[32m 9^[[2mms^[[22m^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:43.8168523Z ^[[31m   ^[[31m×^[[31m ci proof intentional failure^[[39m^[[32m 8^[[2mms^[[22m^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:43.8169132Z ^[[31m     → expected 1 to be 2 // Object.is equality^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:43.8183802Z  ^[[32m✓^[[39m ^[[30m^[[43m @hrvs/core ^[[49m^[[39m src/probe/revalidate.test.ts ^[[2m(^[[22m^[[2m8 tests^[[22m^[[2m | ^[[22m^[[33m7 skipped^[[39m^[[2m)^[[22m^[[32m 3^[[2mms^[[22m^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.4359074Z  ^[[32m✓^[[39m ^[[30m^[[43m web-dom ^[[49m^[[39m src/features/shell/EditorShell.test.tsx ^[[2m(^[[22m^[[2m1 test^[[22m^[[2m)^[[22m^[[32m 24^[[2mms^[[22m^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.4987207Z  ^[[32m✓^[[39m ^[[30m^[[43m web-dom ^[[49m^[[39m src/features/dnd-probe/DndProbe.test.tsx ^[[2m(^[[22m^[[2m2 tests^[[22m^[[2m)^[[22m^[[32m 61^[[2mms^[[22m^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8238548Z 
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8240177Z ^[[31m⎯⎯⎯⎯⎯⎯⎯^[[39m^[[1m^[[41m Failed Tests 1 ^[[49m^[[22m^[[31m⎯⎯⎯⎯⎯⎯⎯^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8240632Z 
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8241418Z ^[[41m^[[1m FAIL ^[[22m^[[49m ^[[30m^[[43m @hrvs/core ^[[49m^[[39m src/ci-proof.test.ts^[[2m > ^[[22mci proof intentional failure
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8253859Z ^[[31m^[[1mAssertionError^[[22m: expected 1 to be 2 // Object.is equality^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8254224Z 
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8254391Z ^[[32m- Expected^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8254764Z ^[[31m+ Received^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8255267Z 
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8255377Z ^[[32m- 2^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8255640Z ^[[31m+ 1^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8255776Z 
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8256236Z ^[[36m ^[[2m❯^[[22m src/ci-proof.test.ts:^[[2m4:13^[[22m^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8270310Z     ^[[90m  2| ^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8271144Z     ^[[90m  3| ^[[39m^[[34mtest^[[39m(^[[32m'ci proof intentional failure'^[[39m^[[33m,^[[39m () ^[[33m=>^[[39m {
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8271724Z     ^[[90m  4| ^[[39m  ^[[34mexpect^[[39m(^[[34m1^[[39m)^[[33m.^[[39m^[[34mtoBe^[[39m(^[[34m2^[[39m)^[[33m;^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8272235Z     ^[[90m   | ^[[39m            ^[[31m^^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8272594Z     ^[[90m  5| ^[[39m})^[[33m;^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8272901Z     ^[[90m  6| ^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8273106Z 
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8273357Z ^[[31m^[[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯^[[22m^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8273533Z 
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8273563Z 
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8274949Z ^[[2m Test Files ^[[22m ^[[1m^[[31m1 failed^[[39m^[[22m^[[2m | ^[[22m^[[1m^[[32m10 passed^[[39m^[[22m^[[2m | ^[[22m^[[33m3 skipped^[[39m^[[90m (14)^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8275779Z ^[[2m      Tests ^[[22m ^[[1m^[[31m1 failed^[[39m^[[22m^[[2m | ^[[22m^[[1m^[[32m45 passed^[[39m^[[22m^[[2m | ^[[22m^[[90m53 todo^[[39m^[[90m (99)^[[39m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8276301Z ^[[2m   Start at ^[[22m 03:25:42
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8276945Z ^[[2m   Duration ^[[22m 2.23s^[[2m (transform 278ms, setup 188ms, collect 581ms, tests 183ms, environment 417ms, prepare 1.45s)^[[22m
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8277317Z 
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8284918Z 
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8302797Z ##[error]AssertionError: expected 1 to be 2 // Object.is equality
+unit	Run pnpm test:unit -- --coverage	
+unit	Run pnpm test:unit -- --coverage	- Expected
+unit	Run pnpm test:unit -- --coverage	+ Received
+unit	Run pnpm test:unit -- --coverage	
+unit	Run pnpm test:unit -- --coverage	- 2
+unit	Run pnpm test:unit -- --coverage	+ 1
+unit	Run pnpm test:unit -- --coverage	
+unit	Run pnpm test:unit -- --coverage	 ❯ src/ci-proof.test.ts:4:13
+unit	Run pnpm test:unit -- --coverage	
+unit	Run pnpm test:unit -- --coverage	
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8818305Z  ELIFECYCLE  Command failed with exit code 1.
+unit	Run pnpm test:unit -- --coverage	2026-12-25T03:25:44.8985160Z ##[error]Process completed with exit code 1.

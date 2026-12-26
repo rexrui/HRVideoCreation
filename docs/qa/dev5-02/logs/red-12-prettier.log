@@ -1,0 +1,13 @@
+lint	Run pnpm lint	﻿2026-12-25T03:35:42.5956613Z ##[group]Run pnpm lint
+lint	Run pnpm lint	2026-12-25T03:35:42.5956855Z ^[[36;1mpnpm lint^[[0m
+lint	Run pnpm lint	2026-12-25T03:35:42.5990148Z shell: /usr/bin/bash -e {0}
+lint	Run pnpm lint	2026-12-25T03:35:42.5990388Z ##[endgroup]
+lint	Run pnpm lint	2026-12-25T03:35:42.8521374Z 
+lint	Run pnpm lint	2026-12-25T03:35:42.8522302Z > hrvideo-creation@0.0.0 lint /home/runner/work/HRVideoCreation/HRVideoCreation
+lint	Run pnpm lint	2026-12-25T03:35:42.8523159Z > eslint . --report-unused-disable-directives && prettier --check .
+lint	Run pnpm lint	2026-12-25T03:35:42.8523672Z 
+lint	Run pnpm lint	2026-12-25T03:35:47.3097558Z Checking formatting...
+lint	Run pnpm lint	2026-12-25T03:35:47.5748939Z [^[[33mwarn^[[39m] apps/web/src/ci-proof-format.ts
+lint	Run pnpm lint	2026-12-25T03:35:48.2148222Z [^[[33mwarn^[[39m] Code style issues found in the above file. Run Prettier with --write to fix.
+lint	Run pnpm lint	2026-12-25T03:35:48.2309136Z  ELIFECYCLE  Command failed with exit code 1.
+lint	Run pnpm lint	2026-12-25T03:35:48.2522030Z ##[error]Process completed with exit code 1.

@@ -1,0 +1,14 @@
+{
+  "name": "export-spike-isolated",
+  "version": "0.0.0",
+  "private": true,
+  "spikeEvidenceOnly": true,
+  "type": "module",
+  "description": "ADR-0012 浏览器合成导出技术 Spike 隔离工程（不属 pnpm workspace，不进 apps/web 主包与 deps-guard；spikeEvidenceOnly，CI 不安装本目录依赖）",
+  "dependencies": {
+    "@ffmpeg/core": "^0.12.10",
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@ffmpeg/util": "^0.12.2",
+    "mp4-muxer": "^5.2.2"
+  }
+}

@@ -1,0 +1,298 @@
+name: ci
+
+on:
+  pull_request:
+    # M1 集成分支 m0-baseline：M1 各任务 PR 均合向它（DEV5-02 门禁修复，
+    # task_5972c06005e3）；main 为 M0 基线 PR #1 的最终合入目标。
+    branches: [main, m0-baseline]
+  push:
+    branches: [main, m0-baseline]
+  schedule:
+    - cron: '0 18 * * *' # 大 fixture/性能 job（UTC 18:00 = 北京次日 02:00）
+  workflow_dispatch: # 手工触发大 fixture job
+
+permissions:
+  contents: read # P1 无密钥、无写操作
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # ── lockfile 闸门 + pnpm store 缓存预热（SA-03 §2.3）────────────
+  install:
+    name: install
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - run: corepack enable
+      - uses: actions/setup-node@v4 # 第二次调用仅为接入 pnpm store 缓存
+        with:
+          node-version: 22.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/check-large-files.mjs
+
+  # ── 并行检查（SA-03 §2.4）──────────────────────────────────────
+  typecheck:
+    name: typecheck
+    needs: install
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+
+  lint:
+    name: lint
+    needs: install
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+
+  circular:
+    name: circular
+    needs: install
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm madge
+
+  deps-guard:
+    name: deps-guard
+    needs: install
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:deps
+
+  # ── 许可证合规（DEV5-02 遗留 / M1 支持队列②；SA-04 口径）──────────
+  # check-licenses.mjs：forbidden（GPL/AGPL/SSPL/BUSL 等）退出 1 即红；
+  # unknown（当前 3 项构建期 devDeps 传递依赖，见
+  # docs/adr/SA04-输入-许可证登记.md）仅列示、退出 0，SA-04 走查后再定
+  # 是否升级为阻断；本 job 暂不进 required-checks 十项。
+  licenses:
+    name: licenses
+    needs: install
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm licenses:check
+
+  unit:
+    name: unit
+    needs: install
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # SA-03 §2.7：M0 产出 coverage 报告；80/90 硬阈值随 DEV1-02 PR 激活（P1-3）
+      - run: pnpm test:unit -- --coverage
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 14
+
+  # ── @hrvs/core 项目级覆盖率门控（甲SA G1 PR#18 §I1，P1 限期）────────
+  # 根 `pnpm test:unit` 走 vitest workspace 合并覆盖率，per-project
+  # thresholds 在 workspace 模式不求值；本 job 用包目录 project 级调用，
+  # 使 packages/core/vitest.config.ts 内 COVERAGE_GATE=true 的硬阈值
+  # （lines/statements/functions 80、branches 75）真实阻断。
+  # constants（阈值 90 已写定，COVERAGE_GATE 暂 false）同法出覆盖率报告，
+  # 待其包内开关翻转即自动按 90 阻断，无需再改本 job。
+  unit-core-coverage:
+    name: unit-core-coverage
+    needs: install
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: '@hrvs/core coverage gate (lines/statements/functions 80, branches 75)'
+        run: pnpm --filter @hrvs/core exec vitest run --coverage
+      - name: '@hrvs/constants coverage (90 thresholds armed in package config; gate switch pending)'
+        run: pnpm --filter @hrvs/constants exec vitest run --coverage
+
+  build:
+    name: build
+    needs: install
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: node scripts/check-bundle.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: apps/web/dist
+          retention-days: 7
+
+  # ── E2E 三 project（SA-03 §2.9）：测 build 归档的同一份生产产物 ─────
+  e2e:
+    name: e2e-${{ matrix.name }}
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: chromium
+            os: ubuntu-latest
+            project: chromium
+            grepArgs: ''
+          - name: chrome
+            os: ubuntu-latest
+            project: chrome
+            # DEV5-02：必须用 = 形式——Windows PowerShell 下 `--grep @p0`
+            # 会被参数拆分吞掉 @p0（'argument missing'），= 形式两端等价。
+            grepArgs: '--grep=@p0'
+          - name: msedge
+            os: windows-latest
+            project: msedge
+            grepArgs: '--grep=@p0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.os == 'Windows' && '~/AppData/Local/ms-playwright' || '~/.cache/ms-playwright' }}
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - if: runner.os == 'Linux'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: runner.os == 'Linux' && matrix.name == 'chrome'
+        run: pnpm exec playwright install chrome
+      # DEV5-02：msedge 用 windows runner 预装稳定版，无需 install edge；
+      # 但 video: retain-on-failure 需要 Playwright ffmpeg，windows runner
+      # 不自带（红 run 51713337262: ffmpeg-win64.exe missing），必须显式安装。
+      - if: runner.os == 'Windows'
+        run: pnpm exec playwright install ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: apps/web/dist
+      - run: pnpm exec playwright test --project=${{ matrix.project }} ${{ matrix.grepArgs }}
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-trace-${{ matrix.name }}-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  # ── 大 fixture/性能：仅 nightly / 手工，永不进 required checks ─────
+  e2e-large:
+    name: e2e-large
+    needs: install
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # manifest 全占位时脚本 skip 退出 0，job 绿并标明 skipped（SA-03 §2.9/§5.2）
+      - run: pnpm fetch-fixtures
+      - name: Placeholder notice
+        run: |
+          echo "e2e-large skipped: fixtures manifest 仍为占位，QA1-02 登记来源后自动生效（ADR-0010 §4）"

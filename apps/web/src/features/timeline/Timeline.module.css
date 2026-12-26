@@ -1,0 +1,627 @@
+/* DEV2-01 时间轴主体（FR-08-1/2/7/9/10/11；ADR-0004 §2.2 三层分离）。
+   尺寸口径沿用 M0 原型骨架：68px 粘性标签列、刻度尺 30px、视频轨 62px、
+   配乐/字幕轨各 37px；右侧主区宽度由内容毫秒×pxPerMs 显式给定。 */
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--ed-radius);
+  background: var(--ed-bg);
+}
+
+/* ── 工具条（TL-02）────────────────────────────────────────────── */
+
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 9px;
+  border-bottom: 1px solid #282c32;
+}
+
+.barLabel {
+  margin-right: 4px;
+  color: #c4c9d1;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.zoomGroup {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: #a3aab6;
+}
+
+.zoomSlider {
+  width: 76px;
+}
+
+.historyGroup {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 8px;
+  padding-left: 8px;
+  border-left: 1px solid #2c3138;
+}
+
+/* ── 横向滚动主体（TL-03）+ 68px 粘性标签列（FR-08-1）──────────── */
+
+.body {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 5px;
+  overflow: auto;
+}
+
+.grid {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+}
+
+.labels {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  flex: 0 0 68px;
+  width: 68px;
+  border-right: 1px solid #2a2e33;
+  background: var(--ed-bg);
+  color: #858c98;
+  font-size: 11px;
+}
+
+.labels > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  border-bottom: 1px solid #282c31;
+}
+
+.labelVideo {
+  height: 62px !important;
+}
+
+.labelMusic,
+.labelCaption,
+.labelAudio {
+  height: 37px !important;
+}
+
+.main {
+  position: relative;
+  flex: none;
+}
+
+/* ── 刻度尺（TL-05/06；ADR-0004 §2.3）─────────────────────────── */
+
+.ruler {
+  position: relative;
+  height: 30px;
+  border-bottom: 1px solid #282c31;
+}
+
+/* 密度刻度之间的次级短线：纯 CSS 渐变，不生成 DOM 节点。 */
+.ruler::before {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 5px;
+  content: '';
+  background-image: repeating-linear-gradient(
+    90deg,
+    #4a505a 0,
+    #4a505a 1px,
+    transparent 1px,
+    transparent var(--tick-minor-px, 22.4px)
+  );
+  background-repeat: repeat-x;
+}
+
+.tick {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 6px;
+  background: #5c626d;
+}
+
+.tickMajor {
+  z-index: 1;
+  height: 9px;
+  background: #8b929e;
+}
+
+.tickLabel {
+  position: absolute;
+  bottom: 11px;
+  left: 3px;
+  color: #a3aab6;
+  font-size: 10px;
+  line-height: 12px;
+  white-space: nowrap;
+}
+
+/* ── 视频轨 + 片段块（TL-08/09/10/12；ADR-0004 §2.4）────────────── */
+
+.videoTrack {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 62px;
+  border-bottom: 1px solid #282c31;
+}
+
+.videoTrack[data-drop-active='true'] {
+  background: var(--ed-blue-bg-hover);
+  box-shadow: inset 0 0 0 1px var(--ed-blue-border-hover);
+}
+
+.clipLayer {
+  position: absolute;
+  inset: 0;
+}
+
+.clip {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+  justify-content: center;
+  height: 44px;
+  padding: 2px 6px;
+  overflow: hidden;
+  border: 1px solid #3a4150;
+  border-radius: 4px;
+  background: #2b3242;
+  color: var(--ed-text);
+  text-align: left;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.clip:hover {
+  border-color: var(--ed-blue-border-hover);
+}
+
+.clipSelected {
+  border-color: var(--ed-blue);
+  box-shadow: inset 0 0 0 1px var(--ed-blue);
+  background: var(--ed-blue-bg-hover);
+}
+
+.clipAi {
+  border-style: dashed;
+  background: #332b42;
+}
+
+.clipName {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ed-text-strong);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.clipDuration {
+  font-size: 10px;
+  line-height: 12px;
+  color: #9aa3b2;
+  white-space: nowrap;
+}
+
+/* TL-11/P1-missing：缺失素材黄标态（与 data-trim-adjusted 的调整态正交：
+   adjusted 无填充样式，仅属性 + Inspector 提示；本态为黄色描边/底 + 警示行）。 */
+.clipMissing {
+  border-color: #d9a93f;
+  background: #3a3118;
+}
+
+.clipMissing:hover {
+  border-color: #e3bd57;
+}
+
+.clipMissing .clipDuration {
+  display: none;
+}
+
+.clipMissingFlag {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.clipMissingDot {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #e3bd57;
+  color: #241c05;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  font-style: normal;
+}
+
+.clipMissingHint {
+  overflow: hidden;
+  font-size: 10px;
+  line-height: 12px;
+  color: #f0c36d;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.emptyTrackBig {
+  width: calc(100% - 26px);
+  margin: 0 13px;
+  padding: 10px;
+  border: 1px dashed #3b4047;
+  border-radius: 5px;
+  background: #202326;
+  color: #888e98;
+  font-size: 11px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.emptyTrackBig:hover {
+  border-color: var(--ed-blue-border-hover);
+  background: #252c3b;
+}
+
+/* ── 配乐/音频/字幕块轨（M1.5-A1 四轨；TL-13～17；FR-08-9）────────────── */
+
+.musicTrack,
+.audioTrack,
+.captionTrack {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 37px;
+  border-bottom: 1px solid #282c31;
+}
+
+.trackEmptyHint {
+  margin-left: 9px;
+  color: #565e69;
+  font-size: 11px;
+  pointer-events: none;
+}
+
+/* 块层：绝对定位铺满整行，块本身按 startMs/duration×pxPerMs 摆放。 */
+.blockLayer {
+  position: absolute;
+  inset: 0;
+}
+
+.block {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 6px;
+  overflow: hidden;
+  border: 1px solid #3a4150;
+  border-radius: 4px;
+  background: #2b3242;
+  color: var(--ed-text);
+  transform: translateY(-50%);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.block:focus-visible {
+  outline: 2px solid var(--ed-blue-hover);
+  outline-offset: 1px;
+}
+
+.blockMusic {
+  background: #26304a;
+  border-color: #3c4a6b;
+}
+
+.blockAudio {
+  background: #243a35;
+  border-color: #35604f;
+}
+
+.blockCaption {
+  background: #332944;
+  border-color: #4d3d68;
+}
+
+.blockSelected {
+  border-color: var(--ed-blue);
+  box-shadow: inset 0 0 0 1px var(--ed-blue);
+}
+
+.blockDragging {
+  z-index: 4;
+  opacity: 0.9;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+/* 空文本字幕块：虚线占位，文案为「双击编辑字幕」。 */
+.blockEmpty {
+  border-style: dashed;
+  background: transparent;
+  color: #7e8694;
+}
+
+.blockSummary {
+  position: relative;
+  z-index: 3;
+  flex: 1 1 auto;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 14px;
+  text-overflow: ellipsis;
+}
+
+.blockMute,
+.blockDelete {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #aab2bf;
+  font-size: 10px;
+  line-height: 16px;
+  cursor: pointer;
+  opacity: 0.55;
+}
+
+.blockMute:hover,
+.blockDelete:hover {
+  background: rgba(255, 255, 255, 0.12);
+  opacity: 1;
+}
+
+.blockMute[data-muted='true'] {
+  color: var(--ed-danger);
+  opacity: 1;
+}
+
+/* 左右缘 8px resize 热区（ew-resize；linked 音频块不渲染缘热区）。 */
+.blockEdge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: ew-resize;
+  z-index: 2;
+}
+
+.blockEdgeStart {
+  left: -2px;
+}
+
+.blockEdgeEnd {
+  right: -2px;
+}
+
+.blockEdgeStart:hover,
+.blockEdgeEnd:hover {
+  background: rgba(85, 115, 255, 0.18);
+}
+
+/* 磁吸竖参考线（PRD §B2.6 studio-snap-indicator）。 */
+.snapIndicator {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  z-index: 3;
+  width: 1px;
+  background: var(--ed-blue-hover);
+  box-shadow: 0 0 6px rgba(85, 115, 255, 0.9);
+  pointer-events: none;
+}
+
+/* 拖拽时间气泡 开始 MM:SS.s · 时长 MM:SS.s。 */
+.blockBubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2px);
+  z-index: 5;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #14161a;
+  color: #e6eaf2;
+  font-size: 10px;
+  line-height: 14px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* ── 视频片段边缘修剪热区（M1.5-A1，PRD §B2.4）────────────────────── */
+
+.clipEdge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  z-index: 2;
+  cursor: ew-resize;
+}
+
+.clipEdgeStart {
+  left: 0;
+}
+
+.clipEdgeEnd {
+  right: 0;
+}
+
+.clipEdgeStart:hover,
+.clipEdgeEnd:hover {
+  background: rgba(85, 115, 255, 0.18);
+}
+
+.clipEdgeDisabled {
+  cursor: not-allowed;
+}
+
+.clipEdgeDisabled:hover {
+  background: transparent;
+}
+
+.trackEmpty {
+  padding: 0;
+  margin-left: 9px;
+  border: 0;
+  background: none;
+  color: #666e79;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.trackEmpty:hover {
+  color: var(--ed-text);
+  text-decoration: underline;
+}
+
+.trackSummary {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  margin-left: 9px;
+  overflow: hidden;
+  border: 1px solid #323a48;
+  border-radius: 4px;
+  background: #232a36;
+  color: #c4c9d1;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.trackSummaryText {
+  padding: 0 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── 播放头（TL-07；FR-08-3）────────────────────────────────────── */
+
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: 1px;
+  background: var(--ed-danger);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.playhead::before {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  width: 9px;
+  height: 8px;
+  content: '';
+  background: var(--ed-danger);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+/* ── 底部说明条（TL-04；FR-08-11 文案逐字）──────────────────────── */
+
+.note {
+  flex: none;
+  padding: 4px 9px;
+  border-top: 1px solid #282c31;
+  color: #737a84;
+  font-size: 10px;
+}
+
+@media (max-width: 900px) {
+  .barLabel {
+    display: none;
+  }
+
+  .zoomSlider {
+    width: 48px;
+  }
+
+  .historyGroup {
+    margin-left: 4px;
+    padding-left: 4px;
+  }
+}
+
+/* ── DEV2-02：刻度尺可点 seek / 拖拽态 / 插入指示线 / 分割面板 ─────────── */
+
+.rulerSeekable {
+  cursor: pointer;
+}
+
+.rulerSeekable:hover {
+  background: rgba(66, 98, 245, 0.08);
+}
+
+/* 拖拽中的被拖片段：抬层 + 轻透明；DOM 节点本身不重建（R-P1-008）。 */
+.clipDragging {
+  z-index: 4;
+  opacity: 0.88;
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px var(--ed-blue-border-hover);
+}
+
+/* 独立插入指示线（TSR-5 §3.1 studio-drop-indicator）：位置由模型偏移内联。 */
+.dropIndicator {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  z-index: 3;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--ed-blue-hover);
+  box-shadow: 0 0 6px rgba(85, 115, 255, 0.8);
+  pointer-events: none;
+}
+
+.cutPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+
+.editHint {
+  margin: 0;
+  color: #858c98;
+  font-size: 12px;
+  line-height: 18px;
+}

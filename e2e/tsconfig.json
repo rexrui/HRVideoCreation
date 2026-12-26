@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "outDir": "../node_modules/.tmp/tsbuild/e2e",
+    "tsBuildInfoFile": "../node_modules/.tmp/tsbuild/e2e.tsbuildinfo",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["@playwright/test", "node"]
+  },
+  "include": ["**/*.ts"]
+}
