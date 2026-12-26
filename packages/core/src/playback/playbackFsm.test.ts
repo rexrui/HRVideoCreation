@@ -429,8 +429,7 @@ describe('PlaybackFSM — 缩放无关性与 rAF 高频态', () => {
       // 每帧 ~16.7ms，整数毫秒模型用 16/17 交替；localMs 是当前片段内偏移，
       // 接续后从 0 重新计，故按帧累积的原始值仅在 C1 段直接使用。
       const raw = frame % 2 === 0 ? frame * 17 : frame * 16;
-      const within =
-        s.clipId === C1 ? raw : Math.max(0, raw - 3000);
+      const within = s.clipId === C1 ? raw : Math.max(0, raw - 3000);
       s = step(s, { type: 'tick', localMs: within }, d);
       if (s.clipId === C2) crossedToC2 = true;
       if (s.clipId === C2 && s.phase === 'playing') lastC2Local = s.localMs;

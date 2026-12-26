@@ -407,10 +407,7 @@ describe('PlaybackController 单源约束（F-1 红线证据）', () => {
 describe('PlaybackController M1.5 §C.5 整片连播', () => {
   it('片段到点自动接续下一段：回声选中、换源 autoplay、rAF 跨段续推、到总时长停止', () => {
     // C1 [0,3000] dur3000；C2 [1000,6000] dur5000；总 8000。
-    const doc = makeProject([
-      makeClip(C1, 0, 3000),
-      makeClip(C2, 1000, 6000),
-    ]);
+    const doc = makeProject([makeClip(C1, 0, 3000), makeClip(C2, 1000, 6000)]);
     const onActiveClipChange = vi.fn();
     const { controller, raf, built, sink } = setup({
       doc,

@@ -88,10 +88,7 @@ function hasReachedEnd(localMs: number, duration: number): boolean {
  * 末片段/找不到当前片段返回 null。FSM 不判素材可播放性（URL/探测态是
  * 适配层知识）：连播进入无播放源片段时由 PlaybackController 停止+提示。
  */
-export function nextClipId(
-  doc: Project,
-  clipId: ClipId | null,
-): ClipId | null {
+export function nextClipId(doc: Project, clipId: ClipId | null): ClipId | null {
   if (clipId === null) return null;
   const index = doc.clips.findIndex((clip) => clip.id === clipId);
   if (index < 0) return null;
