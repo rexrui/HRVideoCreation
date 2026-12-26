@@ -24,9 +24,8 @@ import type {
   OscillatorNodeLike,
 } from './audioGraph';
 import { BrowserAudioContextFactory } from './browserAudioContextFactory';
+import { schedulePlannedNote } from './noteScheduler';
 import {
-  NOTE_ATTACK_PEAK,
-  NOTE_RELEASE_LEVEL,
   PREVIEW_BEATS,
   buildPlaybackPlan,
   clampVolume,
@@ -103,26 +102,15 @@ export class WebAudioPreview implements AudioPreviewPort {
 
     const oscillators: OscillatorNodeLike[] = [];
     for (const note of plan.notes) {
-      const start = origin + note.startSeconds;
-      const noteGain = ctx.createGain();
-      noteGain.gain.setValueAtTime(0, start);
-      noteGain.gain.linearRampToValueAtTime(
-        NOTE_ATTACK_PEAK,
-        origin + note.attackSeconds,
+      // 计划→节点调度口径抽到 noteScheduler（TimelineAudioDriver 共用）。
+      const handle = schedulePlannedNote(
+        ctx,
+        master,
+        note,
+        origin,
+        plan.waveform,
       );
-      noteGain.gain.exponentialRampToValueAtTime(
-        NOTE_RELEASE_LEVEL,
-        origin + note.releaseSeconds,
-      );
-
-      const oscillator = ctx.createOscillator();
-      oscillator.type = plan.waveform;
-      oscillator.frequency.setValueAtTime(note.freq, start);
-      oscillator.connect(noteGain);
-      noteGain.connect(master);
-      oscillator.start(start);
-      oscillator.stop(origin + note.stopSeconds);
-      oscillators.push(oscillator);
+      oscillators.push(handle.oscillator);
     }
 
     const session: ActiveSession = { ctx, master, oscillators };
