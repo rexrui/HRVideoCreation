@@ -31,6 +31,7 @@ import {
   activeCaptionBlocks,
   clampBlockMove,
   clampBlockResize,
+  reanchorBlocks,
   snapBlockEdge,
   getLegacyMusicSelection,
   getLegacyCaption,
@@ -69,7 +70,7 @@ import {
   type DeleteClipsCommand,
   type SplitClipCommand,
 } from './structural';
-import { collectCommandMediaIds } from './composite';
+import { collectCommandMediaIds, isCompositeCommand } from './composite';
 
 const PID = 'proj_aaaaaaaa-0000-4000-8000-aaaaaaaaaaaa' as ProjectId;
 const M1 = 'media_11111111-1111-4111-8111-111111111111' as MediaId;
@@ -547,6 +548,209 @@ describe('moveBlock/resizeBlock（三类块通用；钳 totalMs、不 ripple）'
     };
     const r = resolveBlockResize(withCaption, 'caption', B1, 'end', 99_999);
     expect(r?.durationMs).toBe(DEFAULT_CAPTION_DURATION_MS);
+  });
+});
+
+describe('M1.5-A1 G1 收口（S1 同源 / S4 重锚 / S8 audio 钳 total / B1 解链移动 / S5 独立 kind）', () => {
+  it('S1：resolveBlockResize 委托 clampBlockResize——超 caption 时钟跨度块不再分歧（2800 vs 4000）', () => {
+    // 块 [0,5000)、caption 时钟 max(total=1000,3000)=3000、拖 start 边到 4000：
+    // 评审实测选择器得 {2800,200}、工厂得 {4000,200}；统一后必须同一结果。
+    const overhanging: Project = {
+      ...doc([clip(C1, { trim: { sourceStartMs: 0, sourceEndMs: 1000 } })]),
+      captionBlocks: [captionBlock(B1, { startMs: 0, durationMs: 5000 })],
+    };
+    const selectorResult = clampBlockResize(overhanging, 'caption', B1, {
+      edge: 'start',
+      desiredEdgeMs: 4000,
+    });
+    const commandResult = resolveBlockResize(
+      overhanging,
+      'caption',
+      B1,
+      'start',
+      4000,
+    );
+    expect(commandResult).toEqual(selectorResult);
+    expect(commandResult).toEqual({ startMs: 2800, durationMs: 200 });
+
+    // end 边与 in-total 常规情形两处口径也恒等。
+    const regular: Project = {
+      ...doc(),
+      musicBlocks: [musicBlock(B1, { startMs: 0, durationMs: 3000 })],
+    };
+    for (const edge of ['start', 'end'] as const) {
+      for (const desired of [100, 2000, 99_999]) {
+        expect(resolveBlockResize(regular, 'music', B1, edge, desired)).toEqual(
+          clampBlockResize(regular, 'music', B1, {
+            edge,
+            desiredEdgeMs: desired,
+          }),
+        );
+      }
+    }
+  });
+
+  it('S4：reanchorBlocks 把越过 clock−duration 的块起点钳回；caption 时钟 max(total,3000)；linked audio 不动；无变化返回同引用', () => {
+    const overhanging: Project = {
+      ...doc([
+        clip(C1, { trim: { sourceStartMs: 0, sourceEndMs: 5000 } }),
+        clip(C2, { trim: { sourceStartMs: 0, sourceEndMs: 5000 } }),
+      ]),
+      // total=10000：music maxStart=8000；unlinked audio maxStart=8000。
+      musicBlocks: [musicBlock(B1, { startMs: 9500, durationMs: 2000 })],
+      audioBlocks: [
+        audioBlock(B2, {
+          linkedClipId: null,
+          startMs: 9900,
+          durationMs: 5000,
+          sourceStartMs: 0,
+          sourceEndMs: 5000,
+        }),
+        // linked 块是片段投影：越界也不参与重锚。
+        audioBlock(B3, {
+          linkedClipId: C2,
+          startMs: 99_999,
+          durationMs: 5000,
+          sourceStartMs: 0,
+          sourceEndMs: 5000,
+        }),
+      ],
+    };
+    const fixed = reanchorBlocks(overhanging);
+    expect(fixed).not.toBe(overhanging);
+    expect(fixed.musicBlocks[0]?.startMs).toBe(8000);
+    expect(fixed.audioBlocks[0]?.startMs).toBe(5000);
+    expect(fixed.audioBlocks[1]?.startMs).toBe(99_999);
+
+    // caption 时钟跨度 max(total,3000)：total=1000 时块起点钳到 0。
+    const captionClock: Project = {
+      ...doc([clip(C1, { trim: { sourceStartMs: 0, sourceEndMs: 1000 } })]),
+      captionBlocks: [captionBlock(B1, { startMs: 200, durationMs: 3000 })],
+    };
+    expect(reanchorBlocks(captionClock).captionBlocks[0]?.startMs).toBe(0);
+
+    // A0 兼容期 0 起 200ms 配乐块（total 增长后仍合法）保持锚 0。
+    const legacy: Project = {
+      ...doc(),
+      musicBlocks: [musicBlock(B1, { startMs: 0, durationMs: 200 })],
+    };
+    const anchored = reanchorBlocks(legacy);
+    expect(anchored.musicBlocks[0]?.startMs).toBe(0);
+
+    // 无变化：同引用（不触发无效订阅/不产生额外文档写入）。
+    expect(reanchorBlocks(legacy)).toBe(legacy);
+  });
+
+  it('S8：createAddAudioBlockCommand unlinked 钳 totalMs 并同步源区间；空工程拒绝', () => {
+    // 入参一致（source 0..5000=duration 5000），start 1000 使块尾 6000 越 total 5000：
+    // 提交钳到 [1000,5000) duration 4000，sourceEnd 同步为 4000。
+    const result = createAddAudioBlockCommand(
+      doc(),
+      audioBlock(B1, {
+        linkedClipId: null,
+        startMs: 1000,
+        durationMs: 5000,
+        sourceStartMs: 0,
+        sourceEndMs: 5000,
+      }),
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.command.payload.block).toMatchObject({
+        startMs: 1000,
+        durationMs: 4000,
+        sourceStartMs: 0,
+        sourceEndMs: 4000,
+      });
+    }
+
+    // 空工程（total<MIN 200）：与 music 同口径拒绝（DTO 守卫不封上界的设计不变）。
+    const empty = createAddAudioBlockCommand(doc([]), audioBlock(B1));
+    expect(empty.ok).toBe(false);
+    if (!empty.ok) expect(empty.reason).toBe('audio-block-total-too-short');
+  });
+
+  it('B1 收口：detachLinked 移动 linked 块=解链+移动一条命令；undo 恢复联动与起点；coalesce 保留解链', () => {
+    // 两段各 5000（total 10000）：linked 块随 C1 投影 start=0/duration=5000，
+    // 解链后可在 [0,5000] 内独立移动。
+    const linkedDoc: Project = {
+      ...doc([clip(C1), clip(C2)]),
+      audioBlocks: [audioBlock(B1, { linkedClipId: C1, startMs: 0 })],
+    };
+    const kernel = createEditorKernel({ doc: linkedDoc });
+    const move = createMoveBlockCommand(kernel.getDocument(), {
+      kind: 'audio',
+      blockId: B1,
+      desiredStartMs: 2000,
+      gestureId: 'g',
+      detachLinked: true,
+    });
+    expect(move.ok).toBe(true);
+    if (move.ok) {
+      expect(move.command.payload.prevLinkedClipId).toBe(C1);
+      kernel.dispatch(move.command);
+    }
+    const after = kernel.getDocument().audioBlocks[0];
+    expect(after?.startMs).toBe(2000);
+    expect(after?.linkedClipId).toBeNull();
+
+    // 同手势后续移动合并为一条历史，且解链 prev 不丢。
+    const continued = createMoveBlockCommand(kernel.getDocument(), {
+      kind: 'audio',
+      blockId: B1,
+      desiredStartMs: 3000,
+      gestureId: 'g',
+      detachLinked: true,
+    });
+    expect(continued.ok).toBe(true);
+    if (continued.ok) kernel.dispatch(continued.command);
+    expect(kernel.getHistoryDepth().past).toBe(1);
+    expect(kernel.getDocument().audioBlocks[0]?.startMs).toBe(3000);
+
+    // 一次 undo 回手势起点并恢复 linked 联动。
+    kernel.undo();
+    const restored = kernel.getDocument().audioBlocks[0];
+    expect(restored?.startMs).toBe(0);
+    expect(restored?.linkedClipId).toBe(C1);
+
+    // 未带 detachLinked 仍拒绝（resize 对称口径不放松）。
+    const reject = createMoveBlockCommand(
+      { ...linkedDoc },
+      {
+        kind: 'audio',
+        blockId: B1,
+        desiredStartMs: 2000,
+        gestureId: 'g2',
+      },
+    );
+    expect(reject.ok).toBe(false);
+  });
+
+  it('S5：split linked 块 composite 内部投影命令为独立 kind projectLinkedAudio（非 resizeBlock）', () => {
+    const splitBase: Project = {
+      ...doc([clip(C1, { trim: { sourceStartMs: 0, sourceEndMs: 7001 } })]),
+      audioBlocks: [
+        audioBlock(B1, {
+          linkedClipId: C1,
+          sourceStartMs: 0,
+          sourceEndMs: 7001,
+          startMs: 0,
+          durationMs: 7001,
+        }),
+      ],
+    };
+    const split = createSplitClipCommand(splitBase, C1, 99_999, L1, R1, {
+      rightAudioBlockId: B2,
+    });
+    expect(split.ok).toBe(true);
+    if (split.ok) {
+      expect(isCompositeCommand(split.command)).toBe(true);
+      if (isCompositeCommand(split.command)) {
+        const kinds = split.command.children.map((child) => child.kind);
+        expect(kinds).toContain('projectLinkedAudio');
+        expect(kinds).not.toContain('resizeBlock');
+      }
+    }
   });
 });
 

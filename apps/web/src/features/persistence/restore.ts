@@ -10,7 +10,7 @@
  *
  * 本模块不创建 React、不直接开 IDB。
  */
-import { toProjectFromEnvelope } from '@hrvs/core';
+import { reanchorBlocks, toProjectFromEnvelope } from '@hrvs/core';
 import type {
   ContractWarning,
   LoadFailure,
@@ -88,7 +88,8 @@ export async function restoreOnBoot(
       }
       return {
         kind: 'restored',
-        project: toProjectFromEnvelope(result.envelope),
+        // G1 S4：加载期块重锚兜底（越界 startMs 钳回，不报错、不删块）。
+        project: reanchorBlocks(toProjectFromEnvelope(result.envelope)),
         envelope: result.envelope,
         reconcile: result.reconcile,
         blobs: result.blobs,
@@ -106,7 +107,8 @@ export async function restoreOnBoot(
     }
     return {
       kind: 'restored',
-      project: toProjectFromEnvelope(loaded),
+      // G1 S4：同口径重锚兜底。
+      project: reanchorBlocks(toProjectFromEnvelope(loaded)),
       envelope: loaded,
       reconcile: null,
       blobs: new Map(),

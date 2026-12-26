@@ -200,6 +200,58 @@ export function clampBlockResize(
   return result;
 }
 
+/**
+ * 加载期块重锚兜底（甲SA G1 S4；PRD §B2.2 提交钳 totalMs）。
+ *
+ * A0 兼容期空工程选曲可能产出锚 0 的 200ms 配乐块；视频总时长缩短后历史块
+ * 起点也可能越过 total−duration。加载到这类文档时不报错、不删块，把三类块轨
+ * 中越界块的 startMs 钳回 `[0, max(0, clock−duration)]`：
+ * - music/audio unlinked 的 clock=视频 totalMs；
+ * - caption 的 clock=max(totalMs,3000)（与命令/迁移时钟跨度同源）；
+ * - linked 音频块是片段投影（随片段存在/删除/级联），不参与重锚。
+ * 无任何变化时返回原 doc 引用（引用稳定，不触发无效订阅）。
+ */
+export function reanchorBlocks(doc: Project): Project {
+  const total = totalOf(doc);
+  const captionClock = Math.max(total, DEFAULT_CAPTION_DURATION_MS);
+
+  function reanchor<
+    T extends { readonly startMs: number; readonly durationMs: number },
+  >(blocks: readonly T[], clock: number): readonly T[] {
+    return blocks.map((block) => {
+      const maxStart = Math.max(0, clock - block.durationMs);
+      const nextStart = Math.min(Math.max(0, block.startMs), maxStart);
+      return nextStart === block.startMs
+        ? block
+        : { ...block, startMs: nextStart };
+    });
+  }
+
+  const nextMusic = reanchor(doc.musicBlocks, total);
+  const nextCaption = reanchor(doc.captionBlocks, captionClock);
+  const nextAudio = doc.audioBlocks.map((block) => {
+    if (block.linkedClipId !== null) return block;
+    const maxStart = Math.max(0, total - block.durationMs);
+    const nextStart = Math.min(Math.max(0, block.startMs), maxStart);
+    return nextStart === block.startMs
+      ? block
+      : { ...block, startMs: nextStart };
+  });
+
+  const unchanged =
+    nextMusic.every((block, i) => block === doc.musicBlocks[i]) &&
+    nextCaption.every((block, i) => block === doc.captionBlocks[i]) &&
+    nextAudio.every((block, i) => block === doc.audioBlocks[i]);
+  if (unchanged) return doc;
+
+  return {
+    ...doc,
+    musicBlocks: nextMusic,
+    audioBlocks: nextAudio,
+    captionBlocks: nextCaption,
+  };
+}
+
 // ── 磁吸（PRD §B2.6：8px；播放头 > 接缝/块缘 > 0）─────────────────────────
 export type SnapTargetKind = 'playhead' | 'seam' | 'block-edge' | 'zero';
 

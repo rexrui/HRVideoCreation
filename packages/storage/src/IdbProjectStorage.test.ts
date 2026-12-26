@@ -21,6 +21,7 @@ import {
   MEDIA_3,
   T0,
   makeAssetRecord,
+  makeAudioBlock,
   makeBlob,
   makeCaptionBlock,
   makeClip,
@@ -624,6 +625,95 @@ describe('IdbProjectStorage：启动对账 + releaseAssets 孤儿标记（§11.4
     // 下次启动对账才物理清理。
     await h.storage.startupReconcile();
     expect(await h.storage.idbAssetCount()).toBe(0);
+    await h.storage.close();
+  });
+});
+
+describe('M1.5-A1 G1 S2：audioBlock 是持久化引用根（信封计数/删除下降/级联与 LRU 回收）', () => {
+  it('信封仅 audioBlock 引用的 media 被计数：orphan 清除、对账不回收', async () => {
+    const h = setup();
+    // 无 clip 引用 MEDIA_2；仅一条 unlinked audioBlock 引用。
+    await h.storage.putAsset(
+      makeAssetRecord(MEDIA_2, { orphanedAt: T0 }),
+      makeBlob([2]),
+    );
+    await h.storage.saveCurrent(
+      makeEnvelope({
+        clips: [],
+        media: [makeMediaRef(MEDIA_2)],
+        audioBlocks: [
+          makeAudioBlock({
+            id: 'blk_22222222-2222-4222-a222-222222222222' as never,
+            mediaId: MEDIA_2 as never,
+          }),
+        ],
+      }),
+    );
+
+    const refs = await h.storage.refCounts();
+    expect(refs[MEDIA_2]).toBe(1);
+
+    // 启动对账：误带的 orphan 标记清除，asset 保留。
+    const report = await h.storage.startupReconcile();
+    expect(report.purgedMediaIds).not.toContain(MEDIA_2);
+    expect(await h.storage.idbAssetCount()).toBe(1);
+    const asset = await h.storage.getAsset(MEDIA_2);
+    expect(asset).not.toBeNull();
+    expect(asset?.orphanedAt).toBeNull();
+    await h.storage.close();
+  });
+
+  it('删 linked 块后保存计数下降：快照删除级联物理回收独占 asset', async () => {
+    const h = setup();
+    await h.storage.putAsset(makeAssetRecord(MEDIA_1), makeBlob([1]));
+    const meta = await h.storage.saveSnapshot(
+      makeEnvelope({
+        clips: [],
+        media: [makeMediaRef(MEDIA_1)],
+        audioBlocks: [makeAudioBlock()],
+      }),
+    );
+    expect((await h.storage.refCounts())[MEDIA_1]).toBe(1);
+
+    // 模拟块被删除后保存：快照被删，信封不再有 audioBlock 引用 → 级联物理删。
+    await h.storage.deleteProject(meta.id);
+    expect(await h.storage.getAsset(MEDIA_1)).toBeNull();
+    expect((await h.storage.refCounts())[MEDIA_1]).toBeUndefined();
+    await h.storage.close();
+  });
+
+  it('LRU 淘汰仅 audioBlock 引用的快照：独占 asset 同事务回收', async () => {
+    const h = setup(2);
+    await h.storage.putAsset(makeAssetRecord(MEDIA_2), makeBlob([2]));
+
+    h.now.value = T0 + 1000;
+    const first = await h.storage.saveSnapshot(
+      makeEnvelope(
+        {
+          clips: [],
+          media: [makeMediaRef(MEDIA_2)],
+          audioBlocks: [
+            makeAudioBlock({
+              id: 'blk_22222222-2222-4222-a222-222222222222' as never,
+              mediaId: MEDIA_2 as never,
+            }),
+          ],
+        },
+        h.now.value,
+      ),
+    );
+    expect(first.evictedSnapshotIds).toHaveLength(0);
+    expect(await h.storage.getAsset(MEDIA_2)).not.toBeNull();
+
+    // 再存 2 条不引用 MEDIA_2 的快照，LRU=2 → 第 1 条淘汰 → 引用归零物理删。
+    for (let i = 2; i <= 3; i += 1) {
+      h.now.value = T0 + i * 1000;
+      await h.storage.saveSnapshot(
+        makeEnvelope({ name: `快照${i}` }, h.now.value),
+      );
+    }
+    expect(await h.storage.getAsset(MEDIA_2)).toBeNull();
+    expect((await h.storage.refCounts())[MEDIA_2]).toBeUndefined();
     await h.storage.close();
   });
 });
