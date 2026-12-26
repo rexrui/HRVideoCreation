@@ -52,3 +52,18 @@ export type {
   PlayerVideoEventType,
   RafDriver,
 } from './playerSeams';
+
+export {
+  TimelineAudioDriver,
+  BrowserTimelineAudioFactory,
+  TIMELINE_AUDIO_UNAVAILABLE_TOAST,
+} from './timelineAudioDriver';
+export type {
+  TimelineAudioDriverOptions,
+  TimelineAudioDebugState,
+  TimelineAudioGraphContext,
+  TimelineAudioGraphFactory,
+  TimelineAudioElementLike,
+  TimelineAudioControllerLike,
+} from './timelineAudioDriver';
+export { useTimelineAudioDriver } from './useTimelineAudioDriver';

@@ -43,6 +43,8 @@ export interface PlaybackVideoElement {
   readonly videoWidth: number;
   readonly videoHeight: number;
   preload: string;
+  /** FR-M15-04①：片段原声音量（0–1），由 PlaybackController 按 clipVolume/100 写入。 */
+  volume: number;
   muted: boolean;
   playsInline: boolean;
   play(): Promise<void> | void;

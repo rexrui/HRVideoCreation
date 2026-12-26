@@ -1,15 +1,17 @@
 /**
- * 逐片段播放 FSM 分支单测（契约 §8；FR-09-1～9-7；TC-PLY-001/002/005/006/007）。
+ * 整片连播 FSM 分支单测（契约 §8；FR-09-1～9-7；TC-PLY-001 v2 正式变更
+ * （M1.5 §C.5）/002/005/006/007）。
  * 分支清单：初始/空态、select 片段切换、play/pause/resume、tick 推进、
- * 到点自动暂停（含 1ms 容差与 3200 越界钳制）、clipEnded、跨片段 seek
- * （clipAtTime 左闭右开 + clampPlayheadMs）、documentChanged、全局投影、
- * 缩放无关性与 rAF 高频 tick 稳定性。
+ * 到点自动接续下一段（末段才 idle@total；含 1ms 容差与 3200 越界）、
+ * clipEnded 同态接续、跨片段 seek（clipAtTime 左闭右开 + clampPlayheadMs）、
+ * documentChanged、全局投影、缩放无关性与 rAF 高频 tick 稳定性。
  */
 import { describe, expect, it } from 'vitest';
 import type { Clip, Project } from '../model/project';
 import type { ClipId, MediaId, ProjectId } from '../model/ids';
 import {
   INITIAL_PLAYBACK_STATE,
+  nextClipId,
   playbackTransition,
   selectPlaybackGlobalMs,
   type PlaybackState,
@@ -145,40 +147,61 @@ describe('PlaybackFSM — play/pause/resume', () => {
   });
 });
 
-describe('PlaybackFSM — 到点自动暂停、不连播（FR-09-1/FR-09-5/TC-PLY-001/006）', () => {
-  it('tick 到 duration → idle 且停在本片段终点，clipId 不切换、不连播 C2', () => {
+describe('PlaybackFSM — 到点自动接续（M1.5 §C.5 / TC-PLY-001 v2；FR-09-5/TC-PLY-006）', () => {
+  it('非末片段 tick 到 duration → playing@下一段 localMs=0（硬切连播，不暂停）', () => {
     const d = twoClipDoc();
     const s = step(
       { clipId: C1, phase: 'playing', localMs: 0 },
       { type: 'tick', localMs: 3000 },
       d,
     );
-    expect(s).toEqual({ clipId: C1, phase: 'idle', localMs: 3000 });
-    // idle 下迟到的 tick 被忽略：不会重新播放也不会推进到 C2。
-    expect(step(s, { type: 'tick', localMs: 3050 }, d)).toBe(s);
-    expect(s.clipId).toBe(C1);
+    expect(s).toEqual({ clipId: C2, phase: 'playing', localMs: 0 });
+    // 接续后下一段的正常 tick 继续推进。
+    const advanced = step(s, { type: 'tick', localMs: 120 }, d);
+    expect(advanced).toEqual({ clipId: C2, phase: 'playing', localMs: 120 });
   });
 
-  it('TC-PLY-006：timeupdate 越界到 3200（end=3000）→ 立即暂停且对外钳到 3000，不写裁剪', () => {
+  it('末片段到 duration → idle@duration（=idle@totalMs=8000 全局投影），不循环', () => {
+    const d = twoClipDoc();
+    const s = step(
+      { clipId: C2, phase: 'playing', localMs: 4999 },
+      { type: 'tick', localMs: 5000 },
+      d,
+    );
+    expect(s).toEqual({ clipId: C2, phase: 'idle', localMs: 5000 });
+    expect(selectPlaybackGlobalMs(d, s)).toBe(8000);
+    // idle 下迟到的 tick 被忽略：不会重新播放也不会回绕到 C1。
+    expect(step(s, { type: 'tick', localMs: 5050 }, d)).toBe(s);
+  });
+
+  it('TC-PLY-006：越界到 3200（end=3000）→ 到点接续 C2；单片段工程则 idle 钳到 3000，不写裁剪', () => {
     const d = twoClipDoc();
     const s = step(
       { clipId: C1, phase: 'playing', localMs: 2900 },
       { type: 'tick', localMs: 3200 },
       d,
     );
-    expect(s.phase).toBe('idle');
-    expect(s.localMs).toBe(3000);
+    // 有下一段：越界 tick 同样触发自动接续，FSM 不保留越界 localMs。
+    expect(s).toEqual({ clipId: C2, phase: 'playing', localMs: 0 });
     expect(d.clips[0]?.trim.sourceEndMs).toBe(3000); // 文档裁剪点未被改写
+
+    const onlyC1 = doc([videoClip(C1, 0, 3000, M1)]);
+    const last = step(
+      { clipId: C1, phase: 'playing', localMs: 2900 },
+      { type: 'tick', localMs: 3200 },
+      onlyC1,
+    );
+    expect(last).toEqual({ clipId: C1, phase: 'idle', localMs: 3000 });
   });
 
-  it('1ms 唯一容差：差 ≤1ms 判到点并钳到终点；差 2ms 仍在播放', () => {
+  it('1ms 唯一容差：差 ≤1ms 判到点并接续；差 2ms 仍在播放', () => {
     const d = twoClipDoc();
     const at2999 = step(
       { clipId: C1, phase: 'playing', localMs: 0 },
       { type: 'tick', localMs: 2999 },
       d,
     );
-    expect(at2999).toEqual({ clipId: C1, phase: 'idle', localMs: 3000 });
+    expect(at2999).toEqual({ clipId: C2, phase: 'playing', localMs: 0 });
     const at2998 = step(
       { clipId: C1, phase: 'playing', localMs: 0 },
       { type: 'tick', localMs: 2998 },
@@ -188,21 +211,42 @@ describe('PlaybackFSM — 到点自动暂停、不连播（FR-09-1/FR-09-5/TC-PL
     expect(at2998.localMs).toBe(2998);
   });
 
-  it('clipEnded 与到点 tick 同态：停在 duration，不推进下一段', () => {
+  it('clipEnded 与到点 tick 同态：播放中 C1 自然结束→接续 C2；末段 C2→idle@5000', () => {
     const d = twoClipDoc();
-    const s = step(
+    const advanced = step(
+      { clipId: C1, phase: 'playing', localMs: 2999 },
+      { type: 'clipEnded' },
+      d,
+    );
+    expect(advanced).toEqual({ clipId: C2, phase: 'playing', localMs: 0 });
+    const end = step(
       { clipId: C2, phase: 'playing', localMs: 4999 },
       { type: 'clipEnded' },
       d,
     );
-    expect(s).toEqual({ clipId: C2, phase: 'idle', localMs: 5000 });
+    expect(end).toEqual({ clipId: C2, phase: 'idle', localMs: 5000 });
+    // 非播放态残余 ended 不触发连播，停在本片段终点。
+    const paused = step(
+      { clipId: C1, phase: 'idle', localMs: 2999 },
+      { type: 'clipEnded' },
+      d,
+    );
+    expect(paused).toEqual({ clipId: C1, phase: 'idle', localMs: 3000 });
   });
 
-  it('到点暂停后再按播放 → 从本片段起点 0 重新开始（FR-09-1/TC-PLY-001）', () => {
+  it('nextClipId：数组序接续；末片段/未知 id/ null → null', () => {
     const d = twoClipDoc();
-    const ended: PlaybackState = { clipId: C1, phase: 'idle', localMs: 3000 };
+    expect(nextClipId(d, C1)).toBe(C2);
+    expect(nextClipId(d, C2)).toBeNull();
+    expect(nextClipId(d, MISSING)).toBeNull();
+    expect(nextClipId(d, null)).toBeNull();
+  });
+
+  it('到点停止后再按播放 → 从末片段起点 0 重新开始（onPlay 到点复位口径不变）', () => {
+    const d = twoClipDoc();
+    const ended: PlaybackState = { clipId: C2, phase: 'idle', localMs: 5000 };
     const replayed = step(ended, { type: 'play' }, d);
-    expect(replayed).toEqual({ clipId: C1, phase: 'playing', localMs: 0 });
+    expect(replayed).toEqual({ clipId: C2, phase: 'playing', localMs: 0 });
   });
 });
 
@@ -376,22 +420,27 @@ describe('PlaybackFSM — 缩放无关性与 rAF 高频态', () => {
     expect(run()).toEqual({ clipId: C2, phase: 'playing', localMs: 2999 });
   });
 
-  it('60fps 高频 tick 序列：单调推进、到点恰暂停；相同 local 的 tick 返回原引用（合帧友好）', () => {
+  it('60fps 高频 tick 序列：C1 到点自动接续 C2、C2 到总时长恰停止；相同 local 的 tick 返回原引用（合帧友好）', () => {
     const d = twoClipDoc();
     let s: PlaybackState = { clipId: C1, phase: 'playing', localMs: 0 };
-    let lastRef = s;
-    for (let frame = 1; frame <= 200; frame += 1) {
-      // 每帧 ~16.7ms，整数毫秒模型用 16/17 交替。
-      const local = frame % 2 === 0 ? frame * 17 : frame * 16;
-      s = step(s, { type: 'tick', localMs: local }, d);
+    let crossedToC2 = false;
+    let lastC2Local = 0;
+    for (let frame = 1; frame <= 600; frame += 1) {
+      // 每帧 ~16.7ms，整数毫秒模型用 16/17 交替；localMs 是当前片段内偏移，
+      // 接续后从 0 重新计，故按帧累积的原始值仅在 C1 段直接使用。
+      const raw = frame % 2 === 0 ? frame * 17 : frame * 16;
+      const within = s.clipId === C1 ? raw : Math.max(0, raw - 3000);
+      s = step(s, { type: 'tick', localMs: within }, d);
+      if (s.clipId === C2) crossedToC2 = true;
+      if (s.clipId === C2 && s.phase === 'playing') lastC2Local = s.localMs;
       if (s.phase === 'idle') break;
       // 重复投影相同 local 不应产生新状态引用。
       expect(step(s, { type: 'tick', localMs: s.localMs }, d)).toBe(s);
-      lastRef = s;
     }
+    expect(crossedToC2).toBe(true);
     expect(s.phase).toBe('idle');
-    expect(s.clipId).toBe(C1);
-    expect(s.localMs).toBe(3000);
-    expect(lastRef.localMs).toBeLessThan(3000);
+    expect(s.clipId).toBe(C2);
+    expect(s.localMs).toBe(5000);
+    expect(lastC2Local).toBeLessThan(5000);
   });
 });

@@ -34,7 +34,18 @@ type DebugMethodName =
   | 'waitForPersisted'
   | 'deleteProject'
   | 'probeActivity'
-  | 'probeTimeoutMs';
+  | 'probeTimeoutMs'
+  | 'timelineAudio';
+
+/** M1.5-A2 TimelineAudioDriver 调试状态（window.__hrvsDebug.timelineAudio）。 */
+export interface TimelineAudioDebug {
+  degraded: boolean;
+  contextState: string | null;
+  activeMusicBlockIds: string[];
+  activeAudioBlockIds: string[];
+  scheduledNoteCount: number;
+  mediaElementCount: number;
+}
 
 async function callDebug(
   page: Page,
@@ -94,3 +105,6 @@ export const debugProbeTimeoutMs = (page: Page): Promise<number> =>
 
 export const debugProbeActivity = (page: Page): Promise<ProbeActivity> =>
   callDebug(page, 'probeActivity') as Promise<ProbeActivity>;
+
+export const debugTimelineAudio = (page: Page): Promise<TimelineAudioDebug> =>
+  callDebug(page, 'timelineAudio') as Promise<TimelineAudioDebug>;

@@ -6,6 +6,24 @@ export { WebAudioPreview } from './webAudioPreview';
 export type { WebAudioPreviewOptions } from './webAudioPreview';
 export { BrowserAudioContextFactory } from './browserAudioContextFactory';
 
+export {
+  MASTER_BUS_SPEC,
+  MASTER_COMPRESSOR_SPEC,
+  MUSIC_GAIN_FACTOR,
+  AUDIO_GAIN_FACTOR,
+} from './masterBusSpec';
+export type { CompressorSpec } from './masterBusSpec';
+export { scheduleNote, schedulePlannedNote } from './noteScheduler';
+export type { NoteScheduleTiming, ScheduledNoteHandle } from './noteScheduler';
+export {
+  planMusicBlockEvents,
+  musicCycleDurationMs,
+} from './musicBlockSchedule';
+export type {
+  MusicBlockScheduleInput,
+  BlockMusicEvent,
+} from './musicBlockSchedule';
+
 export type {
   AudioGraphFactory,
   AudioGraphContext,

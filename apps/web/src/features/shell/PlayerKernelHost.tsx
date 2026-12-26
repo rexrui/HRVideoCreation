@@ -73,6 +73,10 @@ export function useStudioPlayback(
       kernelSink: kernel,
       onUnavailableClip: () =>
         toastRef.current.warning(AI_CLIP_UNAVAILABLE_TOAST),
+      // M1.5 §C.5：连播跨段回声内核选中（时间轴高亮/Inspector/音量随段切换）。
+      // usePlayerPlayback 的 selectedClipId 回流防护会跳过 FSM 已是该 id 的
+      // selectClip，故回声不会把播放位置重置到片段起点（PR#46 防护延续）。
+      onActiveClipChange: (clipId) => kernel.setSelectedClip(clipId),
     });
   }
   // 真实卸载时释放唯一 video/rAF（StrictMode 重挂由 attachHost 幂等重建）。
