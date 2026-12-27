@@ -1,0 +1,19 @@
+node_modules/
+# 文档（ADR/PRD/QA/评审）归 SA/PM/QA，格式不由代码格式化器约束（DEV5-01 评审说明）
+docs/
+dist/
+dist-test/
+dist-types/
+coverage/
+.vite/
+playwright-report/
+test-results/
+.fixtures-cache/
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+fixtures/**/*.mp4
+fixtures/**/*.webm
+*.local
+# ADR-0012 独立证据工程（自带 npm/package-lock，CI 不安装），不适用产品格式门禁
+scripts/spike/export/**

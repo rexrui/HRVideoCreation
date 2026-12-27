@@ -1,0 +1,29 @@
+.wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.input {
+  width: 100%;
+  min-width: 48px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ed-blue-focus, #c0c8db);
+  cursor: pointer;
+}
+
+.input:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.value {
+  flex: none;
+  min-width: 38px;
+  color: var(--ed-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

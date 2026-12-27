@@ -1,0 +1,6 @@
+
+/Users/RexHua/Documents/DevelopingProject/AI/Orca/VedioCreation/HRVideoCreation/apps/web/src/__innerhtml.ts
+  2:9  error  禁止 .innerHTML 赋值（react/no-danger 同源红线，ADR-0004）  no-restricted-syntax
+
+✖ 1 problem (1 error, 0 warnings)
+

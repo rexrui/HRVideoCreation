@@ -1,0 +1,13 @@
+
+Running 8 tests using 5 workers
+
+  ✓  5 [chromium] › e2e/qa2-selftest.spec.ts:56:3 › QA2-01 基建自检：spy / 故障注入 / override › IDB put reject 注入交付 QuotaExceededError；hang 注入可释放 (1.9s)
+  ✓  4 [chromium] › e2e/qa2-selftest.spec.ts:148:3 › QA2-01 基建自检：spy / 故障注入 / override › bootstrap override 预注册白名单键可在页面读到 (2.2s)
+  ✓  3 [chromium] › e2e/qa2-selftest.spec.ts:91:3 › QA2-01 基建自检：spy / 故障注入 / override › IDB put hang 注入不 settle，释放后成功事件到达 (2.5s)
+  ✓  6 [chromium] › e2e/smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 (1.4s)
+  ✓  2 [chromium] › e2e/dnd-probe.spec.ts:9:3 › dnd-kit × React 19 运行时验证 › 指针拖拽两个列表项可交换顺序 (3.5s)
+  ✓  7 [chromium] › e2e/smoke-idb-seed.spec.ts:49:3 › QA2-01 冒烟3：IDB 种子与存储断言 › 种子 7001ms 裁剪文档可直读且 reload 存活 @p0 @qa2-smoke (1.4s)
+  ✓  1 [chromium] › e2e/qa2-selftest.spec.ts:16:3 › QA2-01 基建自检：spy / 故障注入 / override › AudioContext 记录器捕获 oscillator 类型序列与 resume 调用栈 (4.3s)
+  ✓  8 [chromium] › e2e/smoke-import-fixture.spec.ts:22:3 › QA2-01 冒烟2：fixture 导入链路 › setInputFiles + OS 拖拽可把 fixture 送进页面 @p0 @qa2-smoke (3.0s)
+
+  8 passed (27.6s)

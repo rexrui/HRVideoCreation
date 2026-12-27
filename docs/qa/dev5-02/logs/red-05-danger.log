@@ -1,0 +1,16 @@
+lint	Run pnpm lint	﻿2026-12-25T03:19:41.1818649Z ##[group]Run pnpm lint
+lint	Run pnpm lint	2026-12-25T03:19:41.1818837Z ^[[36;1mpnpm lint^[[0m
+lint	Run pnpm lint	2026-12-25T03:19:41.1850235Z shell: /usr/bin/bash -e {0}
+lint	Run pnpm lint	2026-12-25T03:19:41.1850614Z ##[endgroup]
+lint	Run pnpm lint	2026-12-25T03:19:41.3757799Z 
+lint	Run pnpm lint	2026-12-25T03:19:41.3758415Z > hrvideo-creation@0.0.0 lint /home/runner/work/HRVideoCreation/HRVideoCreation
+lint	Run pnpm lint	2026-12-25T03:19:41.3759016Z > eslint . --report-unused-disable-directives && prettier --check .
+lint	Run pnpm lint	2026-12-25T03:19:41.3759246Z 
+lint	Run pnpm lint	2026-12-25T03:19:44.6691686Z 
+lint	Run pnpm lint	2026-12-25T03:19:44.6692765Z /home/runner/work/HRVideoCreation/HRVideoCreation/apps/web/src/CiProofDanger.tsx
+lint	Run pnpm lint	2026-12-25T03:19:44.6715500Z ##[error]  2:15  error  Dangerous property 'dangerouslySetInnerHTML' found  react/no-danger
+lint	Run pnpm lint	2026-12-25T03:19:44.6719947Z 
+lint	Run pnpm lint	2026-12-25T03:19:44.6720601Z ✖ 1 problem (1 error, 0 warnings)
+lint	Run pnpm lint	2026-12-25T03:19:44.6720734Z 
+lint	Run pnpm lint	2026-12-25T03:19:44.8079619Z  ELIFECYCLE  Command failed with exit code 1.
+lint	Run pnpm lint	2026-12-25T03:19:44.8256217Z ##[error]Process completed with exit code 1.

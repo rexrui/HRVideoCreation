@@ -1,0 +1,24 @@
+build	Run node scripts/check-bundle.mjs	﻿2026-12-25T03:52:51.1726214Z ##[group]Run node scripts/check-bundle.mjs
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.1726440Z ^[[36;1mnode scripts/check-bundle.mjs^[[0m
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.1755746Z shell: /usr/bin/bash -e {0}
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.1755895Z env:
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.1756013Z   BUDGET_FAIL_KB: 1
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.1756142Z ##[endgroup]
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.4718649Z 包体积门禁（gzip，ADR-0010 §3）
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.4719131Z   app               1.80 KB  assets/index-B6DF_NhC.js
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.4719483Z   css               0.75 KB  assets/index-Cz0QwDzc.css
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.4719864Z   vendor-dnd       14.81 KB  assets/vendor-dnd-Bs28lN7d.js
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.4720263Z   vendor-react     67.26 KB  assets/vendor-react-DLtBxoaI.js
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.4720488Z 
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.4720682Z   vendor-react     67.26 KB / 硬上限 70 KB ✓
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.4721031Z   vendor-dnd       14.81 KB / 硬上限 50 KB ✓
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.4721521Z   app               1.80 KB / 硬上限 380 KB ✓
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.4722516Z   css               0.75 KB / 硬上限 60 KB ✓
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.4722852Z 
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.4723209Z   JS 初包合计  83.88 KB（工程目标 ≤310，预警 >640，硬失败 ≥1）
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.4723515Z   CSS 合计     0.75 KB（硬上限 60）
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.4723797Z   public/ 资产 0.00 KB（硬上限 100）
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.4724728Z ✕ JS 初包 gzip 83.88KB ≥ 硬失败线 1KB
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.4728981Z 
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.4729384Z 报告：apps/web/dist/bundle-stats.json
+build	Run node scripts/check-bundle.mjs	2026-12-25T03:52:51.4782683Z ##[error]Process completed with exit code 1.

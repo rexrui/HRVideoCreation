@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hrvs.local/schemas/export-project-dto-v2.json",
+  "title": "ExportProjectDTO v2（M1.5 多轨块模型；三块数组不带块 id/linkedClipId 内部字段）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "name",
+    "clips",
+    "musicBlocks",
+    "audioBlocks",
+    "captionBlocks"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 2 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 50 },
+    "clips": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "durationMs", "startMs", "endMs"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "durationMs": { "type": "integer", "minimum": 1 },
+          "startMs": { "type": "integer", "minimum": 0 },
+          "endMs": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "musicBlocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["musicId", "startMs", "durationMs", "volume"],
+        "properties": {
+          "musicId": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "startMs": { "type": "integer", "minimum": 0 },
+          "durationMs": { "type": "integer", "minimum": 200 },
+          "volume": { "type": "integer", "minimum": 0, "maximum": 100 }
+        }
+      }
+    },
+    "audioBlocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mediaId",
+          "sourceStartMs",
+          "sourceEndMs",
+          "startMs",
+          "durationMs",
+          "volume",
+          "muted"
+        ],
+        "properties": {
+          "mediaId": { "type": "string", "pattern": "^media_[0-9a-f-]{36}$" },
+          "sourceStartMs": { "type": "integer", "minimum": 0 },
+          "sourceEndMs": { "type": "integer", "minimum": 1 },
+          "startMs": { "type": "integer", "minimum": 0 },
+          "durationMs": { "type": "integer", "minimum": 1 },
+          "volume": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "muted": { "type": "boolean" }
+        }
+      }
+    },
+    "captionBlocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "styleId",
+          "startMs",
+          "durationMs",
+          "posX",
+          "posY"
+        ],
+        "properties": {
+          "text": { "type": "string" },
+          "styleId": { "type": ["string", "null"], "pattern": "^[a-z0-9-]+$" },
+          "startMs": { "type": "integer", "minimum": 0 },
+          "durationMs": { "type": "integer", "minimum": 200 },
+          "posX": { "type": "number", "minimum": 0, "maximum": 1 },
+          "posY": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    }
+  }
+}

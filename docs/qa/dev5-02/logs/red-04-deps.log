@@ -1,0 +1,18 @@
+deps-guard	Run pnpm check:deps	﻿2026-12-25T03:17:20.6225859Z ##[group]Run pnpm check:deps
+deps-guard	Run pnpm check:deps	2026-12-25T03:17:20.6226091Z ^[[36;1mpnpm check:deps^[[0m
+deps-guard	Run pnpm check:deps	2026-12-25T03:17:20.6259732Z shell: /usr/bin/bash -e {0}
+deps-guard	Run pnpm check:deps	2026-12-25T03:17:20.6259916Z ##[endgroup]
+deps-guard	Run pnpm check:deps	2026-12-25T03:17:20.9003067Z 
+deps-guard	Run pnpm check:deps	2026-12-25T03:17:20.9004160Z > hrvideo-creation@0.0.0 check:deps /home/runner/work/HRVideoCreation/HRVideoCreation
+deps-guard	Run pnpm check:deps	2026-12-25T03:17:20.9004756Z > node scripts/check-deps.mjs
+deps-guard	Run pnpm check:deps	2026-12-25T03:17:20.9004944Z 
+deps-guard	Run pnpm check:deps	2026-12-25T03:17:20.9339138Z deps-guard：workspace 运行时依赖清单
+deps-guard	Run pnpm check:deps	2026-12-25T03:17:20.9340137Z   @hrvs/web: @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities, axios, react, react-dom
+deps-guard	Run pnpm check:deps	2026-12-25T03:17:20.9340768Z   @hrvs/constants: （零运行时依赖）
+deps-guard	Run pnpm check:deps	2026-12-25T03:17:20.9341288Z   @hrvs/core: @hrvs/constants
+deps-guard	Run pnpm check:deps	2026-12-25T03:17:20.9342290Z 白名单（ADR-0010 §2）：react, react-dom, @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities, idb, clsx
+deps-guard	Run pnpm check:deps	2026-12-25T03:17:20.9342801Z 
+deps-guard	Run pnpm check:deps	2026-12-25T03:17:20.9342993Z deps-guard 失败（1 项）：
+deps-guard	Run pnpm check:deps	2026-12-25T03:17:20.9343462Z   ✕ @hrvs/web → axios@^1：不在 ADR-0010 §2 七包白名单内（HTTP 客户端：P1 零网络调用）
+deps-guard	Run pnpm check:deps	2026-12-25T03:17:20.9419516Z  ELIFECYCLE  Command failed with exit code 1.
+deps-guard	Run pnpm check:deps	2026-12-25T03:17:20.9630668Z ##[error]Process completed with exit code 1.

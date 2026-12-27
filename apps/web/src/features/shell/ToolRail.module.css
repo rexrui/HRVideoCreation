@@ -1,0 +1,59 @@
+/* 左侧工具轨（FR-02；原型 .studio-rail L11–14）：窄宽仅图标+11px 文案，无横向滚动 */
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  padding: 6px 4px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-radius: var(--ed-radius);
+  background: var(--ed-bg-raised);
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 65px;
+  padding: 12px 0;
+  border: 0;
+  border-radius: var(--ed-radius-lg);
+  background: none;
+  color: #a7adb6;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.13s ease,
+    color 0.13s ease;
+}
+
+.tab span {
+  line-height: 1.2;
+}
+
+.tab:hover {
+  background: var(--ed-bg-hover);
+  color: #ffffff;
+}
+
+.tab.active {
+  background: var(--ed-bg-active);
+  color: var(--ed-text-strong);
+}
+
+@media (max-width: 650px) {
+  .tab {
+    min-height: 46px;
+    padding: 4px 0;
+  }
+
+  .tab svg {
+    width: 18px;
+    height: 18px;
+  }
+}

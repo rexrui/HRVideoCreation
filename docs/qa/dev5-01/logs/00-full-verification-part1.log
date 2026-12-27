@@ -1,0 +1,38 @@
+########## M0 全套验证 2026-12-24T21:46:26Z ##########
+===== 0. 环境 =====
+v22.22.0
+9.15.9
+ff77c04
+===== 1. pnpm install --frozen-lockfile =====
+Already up to date
+
+Done in 541ms using pnpm v9.15.9
+EXIT=0
+===== 2. pnpm typecheck =====
+> hrvideo-creation@0.0.0 typecheck /Users/RexHua/Documents/DevelopingProject/AI/Orca/VedioCreation/HRVideoCreation
+> tsc -b --force
+
+EXIT=0
+===== 3. pnpm lint =====
+> eslint . --report-unused-disable-directives && prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+EXIT=0
+===== 4. pnpm madge =====
+
+✔ No circular dependency found!
+
+EXIT=0
+===== 5. check:deps =====
+白名单（ADR-0010 §2）：react, react-dom, @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities, idb, clsx
+
+deps-guard 通过：无白名单外运行时依赖，内部依赖边全部合规。
+EXIT=0
+===== 6. check:large-files =====
+
+> hrvideo-creation@0.0.0 check:large-files /Users/RexHua/Documents/DevelopingProject/AI/Orca/VedioCreation/HRVideoCreation
+> node scripts/check-large-files.mjs
+
+check-large-files 通过：8 个 tracked 文件均 < 50MB。
+EXIT=0

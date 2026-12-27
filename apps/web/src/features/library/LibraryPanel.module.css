@@ -1,0 +1,326 @@
+/* 素材库面板（DEV4-02；FR-04；Q1-03 §2.3 LIB-01～16）。
+   视觉沿用 M0 features/shell/LibraryPanel.module.css 的暗色 token 与尺寸，
+   卡片网格按原型 repeat(auto-fill, minmax(92px, 1fr)) 扩展。 */
+
+.library {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--ed-radius);
+  background: var(--ed-bg);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 47px;
+  border-bottom: 1px solid var(--ed-line);
+}
+
+.headTitle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  font-weight: 600;
+  font-size: 13px;
+  color: #e8ecf5;
+}
+
+.headTitle::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: #e8ecf5;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  padding: 12px;
+  overflow: auto;
+}
+
+.materialView {
+  display: block;
+}
+
+/* ── 导入区（LIB-04/LIB-05） ─────────────────────────────────────────── */
+
+.importZone {
+  border-radius: var(--ed-radius);
+  transition: box-shadow 120ms ease;
+}
+
+.importZoneActive {
+  box-shadow: 0 0 0 2px var(--ed-blue-border-hover);
+}
+
+.importButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  height: clamp(98px, 16vh, 155px);
+  border: 1px dashed var(--ed-line-dashed);
+  border-radius: var(--ed-radius);
+  background: var(--ed-input);
+  color: #e4e8ed;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background 120ms ease;
+}
+
+.importButton:hover,
+.importButtonActive {
+  border-color: var(--ed-blue-border-hover);
+  background: var(--ed-blue-bg-hover);
+}
+
+.importMain {
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+}
+
+.plus {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--ed-blue-active);
+  color: #ffffff;
+  font-size: 15px;
+  font-style: normal;
+  line-height: 1;
+}
+
+.importHint {
+  color: #7c828b;
+  font-size: 11px;
+}
+
+/* ── 素材卡网格（LIB-06/LIB-08～15） ─────────────────────────────────── */
+
+.materialGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 12px 8px;
+  margin-top: 13px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--ed-line);
+  border-radius: var(--ed-radius);
+  background: var(--ed-bg-raised);
+  cursor: grab;
+  outline: none;
+  /* FR-04-6/NFR-PERF-2：视口外卡片跳过渲染（缩略图本身 preload=metadata 不解码帧）。 */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 132px;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.card:hover {
+  border-color: var(--ed-line-strong);
+}
+
+.card:focus-visible {
+  box-shadow: 0 0 0 2px var(--ed-blue-border-hover);
+}
+
+.cardSelected {
+  border-color: var(--ed-blue-border-hover);
+  box-shadow: 0 0 0 1px var(--ed-blue-border-hover);
+}
+
+/* LIB-16/P1-missing：缺失资产卡黄框（与时间轴 studio-clip-missing 同色系）。 */
+.cardMissing {
+  border-color: #d9a93f;
+  box-shadow: inset 0 0 0 1px rgba(217, 169, 63, 0.55);
+}
+
+.card:active {
+  cursor: grabbing;
+}
+
+.thumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: calc(var(--ed-radius) - 1px) calc(var(--ed-radius) - 1px) 0 0;
+  background: #0d0f12;
+}
+
+.thumbVideo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.thumbPlaceholder {
+  width: 100%;
+  height: 100%;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0)),
+    var(--ed-bg-elevated);
+}
+
+.duration {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.68);
+  color: #f2f4f8;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.statePending,
+.stateUnknown,
+.stateFailed {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  font-size: 10px;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+}
+
+.statePending {
+  color: #aab2c0;
+  background: rgba(13, 15, 18, 0.45);
+}
+
+.stateUnknown {
+  color: #f0c36d;
+  background: rgba(13, 15, 18, 0.55);
+}
+
+.stateFailed {
+  color: #ff8a8a;
+  background: rgba(40, 12, 12, 0.62);
+  font-weight: 600;
+}
+
+/* LIB-16/Q1-03 v1.1：缺失内容容器（S1 说明 + 重导按钮），覆盖缩略图区。 */
+.materialMissing {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px;
+  background: rgba(30, 24, 8, 0.82);
+}
+
+.materialMissingText {
+  max-width: 100%;
+  overflow: hidden;
+  color: #f0c36d;
+  font-size: 10px;
+  line-height: 1.35;
+  text-align: center;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.reimportButton {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid #e3bd57;
+  border-radius: 999px;
+  background: rgba(20, 16, 6, 0.95);
+  color: #f5d98a;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 6px 7px;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: #d7dce4;
+  font-size: 11px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.addButton {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--ed-blue-active);
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.addButton:hover {
+  background: var(--ed-blue-hover);
+}
+
+.noMaterial {
+  padding: 15px 0;
+  margin: 0;
+  color: #747b86;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* ── 非素材 Tab 功能面板挂载点（LIB-03 标题仍在；内容由 DEV3/DEV5 注入） ── */
+
+.functionPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 14px;
+  text-align: center;
+}

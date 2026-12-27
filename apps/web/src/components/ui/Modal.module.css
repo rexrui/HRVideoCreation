@@ -1,0 +1,83 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.55);
+  animation: backdrop-in 0.14s ease;
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(460px, 94vw);
+  max-height: 90dvh;
+  padding: 18px 20px 16px;
+  border: 1px solid var(--ed-line-strong);
+  border-radius: 12px;
+  background: #1b1e24;
+  color: var(--ed-text);
+  box-shadow: 0 24px 76px rgba(0, 0, 0, 0.5);
+  animation: dialog-in 0.16s ease;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.close {
+  flex: none;
+}
+
+.body {
+  overflow: auto;
+  min-height: 0;
+  font-size: 13px;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .dialog {
+    animation: none;
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hrvs.local/schemas/project-dto-v1.json",
+  "title": "ProjectDTO/ProjectEnvelope v1（信封即 DTO，平铺；projects store 值）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "id",
+    "name",
+    "merchant",
+    "clips",
+    "media",
+    "musicId",
+    "volume",
+    "caption",
+    "styleId",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "kind": { "type": "string", "const": "editor" },
+    "id": { "type": "string", "pattern": "^proj_[0-9a-f-]{36}(-batch-\\d+)?$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 50 },
+    "merchant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 }
+      }
+    },
+    "clips": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "startMs",
+          "endMs",
+          "mediaId",
+          "aiPrompt",
+          "trimState",
+          "trimAdjustedByProbe"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^clip_[0-9a-f-]{36}$" },
+          "kind": { "type": "string", "enum": ["video", "ai-placeholder"] },
+          "name": { "type": "string", "minLength": 1, "maxLength": 255 },
+          "startMs": { "type": "integer", "minimum": 0 },
+          "endMs": { "type": "integer", "minimum": 1 },
+          "mediaId": {
+            "type": ["string", "null"],
+            "pattern": "^media_[0-9a-f-]{36}$"
+          },
+          "aiPrompt": { "type": ["string", "null"], "maxLength": 500 },
+          "trimState": {
+            "type": "string",
+            "enum": ["untrimmed", "confirmed", "adjusted"]
+          },
+          "trimAdjustedByProbe": { "type": "boolean" }
+        }
+      }
+    },
+    "media": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mediaId",
+          "name",
+          "mime",
+          "size",
+          "ext",
+          "probeState",
+          "durationMs",
+          "width",
+          "height",
+          "createdAt"
+        ],
+        "properties": {
+          "mediaId": { "type": "string", "pattern": "^media_[0-9a-f-]{36}$" },
+          "name": { "type": "string", "minLength": 1 },
+          "mime": { "type": "string", "pattern": "^video/" },
+          "size": { "type": "integer", "minimum": 0 },
+          "ext": { "type": "string", "pattern": "^[a-z0-9]*$" },
+          "probeState": {
+            "type": "string",
+            "enum": ["pending", "ready", "unknown-duration", "failed"]
+          },
+          "durationMs": { "type": ["integer", "null"], "minimum": 1 },
+          "width": { "type": ["integer", "null"], "minimum": 1 },
+          "height": { "type": ["integer", "null"], "minimum": 1 },
+          "createdAt": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "musicId": { "type": ["string", "null"], "pattern": "^[a-z0-9-]+$" },
+    "volume": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "caption": { "type": "string" },
+    "styleId": { "type": ["string", "null"], "pattern": "^[a-z0-9-]+$" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "name": "冒烟恢复工程",
+  "clips": [
+    {
+      "name": "webm-vp9.webm",
+      "durationMs": 5000,
+      "startMs": 1000,
+      "endMs": 4000
+    }
+  ],
+  "musicId": "music-brand-prelude",
+  "volume": 40,
+  "caption": "夏季大促",
+  "styleId": "fx-neon-outline"
+}

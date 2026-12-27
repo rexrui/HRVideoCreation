@@ -1,0 +1,22 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "outDir": "../../node_modules/.tmp/tsbuild/web",
+    "tsBuildInfoFile": "../../node_modules/.tmp/tsbuild/web.tsbuildinfo",
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"]
+  },
+  "include": ["src", "vite.config.ts", "vitest.config.ts"],
+  // DEV5-03：组合根按 ADR-0011 引用 @hrvs/core 端口类型/常量；
+  // constants 经 core 传递，类型检查需要直接引用复合项目。
+  "references": [
+    { "path": "../../packages/constants" },
+    { "path": "../../packages/core" },
+    { "path": "../../packages/media" },
+    { "path": "../../packages/storage" },
+    { "path": "../../packages/audio" }
+  ]
+}

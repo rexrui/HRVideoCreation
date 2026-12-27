@@ -1,0 +1,28 @@
+build	Run pnpm build	﻿2026-12-25T03:28:33.9750474Z ##[group]Run pnpm build
+build	Run pnpm build	2026-12-25T03:28:33.9750919Z ^[[36;1mpnpm build^[[0m
+build	Run pnpm build	2026-12-25T03:28:33.9774943Z shell: /usr/bin/bash -e {0}
+build	Run pnpm build	2026-12-25T03:28:33.9775389Z ##[endgroup]
+build	Run pnpm build	2026-12-25T03:28:34.2913758Z 
+build	Run pnpm build	2026-12-25T03:28:34.2915099Z > hrvideo-creation@0.0.0 build /home/runner/work/HRVideoCreation/HRVideoCreation
+build	Run pnpm build	2026-12-25T03:28:34.2916487Z > pnpm --filter ./apps/web build
+build	Run pnpm build	2026-12-25T03:28:34.2916986Z 
+build	Run pnpm build	2026-12-25T03:28:34.6271551Z 
+build	Run pnpm build	2026-12-25T03:28:34.6272872Z > @hrvs/web@0.0.0 build /home/runner/work/HRVideoCreation/HRVideoCreation/apps/web
+build	Run pnpm build	2026-12-25T03:28:34.6273764Z > vite build
+build	Run pnpm build	2026-12-25T03:28:34.6274258Z 
+build	Run pnpm build	2026-12-25T03:28:34.8723160Z ^[[36mvite v7.3.8 ^[[32mbuilding client environment for production...^[[36m^[[39m
+build	Run pnpm build	2026-12-25T03:28:34.9469750Z ^[[32m✓^[[39m 0 modules transformed.
+build	Run pnpm build	2026-12-25T03:28:34.9521643Z ^[[31m✗^[[39m Build failed in 47ms
+build	Run pnpm build	2026-12-25T03:28:34.9526282Z ^[[31merror during build:
+build	Run pnpm build	2026-12-25T03:28:34.9527852Z ^[[31m[vite:build-html] Failed to resolve /src/ci-proof-missing.tsx from /home/runner/work/HRVideoCreation/HRVideoCreation/apps/web/index.html^[[31m
+build	Run pnpm build	2026-12-25T03:28:34.9529853Z file: ^[[36m/home/runner/work/HRVideoCreation/HRVideoCreation/apps/web/index.html^[[31m
+build	Run pnpm build	2026-12-25T03:28:34.9531480Z     at file:///home/runner/work/HRVideoCreation/HRVideoCreation/node_modules/.pnpm/vite@7.3.8_@types+node@22.20.8/node_modules/vite/dist/node/chunks/config.js:24163:64
+build	Run pnpm build	2026-12-25T03:28:34.9532791Z     at async Promise.all (index 0)
+build	Run pnpm build	2026-12-25T03:28:34.9534232Z     at async Object.handler (file:///home/runner/work/HRVideoCreation/HRVideoCreation/node_modules/.pnpm/vite@7.3.8_@types+node@22.20.8/node_modules/vite/dist/node/chunks/config.js:24260:5)
+build	Run pnpm build	2026-12-25T03:28:34.9536632Z     at async transform (file:///home/runner/work/HRVideoCreation/HRVideoCreation/node_modules/.pnpm/rollup@4.71.1/node_modules/rollup/dist/es/shared/node-entry.js:23578:16)
+build	Run pnpm build	2026-12-25T03:28:34.9539535Z     at async ModuleLoader.addModuleSource (file:///home/runner/work/HRVideoCreation/HRVideoCreation/node_modules/.pnpm/rollup@4.71.1/node_modules/rollup/dist/es/shared/node-entry.js:23821:32)^[[39m
+build	Run pnpm build	2026-12-25T03:28:34.9618009Z /home/runner/work/HRVideoCreation/HRVideoCreation/apps/web:
+build	Run pnpm build	2026-12-25T03:28:34.9619455Z  ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @hrvs/web@0.0.0 build: `vite build`
+build	Run pnpm build	2026-12-25T03:28:34.9619973Z Exit status 1
+build	Run pnpm build	2026-12-25T03:28:34.9798414Z  ELIFECYCLE  Command failed with exit code 1.
+build	Run pnpm build	2026-12-25T03:28:34.9961727Z ##[error]Process completed with exit code 1.

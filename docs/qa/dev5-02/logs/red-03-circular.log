@@ -1,0 +1,17 @@
+circular	Run pnpm madge	﻿2026-12-25T03:14:27.7557600Z ##[group]Run pnpm madge
+circular	Run pnpm madge	2026-12-25T03:14:27.7557861Z ^[[36;1mpnpm madge^[[0m
+circular	Run pnpm madge	2026-12-25T03:14:27.7579016Z shell: /usr/bin/bash -e {0}
+circular	Run pnpm madge	2026-12-25T03:14:27.7579377Z ##[endgroup]
+circular	Run pnpm madge	2026-12-25T03:14:27.9784004Z 
+circular	Run pnpm madge	2026-12-25T03:14:27.9784801Z > hrvideo-creation@0.0.0 madge /home/runner/work/HRVideoCreation/HRVideoCreation
+circular	Run pnpm madge	2026-12-25T03:14:27.9785489Z > madge --circular --extensions ts,tsx packages apps/web/src --ts-config tsconfig.base.json
+circular	Run pnpm madge	2026-12-25T03:14:27.9785761Z 
+circular	Run pnpm madge	2026-12-25T03:14:28.2848233Z - Finding files
+circular	Run pnpm madge	2026-12-25T03:14:28.4691877Z Processed 65 files (445ms) 
+circular	Run pnpm madge	2026-12-25T03:14:28.4692254Z 
+circular	Run pnpm madge	2026-12-25T03:14:28.4704120Z ✖ Found 1 circular dependency!
+circular	Run pnpm madge	2026-12-25T03:14:28.4704579Z 
+circular	Run pnpm madge	2026-12-25T03:14:28.4705071Z 1) packages/core/src/ci-proof-cycle-a.ts > packages/core/src/ci-proof-cycle-b.ts
+circular	Run pnpm madge	2026-12-25T03:14:28.4705575Z 
+circular	Run pnpm madge	2026-12-25T03:14:28.4770713Z  ELIFECYCLE  Command failed with exit code 1.
+circular	Run pnpm madge	2026-12-25T03:14:28.4915836Z ##[error]Process completed with exit code 1.

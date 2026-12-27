@@ -1,0 +1,72 @@
+.nameButton {
+  flex: none;
+  max-width: min(34vw, 320px);
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--ed-radius);
+  background: transparent;
+  color: var(--ed-text);
+  cursor: text;
+}
+
+.nameButton:hover {
+  border-color: var(--ed-line-strong);
+  background: var(--ed-bg-elevated);
+}
+
+.nameText {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.editor {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.input {
+  width: 220px;
+  max-width: 46vw;
+  padding: 4px 8px;
+  border: 1px solid var(--ed-blue-border-hover);
+  border-radius: var(--ed-radius);
+  background: var(--ed-input);
+  color: var(--ed-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--ed-blue);
+  box-shadow: 0 0 0 2px rgba(66, 98, 245, 0.35);
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  z-index: 60;
+  max-width: 280px;
+  padding: 5px 9px;
+  border: 1px solid var(--ed-line-strong);
+  border-radius: var(--ed-radius);
+  background: #2b2f36;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.hint {
+  color: var(--ed-muted);
+}
+
+.error {
+  border-color: rgba(224, 75, 75, 0.6);
+  color: #ffb4b4;
+}

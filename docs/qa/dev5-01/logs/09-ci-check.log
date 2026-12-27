@@ -1,0 +1,242 @@
+
+> hrvideo-creation@0.0.0 ci:check /Users/RexHua/Documents/DevelopingProject/AI/Orca/VedioCreation/HRVideoCreation
+> pnpm typecheck && pnpm lint && pnpm madge && pnpm check:deps && pnpm check:large-files && pnpm test:unit && pnpm build && pnpm check:bundle
+
+
+> hrvideo-creation@0.0.0 typecheck /Users/RexHua/Documents/DevelopingProject/AI/Orca/VedioCreation/HRVideoCreation
+> tsc -b --force
+
+
+> hrvideo-creation@0.0.0 lint /Users/RexHua/Documents/DevelopingProject/AI/Orca/VedioCreation/HRVideoCreation
+> eslint . --report-unused-disable-directives && prettier --check .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> hrvideo-creation@0.0.0 madge /Users/RexHua/Documents/DevelopingProject/AI/Orca/VedioCreation/HRVideoCreation
+> madge --circular --extensions ts,tsx packages apps/web/src --ts-config tsconfig.base.json
+
+- Finding files
+Processed 114 files (487ms) 
+
+✔ No circular dependency found!
+
+
+> hrvideo-creation@0.0.0 check:deps /Users/RexHua/Documents/DevelopingProject/AI/Orca/VedioCreation/HRVideoCreation
+> node scripts/check-deps.mjs
+
+deps-guard：workspace 运行时依赖清单
+  @hrvs/web: @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities, react, react-dom
+  @hrvs/constants: （零运行时依赖）
+  @hrvs/core: @hrvs/constants
+白名单（ADR-0010 §2）：react, react-dom, @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities, idb, clsx
+
+deps-guard 通过：无白名单外运行时依赖，内部依赖边全部合规。
+
+> hrvideo-creation@0.0.0 check:large-files /Users/RexHua/Documents/DevelopingProject/AI/Orca/VedioCreation/HRVideoCreation
+> node scripts/check-large-files.mjs
+
+check-large-files 通过：8 个 tracked 文件均 < 50MB。
+
+> hrvideo-creation@0.0.0 test:unit /Users/RexHua/Documents/DevelopingProject/AI/Orca/VedioCreation/HRVideoCreation
+> vitest run --coverage
+
+ DEPRECATED  The workspace file is deprecated and will be removed in the next major. Please, use the `test.projects` field in the root config file instead.
+
+ RUN  v3.2.7 /Users/RexHua/Documents/DevelopingProject/AI/Orca/VedioCreation/HRVideoCreation
+      Coverage enabled with v8
+
+ ✓ |@hrvs/constants| src/music.test.ts (9 tests) 14ms
+ ✓ |@hrvs/constants| src/numeric.test.ts (4 tests) 2ms
+ ✓ |@hrvs/core| src/model/ids.test.ts (5 tests) 35ms
+ ✓ |@hrvs/constants| src/fx.test.ts (9 tests) 4ms
+ ✓ |@hrvs/core| src/probe/revalidate.test.ts (8 tests | 7 skipped) 2ms
+ ✓ |@hrvs/core| src/model/time.test.ts (7 tests) 3ms
+ ✓ |@hrvs/core| src/batch/validate.test.ts (8 tests | 5 skipped) 2ms
+ ↓ |@hrvs/core| src/dto/dto.test.ts (14 tests | 14 skipped)
+ ↓ |@hrvs/core| src/command/commands.test.ts (18 tests | 18 skipped)
+ ✓ |@hrvs/core| src/selectors/geometry.test.ts (4 tests) 2ms
+ ↓ |@hrvs/core| src/selectors/selectors.test.ts (9 tests | 9 skipped)
+ ✓ |web-dom| src/features/shell/EditorShell.test.tsx (1 test) 18ms
+ ✓ |web-dom| src/features/dnd-probe/DndProbe.test.tsx (2 tests) 72ms
+
+ Test Files  10 passed | 3 skipped (13)
+      Tests  45 passed | 53 todo (98)
+   Start at  05:47:44
+   Duration  1.39s (transform 312ms, setup 331ms, collect 717ms, tests 156ms, environment 531ms, prepare 1.53s)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   25.68 |    69.62 |   65.45 |   25.68 |                   
+ HRVideoCreation   |       0 |       50 |      50 |       0 |                   
+  ...ght.config.ts |       0 |        0 |       0 |       0 | 1-47              
+  ...ge-presets.ts |       0 |      100 |     100 |       0 | 26-39             
+ ...eb/dist/assets |       0 |        0 |       0 |       0 |                   
+  ...x-B6DF_NhC.js |       0 |        0 |       0 |       0 | 1                 
+  ...d-Bs28lN7d.js |       0 |        0 |       0 |       0 | 1-5               
+  ...t-DLtBxoaI.js |       0 |        0 |       0 |       0 | 1-9               
+ ...n/apps/web/src |       0 |        0 |       0 |       0 |                   
+  App.tsx          |       0 |        0 |       0 |       0 | 1-26              
+  main.tsx         |       0 |        0 |       0 |       0 | 1-17              
+ ...ures/dnd-probe |   97.26 |       90 |     100 |   97.26 |                   
+  DndProbe.tsx     |   97.26 |       90 |     100 |   97.26 | 83-84             
+ ...features/shell |     100 |      100 |     100 |     100 |                   
+  EditorShell.tsx  |     100 |      100 |     100 |     100 |                   
+ ...s/web/src/test |     100 |      100 |     100 |     100 |                   
+  setup.ts         |     100 |      100 |     100 |     100 |                   
+ ...nts/dist-types |       0 |        0 |       0 |       0 |                   
+  fx.js            |       0 |        0 |       0 |       0 | 1-267             
+  index.js         |       0 |        0 |       0 |       0 | 1-7               
+  music.js         |       0 |        0 |       0 |       0 | 1-147             
+  numeric.js       |       0 |        0 |       0 |       0 | 1-32              
+ .../constants/src |     100 |      100 |     100 |     100 |                   
+  fx.ts            |     100 |      100 |     100 |     100 |                   
+  index.ts         |     100 |      100 |     100 |     100 |                   
+  music.ts         |     100 |      100 |     100 |     100 |                   
+  numeric.ts       |     100 |      100 |     100 |     100 |                   
+ ...ore/dist-types |       0 |       25 |      25 |       0 |                   
+  index.js         |       0 |        0 |       0 |       0 | 1-43              
+  kernel.js        |       0 |        0 |       0 |       0 | 1-8               
+  ...mplemented.js |       0 |        0 |       0 |       0 | 1-13              
+  warnings.js      |       0 |        0 |       0 |       0 |                   
+ ...st-types/batch |       0 |       50 |      50 |       0 |                   
+  template.js      |       0 |        0 |       0 |       0 |                   
+  validate.js      |       0 |        0 |       0 |       0 | 1-29              
+ ...-types/command |       0 |       80 |      80 |       0 |                   
+  commands.js      |       0 |        0 |       0 |       0 |                   
+  composite.js     |       0 |        0 |       0 |       0 | 1-8               
+  editSession.js   |       0 |        0 |       0 |       0 |                   
+  history.js       |       0 |        0 |       0 |       0 |                   
+  transient.js     |       0 |        0 |       0 |       0 |                   
+ ...ist-types/diag |       0 |        0 |       0 |       0 |                   
+  debugSurface.js  |       0 |        0 |       0 |       0 | 1-5               
+ ...dist-types/dto |       0 |        0 |       0 |       0 |                   
+  guards.js        |       0 |        0 |       0 |       0 | 1-18              
+  mappers.js       |       0 |        0 |       0 |       0 | 1-19              
+  migrate.js       |       0 |        0 |       0 |       0 | 1-8               
+  types.js         |       0 |        0 |       0 |       0 | 1-3               
+ ...dist-types/idb |       0 |        0 |       0 |       0 |                   
+  records.js       |       0 |        0 |       0 |       0 | 1-20              
+ ...st-types/model |       0 |       40 |      40 |       0 |                   
+  ids.js           |       0 |        0 |       0 |       0 | 1-49              
+  media.js         |       0 |        0 |       0 |       0 |                   
+  project.js       |       0 |        0 |       0 |       0 |                   
+  quarantine.js    |       0 |        0 |       0 |       0 | 1-3               
+  time.js          |       0 |        0 |       0 |       0 | 1-33              
+ ...types/playback |       0 |        0 |       0 |       0 |                   
+  playbackFsm.js   |       0 |        0 |       0 |       0 | 1-9               
+ ...st-types/ports |       0 |    55.55 |   55.55 |       0 |                   
+  ai.js            |       0 |        0 |       0 |       0 | 1-4               
+  audioPreview.js  |       0 |        0 |       0 |       0 |                   
+  index.js         |       0 |        0 |       0 |       0 | 1-2               
+  media.js         |       0 |        0 |       0 |       0 |                   
+  merchant.js      |       0 |        0 |       0 |       0 | 1-4               
+  navigation.js    |       0 |        0 |       0 |       0 |                   
+  render.js        |       0 |        0 |       0 |       0 |                   
+  seams.js         |       0 |        0 |       0 |       0 |                   
+  storage.js       |       0 |        0 |       0 |       0 | 1-8               
+ ...st-types/probe |       0 |        0 |       0 |       0 |                   
+  revalidate.js    |       0 |        0 |       0 |       0 | 1-16              
+ ...ypes/selectors |       0 |        0 |       0 |       0 |                   
+  geometry.js      |       0 |        0 |       0 |       0 | 1-40              
+  index.js         |       0 |        0 |       0 |       0 | 1-46              
+ ...pes/validation |       0 |        0 |       0 |       0 |                   
+  trim.js          |       0 |        0 |       0 |       0 | 1-13              
+ ...kages/core/src |   29.54 |      100 |     100 |   29.54 |                   
+  index.ts         |       0 |      100 |     100 |       0 | 5-55              
+  kernel.ts        |       0 |      100 |     100 |       0 | 5-45              
+  ...mplemented.ts |     100 |      100 |     100 |     100 |                   
+  warnings.ts      |       0 |        0 |       0 |       0 |                   
+ ...core/src/batch |     100 |      100 |     100 |     100 |                   
+  template.ts      |       0 |        0 |       0 |       0 |                   
+  validate.ts      |     100 |      100 |     100 |     100 |                   
+ ...re/src/command |       0 |      100 |     100 |       0 |                   
+  commands.ts      |       0 |        0 |       0 |       0 |                   
+  composite.ts     |       0 |      100 |     100 |       0 | 8-31              
+  editSession.ts   |       0 |        0 |       0 |       0 |                   
+  history.ts       |       0 |        0 |       0 |       0 |                   
+  transient.ts     |       0 |        0 |       0 |       0 |                   
+ .../core/src/diag |       0 |      100 |     100 |       0 |                   
+  debugSurface.ts  |       0 |      100 |     100 |       0 | 41-44             
+ ...s/core/src/dto |       0 |      100 |     100 |       0 |                   
+  guards.ts        |       0 |      100 |     100 |       0 | 5-23              
+  mappers.ts       |       0 |      100 |     100 |       0 | 4-49              
+  migrate.ts       |       0 |      100 |     100 |       0 | 5-32              
+  types.ts         |       0 |      100 |     100 |       0 | 13-93             
+ ...s/core/src/idb |       0 |      100 |     100 |       0 |                   
+  records.ts       |       0 |      100 |     100 |       0 | 8-75              
+ ...core/src/model |     100 |    92.85 |     100 |     100 |                   
+  ids.ts           |     100 |    92.85 |     100 |     100 | 60                
+  media.ts         |       0 |        0 |       0 |       0 |                   
+  project.ts       |       0 |        0 |       0 |       0 |                   
+  quarantine.ts    |       0 |        0 |       0 |       0 |                   
+  time.ts          |     100 |     90.9 |     100 |     100 | 34                
+ ...e/src/playback |       0 |      100 |     100 |       0 |                   
+  playbackFsm.ts   |       0 |      100 |     100 |       0 | 5-32              
+ ...core/src/ports |       0 |      100 |     100 |       0 |                   
+  ai.ts            |       0 |        0 |       0 |       0 |                   
+  audioPreview.ts  |       0 |        0 |       0 |       0 |                   
+  index.ts         |       0 |      100 |     100 |       0 | 7-30              
+  media.ts         |       0 |        0 |       0 |       0 |                   
+  merchant.ts      |       0 |      100 |     100 |       0 | 7-10              
+  navigation.ts    |       0 |        0 |       0 |       0 |                   
+  render.ts        |       0 |        0 |       0 |       0 |                   
+  seams.ts         |       0 |        0 |       0 |       0 |                   
+  storage.ts       |       0 |      100 |     100 |       0 | 14-21             
+ ...core/src/probe |     100 |      100 |     100 |     100 |                   
+  revalidate.ts    |     100 |      100 |     100 |     100 |                   
+ .../src/selectors |    30.3 |      100 |     100 |    30.3 |                   
+  geometry.ts      |     100 |      100 |     100 |     100 |                   
+  index.ts         |       0 |      100 |     100 |       0 | 5-140             
+ ...src/validation |       0 |      100 |     100 |       0 |                   
+  trim.ts          |       0 |      100 |     100 |       0 | 5-28              
+ ...eation/scripts |       0 |        0 |       0 |       0 |                   
+  check-bundle.mjs |       0 |        0 |       0 |       0 | 1-216             
+  check-deps.mjs   |       0 |        0 |       0 |       0 | 1-209             
+  ...rge-files.mjs |       0 |        0 |       0 |       0 | 1-58              
+  ...-licenses.mjs |       0 |        0 |       0 |       0 | 1-106             
+  ...-fixtures.mjs |       0 |        0 |       0 |       0 | 1-230             
+-------------------|---------|----------|---------|---------|-------------------
+
+> hrvideo-creation@0.0.0 build /Users/RexHua/Documents/DevelopingProject/AI/Orca/VedioCreation/HRVideoCreation
+> pnpm --filter ./apps/web build
+
+
+> @hrvs/web@0.0.0 build /Users/RexHua/Documents/DevelopingProject/AI/Orca/VedioCreation/HRVideoCreation/apps/web
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 38 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/.vite/manifest.json                0.55 kB │ gzip:  0.22 kB
+dist/index.html                         0.57 kB │ gzip:  0.32 kB
+dist/assets/index-Cz0QwDzc.css          1.65 kB │ gzip:  0.77 kB
+dist/assets/index-B6DF_NhC.js           3.47 kB │ gzip:  1.84 kB
+dist/assets/vendor-dnd-Bs28lN7d.js     45.39 kB │ gzip: 15.19 kB
+dist/assets/vendor-react-DLtBxoaI.js  221.84 kB │ gzip: 69.03 kB
+✓ built in 591ms
+
+> hrvideo-creation@0.0.0 check:bundle /Users/RexHua/Documents/DevelopingProject/AI/Orca/VedioCreation/HRVideoCreation
+> node scripts/check-bundle.mjs
+
+包体积门禁（gzip，ADR-0010 §3）
+  app               1.80 KB  assets/index-B6DF_NhC.js
+  css               0.75 KB  assets/index-Cz0QwDzc.css
+  vendor-dnd       14.81 KB  assets/vendor-dnd-Bs28lN7d.js
+  vendor-react     67.26 KB  assets/vendor-react-DLtBxoaI.js
+
+  vendor-react     67.26 KB / 硬上限 70 KB ✓
+  vendor-dnd       14.81 KB / 硬上限 50 KB ✓
+  app               1.80 KB / 硬上限 380 KB ✓
+  css               0.75 KB / 硬上限 60 KB ✓
+
+  JS 初包合计  83.88 KB（工程目标 ≤310，预警 >640，硬失败 ≥800）
+  CSS 合计     0.75 KB（硬上限 60）
+  public/ 资产 0.00 KB（硬上限 100）
+  ✓ 处于 ≤310KB 工程目标区间
+
+报告：apps/web/dist/bundle-stats.json

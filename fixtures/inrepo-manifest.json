@@ -1,0 +1,936 @@
+{
+  "schema": "hrvs-fixtures-inrepo/v1",
+  "version": "v1.0",
+  "owner": "QA-1",
+  "date": "2026-12-25",
+  "probeEvidence": "docs/qa/media-baseline/probe-chrome-chromium-20261225.json",
+  "generator": "fixtures/tools/generate-fixtures.sh (ffmpeg 8.1.2)",
+  "verifier": "fixtures/tools/verify-manifest.mjs",
+  "totalBytes": 5409146,
+  "note": "F-E(Infinity)/F-G(慢 metadata)/F-H(≥1GB)/F-I(30min) 不在本清单：前两者为测试桩（bootstrap override infinity/slow/never），后两者见 manifest.json 外置清单。",
+  "files": [
+    {
+      "file": "broken.mp4",
+      "dataId": "F-F",
+      "bytes": 200032,
+      "sha256": "7e3b54d0b9141bf63cddb9432cc574b111616b7c95cd568ccebf33026279a8e5",
+      "purpose": "扩展名 mp4 内容损坏（无 moov），触发 error/无法预览",
+      "tcs": ["TC-IMP-006", "TC-IMP-016"],
+      "ffprobe": {
+        "ok": false,
+        "error": "moov atom not found / Invalid data found when processing input"
+      },
+      "chrome159Probe": {
+        "metadata": false,
+        "duration": null,
+        "errorCode": 4,
+        "errorName": "PipelineStatus::DEMUXER_ERROR_COULD_NOT_OPEN: FFmpegDemuxer: open context failed"
+      },
+      "chromium134Probe": {
+        "metadata": false,
+        "duration": null,
+        "errorCode": 4,
+        "errorName": "DEMUXER_ERROR_COULD_NOT_OPEN: FFmpegDemuxer: open context failed"
+      }
+    },
+    {
+      "file": "clip-12s.mp4",
+      "dataId": "F-L",
+      "bytes": 256510,
+      "sha256": "a55b7c7739c23de8a1b2cab7538750c7257d43531cf022624d150f944ff54f0b",
+      "purpose": "先裁剪后探测：真实 12000ms（用户裁到 4000 不钳制）",
+      "tcs": ["TC-IMP-013"],
+      "ffprobe": {
+        "ok": true,
+        "format": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration_s": 12,
+        "video": {
+          "codec": "h264",
+          "width": 1280,
+          "height": 720,
+          "r_frame_rate": "100/1",
+          "duration_s": 12
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 12,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": false,
+        "duration": null,
+        "errorCode": 4,
+        "errorName": "DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      }
+    },
+    {
+      "file": "clip-3s.mp4",
+      "dataId": "F-M",
+      "bytes": 67160,
+      "sha256": "287f01d5e3d87c946de27b6087ae66d6757a6dcf2ba50a0b778bee020fd59f37",
+      "purpose": "先裁剪后探测：真实 3000ms（钳制/整段回退）",
+      "tcs": ["TC-IMP-014", "TC-IMP-015"],
+      "ffprobe": {
+        "ok": true,
+        "format": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration_s": 3,
+        "video": {
+          "codec": "h264",
+          "width": 1280,
+          "height": 720,
+          "r_frame_rate": "100/1",
+          "duration_s": 3
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 3,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": false,
+        "duration": null,
+        "errorCode": 4,
+        "errorName": "DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      }
+    },
+    {
+      "file": "demo-a.mp4",
+      "dataId": "F-A",
+      "bytes": 243684,
+      "sha256": "a6a297f143bd90a6f2aad6fdecbcca6bc64a00b75158fcc8e7c1ad62580b8a08",
+      "purpose": "主流程片段；8000ms/720p/有音轨，演示主片",
+      "tcs": [
+        "TC-IMP-001",
+        "TC-IMP-002",
+        "TC-IMP-003",
+        "TC-IMP-006",
+        "TC-IMP-007",
+        "TC-IMP-009",
+        "TC-IMP-012",
+        "TC-PLY-001",
+        "TC-PER-001",
+        "TC-PER-002",
+        "TC-PER-017",
+        "TC-UND-001",
+        "TC-UND-011",
+        "TC-UND-013"
+      ],
+      "ffprobe": {
+        "ok": true,
+        "format": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration_s": 8,
+        "video": {
+          "codec": "h264",
+          "width": 1280,
+          "height": 720,
+          "r_frame_rate": "100/1",
+          "duration_s": 8
+        },
+        "audio": {
+          "codec": "aac",
+          "sample_rate": 48000,
+          "duration_s": 8
+        }
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 8,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": false,
+        "duration": null,
+        "errorCode": 4,
+        "errorName": "DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      }
+    },
+    {
+      "file": "demo-b.mp4",
+      "dataId": "F-B",
+      "bytes": 161684,
+      "sha256": "d30871c9941118e658764c1dbba2d97fb29769644c2f0e94b799d782ed9d8899",
+      "purpose": "竖屏跨片段/比例；12300ms/720x1280/无音轨",
+      "tcs": [
+        "TC-IMP-001",
+        "TC-IMP-002",
+        "TC-PLY-003",
+        "TC-UND-011",
+        "TC-BAT-002"
+      ],
+      "ffprobe": {
+        "ok": true,
+        "format": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration_s": 12.3,
+        "video": {
+          "codec": "h264",
+          "width": 720,
+          "height": 1280,
+          "r_frame_rate": "100/1",
+          "duration_s": 12.3
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 12.3,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": false,
+        "duration": null,
+        "errorCode": 4,
+        "errorName": "DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      }
+    },
+    {
+      "file": "demo-c.mp4",
+      "dataId": "F-C",
+      "bytes": 106357,
+      "sha256": "cf264cd4e951cf6e5a078db2b9742c82bcc156f07410ca93c010068e89b8700c",
+      "purpose": "短片段/重复引用；5000ms/无音轨",
+      "tcs": ["TC-IMP-001", "TC-PLY-001", "TC-UND-011"],
+      "ffprobe": {
+        "ok": true,
+        "format": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration_s": 5,
+        "video": {
+          "codec": "h264",
+          "width": 1280,
+          "height": 720,
+          "r_frame_rate": "100/1",
+          "duration_s": 5
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": false,
+        "duration": null,
+        "errorCode": 4,
+        "errorName": "DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      }
+    },
+    {
+      "file": "matrix/avi-h264.avi",
+      "dataId": "MX-AVI-H264",
+      "bytes": 178846,
+      "sha256": "247acdafaad48bf3ab1af6caafbab79c063df97f858f2809ab9ad03785d6bc4f",
+      "purpose": "矩阵反例：AVI/H.264（容器不支持，与编码无关证据）",
+      "tcs": ["TC-IMP-008", "TC-NFR-006"],
+      "ffprobe": {
+        "ok": true,
+        "format": "avi",
+        "duration_s": 5,
+        "video": {
+          "codec": "h264",
+          "width": 640,
+          "height": 360,
+          "r_frame_rate": "30/1",
+          "duration_s": 5
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": false,
+        "duration": null,
+        "errorCode": 4,
+        "errorName": "PipelineStatus::DEMUXER_ERROR_COULD_NOT_OPEN: FFmpegDemuxer: open context failed"
+      },
+      "chromium134Probe": {
+        "metadata": false,
+        "duration": null,
+        "errorCode": 4,
+        "errorName": "DEMUXER_ERROR_COULD_NOT_OPEN: FFmpegDemuxer: open context failed"
+      }
+    },
+    {
+      "file": "matrix/avi-mpeg4.avi",
+      "dataId": "MX-AVI-MPEG4",
+      "bytes": 828142,
+      "sha256": "d8990761820c3ee17e6966ed1e05e9658893b4d45d5a9dc8fe0c700ac6f1f70c",
+      "purpose": "矩阵反例：AVI/MPEG-4 ASP，Chrome/Chromium 实测 err4（FFmpegDemuxer open failed）不解复用",
+      "tcs": ["TC-IMP-008", "TC-NFR-006"],
+      "ffprobe": {
+        "ok": true,
+        "format": "avi",
+        "duration_s": 5,
+        "video": {
+          "codec": "mpeg4",
+          "width": 640,
+          "height": 360,
+          "r_frame_rate": "30/1",
+          "duration_s": 5
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": false,
+        "duration": null,
+        "errorCode": 4,
+        "errorName": "PipelineStatus::DEMUXER_ERROR_COULD_NOT_OPEN: FFmpegDemuxer: open context failed"
+      },
+      "chromium134Probe": {
+        "metadata": false,
+        "duration": null,
+        "errorCode": 4,
+        "errorName": "DEMUXER_ERROR_COULD_NOT_OPEN: FFmpegDemuxer: open context failed"
+      }
+    },
+    {
+      "file": "matrix/m4v-h264.m4v",
+      "dataId": "MX-M4V-H264",
+      "bytes": 171940,
+      "sha256": "e6e0a8f90dd6cd0598d4787838a44e7e96e95ad30de749492e703abc168f7033",
+      "purpose": "矩阵：M4V/H.264",
+      "tcs": ["TC-IMP-008", "TC-NFR-009"],
+      "ffprobe": {
+        "ok": true,
+        "format": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration_s": 5,
+        "video": {
+          "codec": "h264",
+          "width": 640,
+          "height": 360,
+          "r_frame_rate": "30/1",
+          "duration_s": 5
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": false,
+        "duration": null,
+        "errorCode": 4,
+        "errorName": "DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      }
+    },
+    {
+      "file": "matrix/mkv-av1.mkv",
+      "dataId": "MX-MKV-AV1",
+      "bytes": 256350,
+      "sha256": "97d0f254a6a0ff8856fe28a4d4cccfacab0534d025878f86ac804e876dfb2056",
+      "purpose": "矩阵：MKV/AV1（Chrome/内置 Chromium 实测均可播）",
+      "tcs": ["TC-NFR-009"],
+      "ffprobe": {
+        "ok": true,
+        "format": "matroska,webm",
+        "duration_s": 5,
+        "video": {
+          "codec": "av1",
+          "width": 640,
+          "height": 360,
+          "r_frame_rate": "30/1",
+          "duration_s": null
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      }
+    },
+    {
+      "file": "matrix/mkv-h264.mkv",
+      "dataId": "MX-MKV-H264",
+      "bytes": 171061,
+      "sha256": "0f4e7b316c6eeba5de5325f99ace83553f5d72961c9211c47a087345870268b0",
+      "purpose": "矩阵：MKV/H.264（Chrome 159 实测可播，canPlayType 仅 maybe）",
+      "tcs": ["TC-IMP-008", "TC-NFR-006", "TC-NFR-009"],
+      "ffprobe": {
+        "ok": true,
+        "format": "matroska,webm",
+        "duration_s": 5,
+        "video": {
+          "codec": "h264",
+          "width": 640,
+          "height": 360,
+          "r_frame_rate": "30/1",
+          "duration_s": null
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": false,
+        "duration": null,
+        "errorCode": 4,
+        "errorName": "DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      }
+    },
+    {
+      "file": "matrix/mkv-h265.mkv",
+      "dataId": "MX-MKV-H265",
+      "bytes": 100960,
+      "sha256": "76e10e7b18bcb0a2976acd9d2ad1f8ff39ab3a7c447f2a79deaef4ef590b338f",
+      "purpose": "矩阵：MKV/HEVC",
+      "tcs": ["TC-NFR-009"],
+      "ffprobe": {
+        "ok": true,
+        "format": "matroska,webm",
+        "duration_s": 5,
+        "video": {
+          "codec": "hevc",
+          "width": 640,
+          "height": 360,
+          "r_frame_rate": "30/1",
+          "duration_s": null
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": false,
+        "duration": null,
+        "errorCode": 4,
+        "errorName": "DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      }
+    },
+    {
+      "file": "matrix/mkv-vp9.mkv",
+      "dataId": "MX-MKV-VP9",
+      "bytes": 282250,
+      "sha256": "52950ae279eb4870b2465fe5145622f5f071bdb63a8b2a664c4446d8eb3a8c41",
+      "purpose": "矩阵：MKV/VP9",
+      "tcs": ["TC-NFR-009"],
+      "ffprobe": {
+        "ok": true,
+        "format": "matroska,webm",
+        "duration_s": 5,
+        "video": {
+          "codec": "vp9",
+          "width": 640,
+          "height": 360,
+          "r_frame_rate": "30/1",
+          "duration_s": null
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      }
+    },
+    {
+      "file": "matrix/mov-h264.mov",
+      "dataId": "MX-MOV-H264",
+      "bytes": 171879,
+      "sha256": "a20512f6eea5d23a1dd2034bef382e541c0430ecc5d53ad929b023055b88693c",
+      "purpose": "矩阵：MOV/H.264",
+      "tcs": ["TC-IMP-008", "TC-NFR-006", "TC-NFR-009"],
+      "ffprobe": {
+        "ok": true,
+        "format": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration_s": 5,
+        "video": {
+          "codec": "h264",
+          "width": 640,
+          "height": 360,
+          "r_frame_rate": "30/1",
+          "duration_s": 5
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": false,
+        "duration": null,
+        "errorCode": 4,
+        "errorName": "DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      }
+    },
+    {
+      "file": "matrix/mov-h265.mov",
+      "dataId": "MX-MOV-H265",
+      "bytes": 102069,
+      "sha256": "9b56473a707821e9f3c806776ab7afa0365d477e6917233081aea10706736cf2",
+      "purpose": "矩阵：MOV/HEVC",
+      "tcs": ["TC-NFR-009"],
+      "ffprobe": {
+        "ok": true,
+        "format": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration_s": 5,
+        "video": {
+          "codec": "hevc",
+          "width": 640,
+          "height": 360,
+          "r_frame_rate": "30/1",
+          "duration_s": 5
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": false,
+        "duration": null,
+        "errorCode": 4,
+        "errorName": "DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      }
+    },
+    {
+      "file": "matrix/mp4-av1.mp4",
+      "dataId": "MX-MP4-AV1",
+      "bytes": 256380,
+      "sha256": "900f713c52348af269f6a5777e20ed6489912276165810a9606ec6af521c632e",
+      "purpose": "矩阵：MP4/AV1（软件解码，免许可）",
+      "tcs": ["TC-NFR-006", "TC-NFR-009"],
+      "ffprobe": {
+        "ok": true,
+        "format": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration_s": 5,
+        "video": {
+          "codec": "av1",
+          "width": 640,
+          "height": 360,
+          "r_frame_rate": "30/1",
+          "duration_s": 5
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      }
+    },
+    {
+      "file": "matrix/mp4-h264.mp4",
+      "dataId": "MX-MP4-H264",
+      "bytes": 206479,
+      "sha256": "8f12907b4f74f0712bf3420e144e3ec3bd99a1c3531730703acbd39c9d19bc3d",
+      "purpose": "矩阵基线：MP4/H.264+AAC，Chrome/Edge 承诺组合",
+      "tcs": ["TC-IMP-008", "TC-NFR-006", "TC-NFR-009"],
+      "ffprobe": {
+        "ok": true,
+        "format": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration_s": 5,
+        "video": {
+          "codec": "h264",
+          "width": 640,
+          "height": 360,
+          "r_frame_rate": "30/1",
+          "duration_s": 5
+        },
+        "audio": {
+          "codec": "aac",
+          "sample_rate": 48000,
+          "duration_s": 5
+        }
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": false,
+        "duration": null,
+        "errorCode": 4,
+        "errorName": "DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      }
+    },
+    {
+      "file": "matrix/mp4-h265-hev1.mp4",
+      "dataId": "MX-MP4-H265-HEV1",
+      "bytes": 102118,
+      "sha256": "2ac36ad6f5c74e74b6b0593e8d3a3682ccc04860d29486372d2bbdd2452fa59e",
+      "purpose": "矩阵：MP4/HEVC(hev1 标签)，Chrome 159 实测可播；内置 Chromium NO_SUPPORTED_STREAMS；不承诺",
+      "tcs": ["TC-NFR-009"],
+      "ffprobe": {
+        "ok": true,
+        "format": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration_s": 5,
+        "video": {
+          "codec": "hevc",
+          "width": 640,
+          "height": 360,
+          "r_frame_rate": "30/1",
+          "duration_s": 5
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": false,
+        "duration": null,
+        "errorCode": 4,
+        "errorName": "DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      }
+    },
+    {
+      "file": "matrix/mp4-h265-hvc1.mp4",
+      "dataId": "MX-MP4-H265-HVC1",
+      "bytes": 102118,
+      "sha256": "8194b2073b3f424490257eb76b5483eb1d1571b6324653c9d25baad500f0bbfa",
+      "purpose": "矩阵：MP4/HEVC(hvc1)，平台硬解依赖（macOS VideoToolbox 实测可播；Windows 依赖 HEVC 扩展）",
+      "tcs": ["TC-NFR-006", "TC-NFR-009"],
+      "ffprobe": {
+        "ok": true,
+        "format": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration_s": 5,
+        "video": {
+          "codec": "hevc",
+          "width": 640,
+          "height": 360,
+          "r_frame_rate": "30/1",
+          "duration_s": 5
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": false,
+        "duration": null,
+        "errorCode": 4,
+        "errorName": "DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      }
+    },
+    {
+      "file": "matrix/mp4-vp9.mp4",
+      "dataId": "MX-MP4-VP9",
+      "bytes": 282022,
+      "sha256": "f9cb5bc14780445f1bd21ae3191f3e91479d5fa29707c809dcba53eca46405ed",
+      "purpose": "矩阵：MP4/VP9",
+      "tcs": ["TC-NFR-009"],
+      "ffprobe": {
+        "ok": true,
+        "format": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration_s": 5,
+        "video": {
+          "codec": "vp9",
+          "width": 640,
+          "height": 360,
+          "r_frame_rate": "30/1",
+          "duration_s": 5
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      }
+    },
+    {
+      "file": "matrix/webm-av1.webm",
+      "dataId": "MX-WEBM-AV1",
+      "bytes": 256282,
+      "sha256": "cb69c79f2e68293b7cb6b2558da586187ccb778a4348369ec41dc53de8b0e6c4",
+      "purpose": "矩阵：WebM/AV1",
+      "tcs": ["TC-NFR-009"],
+      "ffprobe": {
+        "ok": true,
+        "format": "matroska,webm",
+        "duration_s": 5,
+        "video": {
+          "codec": "av1",
+          "width": 640,
+          "height": 360,
+          "r_frame_rate": "30/1",
+          "duration_s": null
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      }
+    },
+    {
+      "file": "matrix/webm-stream-nodur.webm",
+      "dataId": "MX-WEBM-NODUR",
+      "bytes": 28680,
+      "sha256": "e50c9ff403c6b688d4edf275e4807ef01de9ccab561655b76b60e865e231e63d",
+      "purpose": "特征化样本：流式 WebM 无 duration 元素，Chrome 实测 duration=0（非 Infinity）；Infinity 语义以 infinity 桩为准",
+      "tcs": ["TC-IMP-005"],
+      "ffprobe": {
+        "ok": true,
+        "format": "matroska,webm",
+        "duration_s": null,
+        "video": {
+          "codec": "vp9",
+          "width": 320,
+          "height": 180,
+          "r_frame_rate": "30/1",
+          "duration_s": null
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": null,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": true,
+        "duration": null,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      }
+    },
+    {
+      "file": "matrix/webm-vp8.webm",
+      "dataId": "MX-WEBM-VP8",
+      "bytes": 168632,
+      "sha256": "0bbc0674d28eb0b2b3f921aaaa3570fea0ad954e7b118c9a7a67c717ef15b274",
+      "purpose": "矩阵：WebM/VP8",
+      "tcs": ["TC-NFR-009"],
+      "ffprobe": {
+        "ok": true,
+        "format": "matroska,webm",
+        "duration_s": 5,
+        "video": {
+          "codec": "vp8",
+          "width": 640,
+          "height": 360,
+          "r_frame_rate": "30/1",
+          "duration_s": null
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      }
+    },
+    {
+      "file": "matrix/webm-vp9.webm",
+      "dataId": "MX-WEBM-VP9",
+      "bytes": 282176,
+      "sha256": "25eb9da830718b4f997d11af8737e93a8dc7ff07128937187451dc6c34863533",
+      "purpose": "矩阵：WebM/VP9",
+      "tcs": ["TC-IMP-008", "TC-NFR-006", "TC-NFR-009"],
+      "ffprobe": {
+        "ok": true,
+        "format": "matroska,webm",
+        "duration_s": 5,
+        "video": {
+          "codec": "vp9",
+          "width": 640,
+          "height": 360,
+          "r_frame_rate": "30/1",
+          "duration_s": null
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": true,
+        "duration": 5,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      }
+    },
+    {
+      "file": "notes.txt",
+      "dataId": "F-D",
+      "bytes": 107,
+      "sha256": "fc0ed5049fb7289a210ff9f004bc2f125f744d40eb5a8e7045e9cbcb28a64639",
+      "purpose": "非视频文本，类型过滤跳过计数",
+      "tcs": ["TC-IMP-001", "TC-IMP-008"],
+      "ffprobe": {
+        "ok": null,
+        "note": "非视频文件，不探测"
+      },
+      "chrome159Probe": null,
+      "chromium134Probe": null
+    },
+    {
+      "file": "rb-ok.mp4",
+      "dataId": "F-J",
+      "bytes": 212821,
+      "sha256": "d7b9954ca1fc10dddaad4cdaeed8013e671abe838d96782a53ef8fa8c76799e4",
+      "purpose": "批量边界通过样例，精确 10000ms",
+      "tcs": ["TC-BAT-005"],
+      "ffprobe": {
+        "ok": true,
+        "format": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration_s": 10,
+        "video": {
+          "codec": "h264",
+          "width": 1280,
+          "height": 720,
+          "r_frame_rate": "100/1",
+          "duration_s": 10
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 10,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": false,
+        "duration": null,
+        "errorCode": 4,
+        "errorName": "DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      }
+    },
+    {
+      "file": "rb-short.mp4",
+      "dataId": "F-K",
+      "bytes": 212407,
+      "sha256": "4010380d9d2d70fec1517adb5de2ff5f3c00824574b17a0ca12ebf83cb2dc4c5",
+      "purpose": "批量边界失败样例，精确 9980ms（+10ms 余量边界）",
+      "tcs": ["TC-BAT-005"],
+      "ffprobe": {
+        "ok": true,
+        "format": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration_s": 9.98,
+        "video": {
+          "codec": "h264",
+          "width": 1280,
+          "height": 720,
+          "r_frame_rate": "100/1",
+          "duration_s": 9.98
+        },
+        "audio": null
+      },
+      "chrome159Probe": {
+        "metadata": true,
+        "duration": 9.98,
+        "decode": "frame-advances",
+        "errorCode": null,
+        "errorName": null
+      },
+      "chromium134Probe": {
+        "metadata": false,
+        "duration": null,
+        "errorCode": 4,
+        "errorName": "DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+=== chromium run 1 04:31:10 ===
+
+Running 3 tests using 3 workers
+
+  ✓  1 [chromium] › e2e/smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 (312ms)
+  ✓  3 [chromium] › e2e/smoke-idb-seed.spec.ts:49:3 › QA2-01 冒烟3：IDB 种子与存储断言 › 种子 7001ms 裁剪文档可直读且 reload 存活 @p0 @qa2-smoke (358ms)
+  ✓  2 [chromium] › e2e/smoke-import-fixture.spec.ts:22:3 › QA2-01 冒烟2：fixture 导入链路 › setInputFiles + OS 拖拽可把 fixture 送进页面 @p0 @qa2-smoke (1.6s)
+
+  3 passed (3.2s)
+=== chromium run 2 04:31:14 ===
+
+Running 3 tests using 3 workers
+
+  ✓  1 [chromium] › e2e/smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 (369ms)
+  ✓  2 [chromium] › e2e/smoke-idb-seed.spec.ts:49:3 › QA2-01 冒烟3：IDB 种子与存储断言 › 种子 7001ms 裁剪文档可直读且 reload 存活 @p0 @qa2-smoke (417ms)
+  ✓  3 [chromium] › e2e/smoke-import-fixture.spec.ts:22:3 › QA2-01 冒烟2：fixture 导入链路 › setInputFiles + OS 拖拽可把 fixture 送进页面 @p0 @qa2-smoke (1.7s)
+
+  3 passed (7.8s)
+=== chromium run 3 04:31:22 ===
+
+Running 3 tests using 3 workers
+
+  ✓  1 [chromium] › e2e/smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 (290ms)
+  ✓  2 [chromium] › e2e/smoke-idb-seed.spec.ts:49:3 › QA2-01 冒烟3：IDB 种子与存储断言 › 种子 7001ms 裁剪文档可直读且 reload 存活 @p0 @qa2-smoke (330ms)
+  ✓  3 [chromium] › e2e/smoke-import-fixture.spec.ts:22:3 › QA2-01 冒烟2：fixture 导入链路 › setInputFiles + OS 拖拽可把 fixture 送进页面 @p0 @qa2-smoke (1.6s)
+
+  3 passed (2.7s)
+=== chrome run 1 04:31:26 ===
+
+Running 3 tests using 3 workers
+
+  ✓  1 [chrome] › e2e/smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 (960ms)
+  ✓  3 [chrome] › e2e/smoke-idb-seed.spec.ts:49:3 › QA2-01 冒烟3：IDB 种子与存储断言 › 种子 7001ms 裁剪文档可直读且 reload 存活 @p0 @qa2-smoke (1.0s)
+  ✓  2 [chrome] › e2e/smoke-import-fixture.spec.ts:22:3 › QA2-01 冒烟2：fixture 导入链路 › setInputFiles + OS 拖拽可把 fixture 送进页面 @p0 @qa2-smoke (2.4s)
+
+  3 passed (5.7s)
+=== chrome run 2 04:31:32 ===
+
+Running 3 tests using 3 workers
+
+  ✓  1 [chrome] › e2e/smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 (752ms)
+  ✓  3 [chrome] › e2e/smoke-idb-seed.spec.ts:49:3 › QA2-01 冒烟3：IDB 种子与存储断言 › 种子 7001ms 裁剪文档可直读且 reload 存活 @p0 @qa2-smoke (726ms)
+  ✓  2 [chrome] › e2e/smoke-import-fixture.spec.ts:22:3 › QA2-01 冒烟2：fixture 导入链路 › setInputFiles + OS 拖拽可把 fixture 送进页面 @p0 @qa2-smoke (2.2s)
+
+  3 passed (4.4s)
+=== chrome run 3 04:31:37 ===
+
+Running 3 tests using 3 workers
+
+  ✓  1 [chrome] › e2e/smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 (710ms)
+  ✓  2 [chrome] › e2e/smoke-idb-seed.spec.ts:49:3 › QA2-01 冒烟3：IDB 种子与存储断言 › 种子 7001ms 裁剪文档可直读且 reload 存活 @p0 @qa2-smoke (776ms)
+  ✓  3 [chrome] › e2e/smoke-import-fixture.spec.ts:22:3 › QA2-01 冒烟2：fixture 导入链路 › setInputFiles + OS 拖拽可把 fixture 送进页面 @p0 @qa2-smoke (2.2s)
+
+  3 passed (4.4s)

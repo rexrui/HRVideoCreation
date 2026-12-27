@@ -1,0 +1,59 @@
+.wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* disabled 触发器场景：包裹层接管焦点（TC-SHL-004 键盘可见） */
+.focusable {
+  border-radius: var(--ed-radius);
+}
+
+.focusable:focus-visible {
+  outline: var(--ed-focus);
+  outline-offset: 1px;
+}
+
+.bubble {
+  position: absolute;
+  z-index: 70;
+  left: 50%;
+  bottom: calc(100% + 7px);
+  transform: translateX(-50%) translateY(2px);
+  max-width: 240px;
+  padding: 5px 9px;
+  border: 1px solid var(--ed-line-strong);
+  border-radius: var(--ed-radius);
+  background: #2b2f36;
+  color: var(--ed-text-strong);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.12s ease,
+    transform 0.12s ease,
+    visibility 0.12s;
+}
+
+.bottom {
+  top: calc(100% + 7px);
+  bottom: auto;
+  transform: translateX(-50%) translateY(-2px);
+}
+
+.wrapper:hover .bubble,
+.wrapper:focus-within .bubble {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble {
+    transition: none;
+  }
+}

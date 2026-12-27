@@ -1,0 +1,188 @@
+{
+  "chrome": {
+    "runner": "Linux",
+    "project": "chrome",
+    "matrix": {
+      "F-A(h264)": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 8,
+        "width": 1280,
+        "height": 720,
+        "paused": false,
+        "currentTime": 0.461726,
+        "decode": "frame-advances"
+      },
+      "MX-MP4-H264(h264)": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 5,
+        "width": 640,
+        "height": 360,
+        "paused": false,
+        "currentTime": 0.460526,
+        "decode": "frame-advances"
+      },
+      "MX-WEBM-VP9(vp9)": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 5,
+        "width": 640,
+        "height": 360,
+        "paused": false,
+        "currentTime": 0.5003,
+        "decode": "frame-advances"
+      },
+      "MX-MP4-AV1(av1)": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 5,
+        "width": 640,
+        "height": 360,
+        "paused": false,
+        "currentTime": 0.5006,
+        "decode": "frame-advances"
+      },
+      "MX-MP4-H265-HVC1(h265)": {
+        "metadata": false,
+        "duration": null,
+        "width": null,
+        "height": null,
+        "errorCode": 4,
+        "errorName": "PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      },
+      "F-F(none)": {
+        "metadata": false,
+        "duration": null,
+        "width": null,
+        "height": null,
+        "errorCode": 4,
+        "errorName": "PipelineStatus::DEMUXER_ERROR_COULD_NOT_OPEN: FFmpegDemuxer: open context failed"
+      }
+    }
+  },
+  "chromium": {
+    "runner": "Linux",
+    "project": "chromium",
+    "matrix": {
+      "F-A(h264)": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 8,
+        "width": 1280,
+        "height": 720,
+        "paused": false,
+        "currentTime": 0.461249,
+        "decode": "frame-advances"
+      },
+      "MX-MP4-H264(h264)": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 5,
+        "width": 640,
+        "height": 360,
+        "paused": false,
+        "currentTime": 0.460256,
+        "decode": "frame-advances"
+      },
+      "MX-WEBM-VP9(vp9)": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 5,
+        "width": 640,
+        "height": 360,
+        "paused": false,
+        "currentTime": 0.5004,
+        "decode": "frame-advances"
+      },
+      "MX-MP4-AV1(av1)": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 5,
+        "width": 640,
+        "height": 360,
+        "paused": false,
+        "currentTime": 0.5007,
+        "decode": "frame-advances"
+      },
+      "MX-MP4-H265-HVC1(h265)": {
+        "metadata": false,
+        "duration": null,
+        "width": null,
+        "height": null,
+        "errorCode": 4,
+        "errorName": "PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      },
+      "F-F(none)": {
+        "metadata": false,
+        "duration": null,
+        "width": null,
+        "height": null,
+        "errorCode": 4,
+        "errorName": "PipelineStatus::DEMUXER_ERROR_COULD_NOT_OPEN: FFmpegDemuxer: open context failed"
+      }
+    }
+  },
+  "msedge": {
+    "runner": "Windows",
+    "project": "msedge",
+    "matrix": {
+      "F-A(h264)": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 8,
+        "width": 1280,
+        "height": 720,
+        "paused": false,
+        "currentTime": 0.461622,
+        "decode": "frame-advances"
+      },
+      "MX-MP4-H264(h264)": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 5,
+        "width": 640,
+        "height": 360,
+        "paused": false,
+        "currentTime": 0.462131,
+        "decode": "frame-advances"
+      },
+      "MX-WEBM-VP9(vp9)": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 5,
+        "width": 640,
+        "height": 360,
+        "paused": false,
+        "currentTime": 0.5059,
+        "decode": "frame-advances"
+      },
+      "MX-MP4-AV1(av1)": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 5,
+        "width": 640,
+        "height": 360,
+        "paused": false,
+        "currentTime": 0.5012,
+        "decode": "frame-advances"
+      },
+      "MX-MP4-H265-HVC1(h265)": {
+        "metadata": false,
+        "duration": null,
+        "width": null,
+        "height": null,
+        "errorCode": 4,
+        "errorName": "PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      },
+      "F-F(none)": {
+        "metadata": false,
+        "duration": null,
+        "width": null,
+        "height": null,
+        "errorCode": 4,
+        "errorName": "PipelineStatus::DEMUXER_ERROR_COULD_NOT_OPEN: FFmpegDemuxer: open context failed"
+      }
+    }
+  }
+}

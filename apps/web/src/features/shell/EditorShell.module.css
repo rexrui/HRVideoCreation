@@ -1,0 +1,81 @@
+/* Studio 应用壳栅格（PRD §4-2/3；原型 .studio-work/.studio-right L11–61） */
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 400px;
+  overflow: hidden;
+  background: var(--ed-bg-app);
+  color: var(--ed-text);
+  font-size: 13px;
+}
+
+/* 一级三列：工具轨 clamp(57,5vw,76) ｜ 素材库 clamp(195,22.5vw,365) ｜ 右侧 1fr */
+.work {
+  display: grid;
+  grid-template-columns: var(--ed-rail-width) var(--ed-library-width) minmax(
+      0,
+      1fr
+    );
+  gap: 5px;
+  flex: 1;
+  min-height: 0;
+  padding: 0 5px 5px;
+}
+
+/* 右侧二列二行：播放器 1fr ｜ 片段属性 clamp(185,19.4vw,315)；时间轴底部整行 */
+.right {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ed-inspector-width);
+  grid-template-rows: minmax(0, 1fr) var(--ed-timeline-min-height);
+  gap: 5px;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* DEV5-04：TimelineKernel（features/timeline 自有根样式）占据底部整行；
+   壳侧只负责栅格跨列与最小尺寸约束，不覆盖业务组件内部样式。 */
+.timelineSlot {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.timelineSlot > * {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* 原型 @media(max-width:900px)：收窄固定列、隐藏商家上下文 */
+@media (max-width: 900px) {
+  .work {
+    grid-template-columns: 55px 185px minmax(0, 1fr);
+  }
+
+  .right {
+    grid-template-columns: minmax(0, 1fr) 170px;
+  }
+}
+
+/* 原型 @media(max-width:650px)：上下堆叠，整页可滚动 */
+@media (max-width: 650px) {
+  .shell {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .work {
+    grid-template-columns: 52px minmax(0, 1fr);
+    grid-template-rows: 220px auto;
+  }
+
+  .right {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) 145px;
+    grid-template-rows: 390px 250px;
+  }
+}

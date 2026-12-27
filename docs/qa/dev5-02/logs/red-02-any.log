@@ -1,0 +1,16 @@
+lint	Run pnpm lint	﻿2026-12-25T03:11:59.6555527Z ##[group]Run pnpm lint
+lint	Run pnpm lint	2026-12-25T03:11:59.6555785Z ^[[36;1mpnpm lint^[[0m
+lint	Run pnpm lint	2026-12-25T03:11:59.6588888Z shell: /usr/bin/bash -e {0}
+lint	Run pnpm lint	2026-12-25T03:11:59.6589267Z ##[endgroup]
+lint	Run pnpm lint	2026-12-25T03:11:59.9225621Z 
+lint	Run pnpm lint	2026-12-25T03:11:59.9226377Z > hrvideo-creation@0.0.0 lint /home/runner/work/HRVideoCreation/HRVideoCreation
+lint	Run pnpm lint	2026-12-25T03:11:59.9226953Z > eslint . --report-unused-disable-directives && prettier --check .
+lint	Run pnpm lint	2026-12-25T03:11:59.9227201Z 
+lint	Run pnpm lint	2026-12-25T03:12:04.3080099Z 
+lint	Run pnpm lint	2026-12-25T03:12:04.3081360Z /home/runner/work/HRVideoCreation/HRVideoCreation/packages/core/src/ci-proof-any.ts
+lint	Run pnpm lint	2026-12-25T03:12:04.3105690Z ##[error]  1:28  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+lint	Run pnpm lint	2026-12-25T03:12:04.3113186Z 
+lint	Run pnpm lint	2026-12-25T03:12:04.3113753Z ✖ 1 problem (1 error, 0 warnings)
+lint	Run pnpm lint	2026-12-25T03:12:04.3113943Z 
+lint	Run pnpm lint	2026-12-25T03:12:04.4737299Z  ELIFECYCLE  Command failed with exit code 1.
+lint	Run pnpm lint	2026-12-25T03:12:04.4947329Z ##[error]Process completed with exit code 1.

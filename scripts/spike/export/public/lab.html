@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>ADR-0012 合成导出 Spike Lab</title>
+    <style>
+      body { font: 13px/1.5 -apple-system, "PingFang SC", sans-serif; margin: 16px; background: #111; color: #ddd; }
+      h1 { font-size: 16px; }
+      .row { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+      canvas, video { width: 270px; height: 480px; background: #000; border: 1px solid #444; }
+      video { object-fit: contain; }
+      pre { background: #1b1b1b; border: 1px solid #333; padding: 10px; width: 640px; max-height: 520px; overflow: auto; white-space: pre-wrap; }
+      button { padding: 8px 14px; margin: 4px 6px 4px 0; cursor: pointer; }
+      .ok { color: #7ee787; } .bad { color: #ff7b72; } .muted { color: #8b949e; }
+    </style>
+  </head>
+  <body>
+    <h1>ADR-0012 浏览器视频合成导出 Spike（720×1280@30fps / 3s / 花字+黑边+混音）</h1>
+    <div>
+      <button id="btn-cap">0. 能力矩阵</button>
+      <button id="btn-rec-vp9">A1. MediaRecorder VP9/Opus (webm)</button>
+      <button id="btn-rec-vp8">A2. MediaRecorder VP8/Opus (webm)</button>
+      <button id="btn-rec-mp4">A3. MediaRecorder MP4/H264（若支持）</button>
+      <button id="btn-wc">C. WebCodecs + mp4-muxer (mp4/H.264+AAC)</button>
+      <button id="btn-ff">B. ffmpeg.wasm (GPL core)</button>
+    </div>
+    <div class="row">
+      <div>
+        <canvas id="stage" width="720" height="1280"></canvas>
+        <div class="muted">合成画布（实际编码分辨率 720×1280）</div>
+      </div>
+      <div>
+        <video id="src" playsinline crossorigin="anonymous"></video>
+        <div class="muted">源素材 demo-a-8s-aac.mp4（1280×720 / H.264 + AAC 48k mono，取前 3s）</div>
+      </div>
+      <pre id="log">ready.</pre>
+    </div>
+    <script type="module" src="/public/lab.mjs"></script>
+  </body>
+</html>

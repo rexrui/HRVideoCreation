@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hrvs.local/schemas/export-project-dto-v1.json",
+  "title": "ExportProjectDTO v1（FR-14-2 逐字字段集；无内部 id/merchant/时间戳/probeState/File/Blob/URL）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "name",
+    "clips",
+    "musicId",
+    "volume",
+    "caption",
+    "styleId"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 50 },
+    "clips": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "durationMs", "startMs", "endMs"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "durationMs": { "type": "integer", "minimum": 1 },
+          "startMs": { "type": "integer", "minimum": 0 },
+          "endMs": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "musicId": { "type": ["string", "null"], "pattern": "^[a-z0-9-]+$" },
+    "volume": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "caption": { "type": "string" },
+    "styleId": { "type": ["string", "null"], "pattern": "^[a-z0-9-]+$" }
+  },
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "name": "作品名",
+      "clips": [
+        { "name": "xxx.mp4", "durationMs": 12300, "startMs": 0, "endMs": 8200 }
+      ],
+      "musicId": "music-upbeat-commerce",
+      "volume": 35,
+      "caption": "好生意 · 看得见",
+      "styleId": "fx-explosive-pop"
+    }
+  ]
+}

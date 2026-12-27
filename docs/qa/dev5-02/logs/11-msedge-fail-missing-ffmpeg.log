@@ -1,0 +1,60 @@
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	﻿2026-12-25T03:00:01.5099454Z ##[group]Run pnpm exec playwright test --project=msedge --grep=@p0
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:01.5100042Z ^[[36;1mpnpm exec playwright test --project=msedge --grep=@p0^[[0m
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:01.5174923Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:01.5175312Z ##[endgroup]
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:05.7015194Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:05.7016088Z Running 1 test using 1 worker
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:05.7016860Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:25.1469768Z   x  1 [msedge] › e2e\smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 (2.0s)
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:27.9339489Z   x  2 [msedge] › e2e\smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 (retry #1) (336ms)
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0937609Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0944281Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0959981Z   1) [msedge] › e2e\smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 ─────────────────────────────
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0960698Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0961741Z     Error: browserContext.newPage: Executable doesn't exist at C:\Users\runneradmin\AppData\Local\ms-playwright\ffmpeg-1013\ffmpeg-win64.exe
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0963750Z     ╔═════════════════════════════════════════════════════════════════╗
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0964533Z     ║ Video rendering requires ffmpeg binary.                         ║
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0965122Z     ║ Downloading it will not affect any of the system-wide settings. ║
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0965674Z     ║ Please run the following command:                               ║
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0966134Z     ║                                                                 ║
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0966607Z     ║     pnpm exec playwright install ffmpeg                         ║
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0967063Z     ║                                                                 ║
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0967491Z     ║ <3 Playwright Team                                              ║
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0967948Z     ╚═════════════════════════════════════════════════════════════════╝
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0968168Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0968670Z     Error Context: test-results\smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-msedge\error-context.md
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0969057Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0969446Z     attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0970090Z     test-results\smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-msedge\trace.zip
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0970450Z     Usage:
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0970561Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0970969Z         pnpm exec playwright show-trace test-results\smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-msedge\trace.zip
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0971366Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0972092Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0972396Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0972741Z     Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0973033Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0973528Z     Error: browserContext.newPage: Executable doesn't exist at C:\Users\runneradmin\AppData\Local\ms-playwright\ffmpeg-1013\ffmpeg-win64.exe
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0977921Z     ╔═════════════════════════════════════════════════════════════════╗
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0978449Z     ║ Video rendering requires ffmpeg binary.                         ║
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0978982Z     ║ Downloading it will not affect any of the system-wide settings. ║
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0979490Z     ║ Please run the following command:                               ║
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0979985Z     ║                                                                 ║
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0980434Z     ║     pnpm exec playwright install ffmpeg                         ║
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0980875Z     ║                                                                 ║
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0981299Z     ║ <3 Playwright Team                                              ║
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0981764Z     ╚═════════════════════════════════════════════════════════════════╝
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0981983Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0982406Z     Error Context: test-results\smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-msedge-retry1\error-context.md
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0982798Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0983166Z     attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0983787Z     test-results\smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-msedge-retry1\trace.zip
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0984143Z     Usage:
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0984299Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0984749Z         pnpm exec playwright show-trace test-results\smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-msedge-retry1\trace.zip
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0985191Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0985503Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0985794Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0985882Z   1 failed
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.0986363Z     [msedge] › e2e\smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 ──────────────────────────────
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:00:28.1867142Z ##[error]Process completed with exit code 1.

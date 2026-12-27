@@ -1,0 +1,11 @@
+{
+  "tool": "swift AVURLAsset (AVFoundation — Safari/QuickTime 共用的 macOS 系统媒体栈), macOS 26 / Safari 26.5.2",
+  "note": "Playwright 自带 OSS WebKit(18.4) 不含 H.264/AAC 专利解码器，其 <video> 对所有 MP4（含 ffmpeg 官方样本 fixture）均报 MediaError code=4；故以 AVFoundation isPlayable + 真实 Safari 打开作为 Apple 平台合规证据。",
+  "results": [
+    { "file": "route-c-webcodecs-mp4.mp4", "playable": true, "readable": true, "durationSec": 3.028, "video": "720x1280", "videoTracks": 1, "audioTracks": 1 },
+    { "file": "route-c-webcodecs-mp4-silent.mp4", "playable": true, "readable": true, "durationSec": 3.028, "video": "720x1280", "videoTracks": 1, "audioTracks": 1 },
+    { "file": "route-c-webcodecs-mp4-mute.mp4", "playable": true, "readable": true, "durationSec": 3.028, "video": "720x1280", "videoTracks": 1, "audioTracks": 1 },
+    { "file": "route-a-rec-mp4.mp4", "playable": true, "readable": true, "durationSec": 3.134, "video": "720x1280", "videoTracks": 1, "audioTracks": 1 },
+    { "file": "route-b-ffmpeg.mp4", "playable": true, "readable": true, "durationSec": 3.0, "video": "720x1280", "videoTracks": 1, "audioTracks": 1 }
+  ]
+}

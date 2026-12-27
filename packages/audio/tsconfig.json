@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": "src",
+    "outDir": "dist-types",
+    "tsBuildInfoFile": "dist-types/.tsbuildinfo",
+    // 基础设施包：AudioContext/DOM 类型仅出现在 browserAudioContextFactory.ts 收口处，
+    // 合成（synthesis.ts）与引擎（webAudioPreview.ts）只依赖最小结构化接口 AudioGraph*。
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": ["src"],
+  "exclude": ["dist-types"],
+  "references": [{ "path": "../constants" }, { "path": "../core" }]
+}

@@ -1,0 +1,151 @@
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	﻿2026-12-25T03:33:12.9445873Z ##[group]Run pnpm exec playwright test --project=msedge --grep=@p0
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:12.9446802Z ^[[36;1mpnpm exec playwright test --project=msedge --grep=@p0^[[0m
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:12.9528454Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:12.9528882Z ##[endgroup]
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:18.7870073Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:18.7870648Z Running 1 test using 1 worker
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:18.7870931Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:27.6955747Z   x  1 [msedge] › e2e\smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 (7.5s)
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.2255003Z   x  2 [msedge] › e2e\smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 (retry #1) (5.5s)
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3332103Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3336424Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3348604Z   1) [msedge] › e2e\smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 ─────────────────────────────
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3349008Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3349180Z     Error: expect(locator).toBeVisible() failed
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3349352Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3349682Z     Locator: getByRole('heading', { name: '非项目' })
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3349984Z     Expected: visible
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3350162Z     Timeout: 5000ms
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3350353Z     Error: element(s) not found
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3350473Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3350543Z     Call log:
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3350884Z       - Expect "toBeVisible" getByRole('heading', { name: '非项目' }) with timeout 5000ms
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3351292Z       - waiting for getByRole('heading', { name: '非项目' })
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3351457Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3351461Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3351529Z        8 |
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3351801Z        9 |     await expect(page.getByTestId('editor-empty-state')).toBeVisible();
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3352259Z     > 10 |     await expect(page.getByRole('heading', { name: '非项目' })).toBeVisible();
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3352597Z          |                                                              ^
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3352886Z       11 |   });
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3353056Z       12 | });
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3353212Z       13 |
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3353479Z         at D:\a\HRVideoCreation\HRVideoCreation\e2e\smoke-editor.spec.ts:10:62
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3353711Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3353984Z     attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3354569Z     test-results\smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-msedge\video.webm
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3355069Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3355281Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3355556Z     Error Context: test-results\smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-msedge\error-context.md
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3355825Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3356081Z     attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3356530Z     test-results\smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-msedge\trace.zip
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3356792Z     Usage:
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3357178Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3357510Z         pnpm exec playwright show-trace test-results\smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-msedge\trace.zip
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3357813Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3358043Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3358574Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3358841Z     Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3359063Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3359179Z     Error: expect(locator).toBeVisible() failed
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3359335Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3359482Z     Locator: getByRole('heading', { name: '非项目' })
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3359712Z     Expected: visible
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3359889Z     Timeout: 5000ms
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3360072Z     Error: element(s) not found
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3360288Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3360350Z     Call log:
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3360726Z       - Expect "toBeVisible" getByRole('heading', { name: '非项目' }) with timeout 5000ms
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3363311Z       - waiting for getByRole('heading', { name: '非项目' })
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3363496Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3363502Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3363576Z        8 |
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3363851Z        9 |     await expect(page.getByTestId('editor-empty-state')).toBeVisible();
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3364301Z     > 10 |     await expect(page.getByRole('heading', { name: '非项目' })).toBeVisible();
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3364653Z          |                                                              ^
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3364877Z       11 |   });
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3365027Z       12 | });
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3365184Z       13 |
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3365443Z         at D:\a\HRVideoCreation\HRVideoCreation\e2e\smoke-editor.spec.ts:10:62
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3365669Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3365930Z     attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3366438Z     test-results\smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-msedge-retry1\video.webm
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3366915Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3367129Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3367409Z     Error Context: test-results\smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-msedge-retry1\error-context.md
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3367704Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3367971Z     attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3368430Z     test-results\smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-msedge-retry1\trace.zip
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3368721Z     Usage:
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3368803Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3369145Z         pnpm exec playwright show-trace test-results\smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-msedge-retry1\trace.zip
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3369450Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3369665Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3369882Z 
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3370106Z   1 failed
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.3370497Z     [msedge] › e2e\smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 ──────────────────────────────
+e2e-msedge	Run pnpm exec playwright test --project=msedge --grep=@p0	2026-12-25T03:33:34.4266871Z ##[error]Process completed with exit code 1.
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	﻿2026-12-25T03:33:50.1610081Z ##[group]Run pnpm exec playwright test --project=chrome --grep=@p0
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:33:50.1610459Z ^[[36;1mpnpm exec playwright test --project=chrome --grep=@p0^[[0m
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:33:50.1640021Z shell: /usr/bin/bash -e {0}
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:33:50.1640260Z ##[endgroup]
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:33:51.8904758Z 
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:33:51.8905217Z Running 1 test using 1 worker
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:33:51.8905427Z 
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:00.1208968Z   ✘  1 [chrome] › e2e/smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 (5.4s)
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9296737Z   ✘  2 [chrome] › e2e/smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 (retry #1) (5.4s)
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9449176Z 
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9452326Z 
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9460282Z   1) [chrome] › e2e/smoke-editor.spec.ts:6:3 › 编辑器外壳冒烟 › 启动后空态文案可见 @p0 ─────────────────────────────
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9460586Z 
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9460756Z     Error: expect(locator).toBeVisible() failed
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9460928Z 
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9461094Z     Locator: getByRole('heading', { name: '非项目' })
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9461587Z     Expected: visible
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9461794Z     Timeout: 5000ms
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9461998Z     Error: element(s) not found
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9462132Z 
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9462211Z     Call log:
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9462598Z       - Expect "toBeVisible" getByRole('heading', { name: '非项目' }) with timeout 5000ms
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9463017Z       - waiting for getByRole('heading', { name: '非项目' })
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9463185Z 
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9463190Z 
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9463263Z        8 |
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9463556Z        9 |     await expect(page.getByTestId('editor-empty-state')).toBeVisible();
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9464012Z     > 10 |     await expect(page.getByRole('heading', { name: '非项目' })).toBeVisible();
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9464375Z          |                                                              ^
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9464606Z       11 |   });
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9464771Z       12 | });
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9464931Z       13 |
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9465248Z         at /home/runner/work/HRVideoCreation/HRVideoCreation/e2e/smoke-editor.spec.ts:10:62
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9465525Z 
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9465804Z     attachment #1: video (video/webm) ──────────────────────────────────────────────────────────────
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9466583Z     test-results/smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-chrome/video.webm
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9467051Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9467261Z 
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9467530Z     Error Context: test-results/smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-chrome/error-context.md
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9467783Z 
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9468076Z     attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9468527Z     test-results/smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-chrome/trace.zip
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9468786Z     Usage:
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9468878Z 
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9469188Z         pnpm exec playwright show-trace test-results/smoke-editor-编辑器外壳冒烟-启动后空态文案可见-p0-chrome/trace.zip
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9469471Z 
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9469716Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9469925Z 
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9470177Z     Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9470377Z 
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9470502Z     Error: expect(locator).toBeVisible() failed
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9470664Z 
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9470817Z     Locator: getByRole('heading', { name: '非项目' })
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9471050Z     Expected: visible
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9471478Z     Timeout: 5000ms
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9471678Z     Error: element(s) not found
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9471804Z 
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9471875Z     Call log:
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9472219Z       - Expect "toBeVisible" getByRole('heading', { name: '非项目' }) with timeout 5000ms
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9472630Z       - waiting for getByRole('heading', { name: '非项目' })
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9472918Z 
+e2e-chrome	Run pnpm exec playwright test --project=chrome --grep=@p0	2026-12-25T03:34:05.9472922Z 
+e2e-chrome	Run pnpm exec p

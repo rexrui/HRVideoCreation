@@ -1,0 +1,305 @@
+{
+  "date": "2026-12-25T04:56:04.451Z",
+  "machine": "ubuntu-24.04 noble amd64 (Docker --platform linux/amd64 QEMU on macOS arm64; mcr playwright:v1.66.1-noble), CFT rev1260 161.0.8219.4",
+  "ua": {
+    "chromium-headless": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/161.0.8219.4 Safari/537.36"
+  },
+  "canPlayType": {
+    "chromium-headless": {
+      "video/mp4; codecs=\"avc1.42E01E, mp4a.40.2\"": "probably",
+      "video/mp4; codecs=\"avc1.4D4028\"": "probably",
+      "video/mp4; codecs=\"hvc1.1.6.L93.B0\"": "",
+      "video/mp4; codecs=\"hev1.1.6.L93.B0\"": "",
+      "video/mp4; codecs=\"av01.0.04M.08\"": "probably",
+      "video/mp4; codecs=\"vp09.00.10.08\"": "probably",
+      "video/webm; codecs=\"vp09.00.10.08\"": "probably",
+      "video/webm; codecs=\"vp8\"": "probably",
+      "video/webm; codecs=\"av01.0.04M.08\"": "probably",
+      "video/x-matroska": "maybe",
+      "video/x-matroska; codecs=\"avc1.42E01E\"": "probably",
+      "video/quicktime; codecs=\"avc1.42E01E\"": "",
+      "video/x-m4v": "maybe",
+      "video/avi": "",
+      "video/x-msvideo": ""
+    }
+  },
+  "files": {
+    "broken.mp4": {
+      "chromium-headless": {
+        "metadata": false,
+        "errorCode": 4,
+        "errorName": "PipelineStatus::DEMUXER_ERROR_COULD_NOT_OPEN: FFmpegDemuxer: open context failed"
+      }
+    },
+    "clip-12s.mp4": {
+      "chromium-headless": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 12,
+        "width": 1280,
+        "height": 720,
+        "paused": false,
+        "currentTime": 0.5163,
+        "decode": "frame-advances"
+      }
+    },
+    "clip-3s.mp4": {
+      "chromium-headless": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 3,
+        "width": 1280,
+        "height": 720,
+        "paused": false,
+        "currentTime": 0.4991,
+        "decode": "frame-advances"
+      }
+    },
+    "demo-a.mp4": {
+      "chromium-headless": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 8,
+        "width": 1280,
+        "height": 720,
+        "paused": false,
+        "currentTime": 0.462423,
+        "decode": "frame-advances"
+      }
+    },
+    "demo-b.mp4": {
+      "chromium-headless": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 12.3,
+        "width": 720,
+        "height": 1280,
+        "paused": false,
+        "currentTime": 0.5037,
+        "decode": "frame-advances"
+      }
+    },
+    "demo-c.mp4": {
+      "chromium-headless": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 5,
+        "width": 1280,
+        "height": 720,
+        "paused": false,
+        "currentTime": 0.5012,
+        "decode": "frame-advances"
+      }
+    },
+    "matrix/avi-h264.avi": {
+      "chromium-headless": {
+        "metadata": false,
+        "errorCode": 4,
+        "errorName": "PipelineStatus::DEMUXER_ERROR_COULD_NOT_OPEN: FFmpegDemuxer: open context failed"
+      }
+    },
+    "matrix/avi-mpeg4.avi": {
+      "chromium-headless": {
+        "metadata": false,
+        "errorCode": 4,
+        "errorName": "PipelineStatus::DEMUXER_ERROR_COULD_NOT_OPEN: FFmpegDemuxer: open context failed"
+      }
+    },
+    "matrix/m4v-h264.m4v": {
+      "chromium-headless": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 5,
+        "width": 640,
+        "height": 360,
+        "paused": false,
+        "currentTime": 0.5013,
+        "decode": "frame-advances"
+      }
+    },
+    "matrix/mkv-av1.mkv": {
+      "chromium-headless": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 5,
+        "width": 640,
+        "height": 360,
+        "paused": false,
+        "currentTime": 0.5051,
+        "decode": "frame-advances"
+      }
+    },
+    "matrix/mkv-h264.mkv": {
+      "chromium-headless": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 5,
+        "width": 640,
+        "height": 360,
+        "paused": false,
+        "currentTime": 0.5071,
+        "decode": "frame-advances"
+      }
+    },
+    "matrix/mkv-h265.mkv": {
+      "chromium-headless": {
+        "metadata": false,
+        "errorCode": 4,
+        "errorName": "PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      }
+    },
+    "matrix/mkv-vp9.mkv": {
+      "chromium-headless": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 5,
+        "width": 640,
+        "height": 360,
+        "paused": false,
+        "currentTime": 0.5005,
+        "decode": "frame-advances"
+      }
+    },
+    "matrix/mov-h264.mov": {
+      "chromium-headless": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 5,
+        "width": 640,
+        "height": 360,
+        "paused": false,
+        "currentTime": 0.5008,
+        "decode": "frame-advances"
+      }
+    },
+    "matrix/mov-h265.mov": {
+      "chromium-headless": {
+        "metadata": false,
+        "errorCode": 4,
+        "errorName": "PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      }
+    },
+    "matrix/mp4-av1.mp4": {
+      "chromium-headless": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 5,
+        "width": 640,
+        "height": 360,
+        "paused": false,
+        "currentTime": 0.502,
+        "decode": "frame-advances"
+      }
+    },
+    "matrix/mp4-h264.mp4": {
+      "chromium-headless": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 5,
+        "width": 640,
+        "height": 360,
+        "paused": false,
+        "currentTime": 0.460627,
+        "decode": "frame-advances"
+      }
+    },
+    "matrix/mp4-h265-hev1.mp4": {
+      "chromium-headless": {
+        "metadata": false,
+        "errorCode": 4,
+        "errorName": "PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      }
+    },
+    "matrix/mp4-h265-hvc1.mp4": {
+      "chromium-headless": {
+        "metadata": false,
+        "errorCode": 4,
+        "errorName": "PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+      }
+    },
+    "matrix/mp4-vp9.mp4": {
+      "chromium-headless": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 5,
+        "width": 640,
+        "height": 360,
+        "paused": false,
+        "currentTime": 0.5012,
+        "decode": "frame-advances"
+      }
+    },
+    "matrix/webm-av1.webm": {
+      "chromium-headless": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 5,
+        "width": 640,
+        "height": 360,
+        "paused": false,
+        "currentTime": 0.5015,
+        "decode": "frame-advances"
+      }
+    },
+    "matrix/webm-stream-nodur.webm": {
+      "chromium-headless": {
+        "metadata": true,
+        "seeked": true,
+        "duration": null,
+        "width": 320,
+        "height": 180,
+        "paused": false,
+        "currentTime": 1.0011,
+        "decode": "frame-advances"
+      }
+    },
+    "matrix/webm-vp8.webm": {
+      "chromium-headless": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 5,
+        "width": 640,
+        "height": 360,
+        "paused": false,
+        "currentTime": 0.5063,
+        "decode": "frame-advances"
+      }
+    },
+    "matrix/webm-vp9.webm": {
+      "chromium-headless": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 5,
+        "width": 640,
+        "height": 360,
+        "paused": false,
+        "currentTime": 0.5015,
+        "decode": "frame-advances"
+      }
+    },
+    "rb-ok.mp4": {
+      "chromium-headless": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 10,
+        "width": 1280,
+        "height": 720,
+        "paused": false,
+        "currentTime": 0.5023,
+        "decode": "frame-advances"
+      }
+    },
+    "rb-short.mp4": {
+      "chromium-headless": {
+        "metadata": true,
+        "seeked": true,
+        "duration": 9.98,
+        "width": 1280,
+        "height": 720,
+        "paused": false,
+        "currentTime": 0.5012,
+        "decode": "frame-advances"
+      }
+    }
+  }
+}

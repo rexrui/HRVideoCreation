@@ -1,0 +1,9 @@
+install	Run node scripts/check-large-files.mjs	﻿2026-12-25T03:54:36.1329886Z ##[group]Run node scripts/check-large-files.mjs
+install	Run node scripts/check-large-files.mjs	2026-12-25T03:54:36.1330304Z ^[[36;1mnode scripts/check-large-files.mjs^[[0m
+install	Run node scripts/check-large-files.mjs	2026-12-25T03:54:36.1367446Z shell: /usr/bin/bash -e {0}
+install	Run node scripts/check-large-files.mjs	2026-12-25T03:54:36.1367718Z ##[endgroup]
+install	Run node scripts/check-large-files.mjs	2026-12-25T03:54:36.1767815Z ✕ 发现 1 个 ≥50MB 的 tracked 文件（红线 §9.1）：
+install	Run node scripts/check-large-files.mjs	2026-12-25T03:54:36.1768479Z     51.00 MB  ci-proof-51mb.bin
+install	Run node scripts/check-large-files.mjs	2026-12-25T03:54:36.1769025Z 
+install	Run node scripts/check-large-files.mjs	2026-12-25T03:54:36.1769599Z 大 fixture 只能经 scripts/fetch-fixtures.mjs 外置下载到 .fixtures-cache/，不入 git。
+install	Run node scripts/check-large-files.mjs	2026-12-25T03:54:36.1825019Z ##[error]Process completed with exit code 1.

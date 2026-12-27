@@ -1,0 +1,44 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.caption {
+  color: var(--ed-muted);
+  font-size: 11px;
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--ed-input-border);
+  border-radius: var(--ed-radius);
+  background: var(--ed-input);
+  color: var(--ed-text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.input:focus {
+  border-color: var(--ed-blue-border-hover);
+  outline: none;
+}
+
+.input:disabled {
+  opacity: 0.4;
+}
+
+.unit {
+  flex: none;
+  color: var(--ed-faint);
+  font-size: 11px;
+}

@@ -1,0 +1,67 @@
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 16px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  border: 1px solid var(--color-warning-border, #d97706);
+  background: var(--color-warning-bg, #fef3c7);
+  color: #78350f;
+}
+
+.banner[data-state='quota'] {
+  border-color: #dc2626;
+  background: #fee2e2;
+  color: #7f1d1d;
+}
+
+.banner[data-state='unavailable'] {
+  border-color: #d97706;
+  background: #fef3c7;
+  color: #78350f;
+}
+
+.banner[data-state='autosave-failed'] {
+  border-color: #d97706;
+  background: #fef3c7;
+  color: #78350f;
+}
+
+.banner[data-state='corrupt'] {
+  border-color: #7c3aed;
+  background: #ede9fe;
+  color: #4c1d95;
+}
+
+.message {
+  flex: 1 1 auto;
+}
+
+.retry {
+  flex: 0 0 auto;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  border-radius: 6px;
+  padding: 2px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.retry:hover {
+  background: rgb(0 0 0 / 6%);
+}
+
+.close {
+  flex: 0 0 auto;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}

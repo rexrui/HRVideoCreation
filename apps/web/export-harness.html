@@ -1,0 +1,71 @@
+<!doctype html>
+<!--
+  M1.5-C1/C4 内部测试工具页（scripts/export-verify 自动化专用），不是产品页面：
+  - 已加 noindex,nofollow，禁止搜索引擎索引；
+  - 仓库当前**无部署 workflow**（.github/workflows 仅 ci.yml / export-verify.yml，
+    dist 只作为 CI artifact 供 e2e/verify 消费），无公开发布面；
+  - 若未来新增从 apps/web/dist 的静态部署，必须在部署侧排除本文件与
+    exportHarness-* chunk（甲SA G1 C1 报告 N4 口径）。
+-->
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <title>【内部测试工具】M1.5-C1 导出合成 Harness（WebCodecs MP4）</title>
+    <style>
+      body {
+        margin: 16px;
+        font:
+          13px/1.5 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        background: #111;
+        color: #d7e0ff;
+      }
+      h1 {
+        font-size: 15px;
+      }
+      #stage {
+        width: 180px;
+        height: 320px;
+        background: #000;
+        border: 1px solid #334;
+      }
+      #log {
+        white-space: pre-wrap;
+        word-break: break-all;
+        background: #0b0b12;
+        border: 1px solid #2a2a40;
+        padding: 10px;
+        min-height: 200px;
+      }
+      #download {
+        margin: 8px 0;
+        padding: 6px 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <p
+      style="
+        margin: 8px 0;
+        padding: 4px 10px;
+        border: 1px solid #8a6d1d;
+        color: #ffd76a;
+        display: inline-block;
+      "
+    >
+      内部自动化测试工具页（noindex），非产品功能入口；产物由
+      scripts/export-verify 校验。
+    </p>
+    <h1>
+      M1.5-C1 WebCodecs 离线合成 harness（产物由 scripts/export-verify
+      自动化校验）
+    </h1>
+    <button id="download" type="button" disabled>渲染中…</button>
+    <pre id="log"></pre>
+    <script type="module" src="/src/harness/exportHarness.ts"></script>
+  </body>
+</html>

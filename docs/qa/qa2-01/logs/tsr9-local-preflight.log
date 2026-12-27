@@ -1,0 +1,135 @@
+
+Running 2 tests using 2 workers
+
+TSR9_MATRIX chromium
+{
+  "runner": "?",
+  "project": "chromium",
+  "matrix": {
+    "F-A(h264)": {
+      "metadata": true,
+      "seeked": true,
+      "duration": 8,
+      "width": 1280,
+      "height": 720,
+      "paused": false,
+      "currentTime": 0.466883,
+      "decode": "frame-advances"
+    },
+    "MX-MP4-H264(h264)": {
+      "metadata": true,
+      "seeked": true,
+      "duration": 5,
+      "width": 640,
+      "height": 360,
+      "paused": false,
+      "currentTime": 0.46405,
+      "decode": "frame-advances"
+    },
+    "MX-WEBM-VP9(vp9)": {
+      "metadata": true,
+      "seeked": true,
+      "duration": 5,
+      "width": 640,
+      "height": 360,
+      "paused": false,
+      "currentTime": 0.5133,
+      "decode": "frame-advances"
+    },
+    "MX-MP4-AV1(av1)": {
+      "metadata": true,
+      "seeked": true,
+      "duration": 5,
+      "width": 640,
+      "height": 360,
+      "paused": false,
+      "currentTime": 0.5107,
+      "decode": "frame-advances"
+    },
+    "MX-MP4-H265-HVC1(h265)": {
+      "metadata": false,
+      "duration": null,
+      "width": null,
+      "height": null,
+      "errorCode": 4,
+      "errorName": "PipelineStatus::DEMUXER_ERROR_NO_SUPPORTED_STREAMS: FFmpegDemuxer: no supported streams"
+    },
+    "F-F(none)": {
+      "metadata": false,
+      "duration": null,
+      "width": null,
+      "height": null,
+      "errorCode": 4,
+      "errorName": "PipelineStatus::DEMUXER_ERROR_COULD_NOT_OPEN: FFmpegDemuxer: open context failed"
+    }
+  }
+}
+  ✓  1 [chromium] › e2e/tsr9-codec-verify.spec.ts:31:3 › TSR-9 临时验证：runner × channel 真实编解码矩阵 › H.264/H.265/VP9/AV1 真实解码矩阵 @tsr9-verify (3.0s)
+TSR9_MATRIX chrome
+{
+  "runner": "?",
+  "project": "chrome",
+  "matrix": {
+    "F-A(h264)": {
+      "metadata": true,
+      "seeked": true,
+      "duration": 8,
+      "width": 1280,
+      "height": 720,
+      "paused": false,
+      "currentTime": 0.46022,
+      "decode": "frame-advances"
+    },
+    "MX-MP4-H264(h264)": {
+      "metadata": true,
+      "seeked": true,
+      "duration": 5,
+      "width": 640,
+      "height": 360,
+      "paused": false,
+      "currentTime": 0.467571,
+      "decode": "frame-advances"
+    },
+    "MX-WEBM-VP9(vp9)": {
+      "metadata": true,
+      "seeked": true,
+      "duration": 5,
+      "width": 640,
+      "height": 360,
+      "paused": false,
+      "currentTime": 0.5087,
+      "decode": "frame-advances"
+    },
+    "MX-MP4-AV1(av1)": {
+      "metadata": true,
+      "seeked": true,
+      "duration": 5,
+      "width": 640,
+      "height": 360,
+      "paused": false,
+      "currentTime": 0.5092,
+      "decode": "frame-advances"
+    },
+    "MX-MP4-H265-HVC1(h265)": {
+      "metadata": true,
+      "seeked": true,
+      "duration": 5,
+      "width": 640,
+      "height": 360,
+      "paused": false,
+      "currentTime": 0.5089,
+      "decode": "frame-advances"
+    },
+    "F-F(none)": {
+      "metadata": false,
+      "duration": null,
+      "width": null,
+      "height": null,
+      "errorCode": 4,
+      "errorName": "PipelineStatus::DEMUXER_ERROR_COULD_NOT_OPEN: FFmpegDemuxer: open context failed"
+    }
+  }
+}
+  ✓  2 [chrome] › e2e/tsr9-codec-verify.spec.ts:31:3 › TSR-9 临时验证：runner × channel 真实编解码矩阵 › H.264/H.265/VP9/AV1 真实解码矩阵 @tsr9-verify (3.6s)
+
+  2 passed (5.3s)
